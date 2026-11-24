@@ -18,6 +18,7 @@ import TeamChip from "../components/TeamChip";
 import ContestPrompt, { ContestHeadsUp } from "../components/ContestPrompt";
 import { CONTEST_LABEL, contestKey, contestsOnHole, fmtFeet } from "../utils/contests";
 import Icon, { DormieMark } from "../components/Icon";
+import CopyField from "../components/CopyField";
 import { courseLabel, BUILT_IN_COURSES } from "../utils/courses";
 import confetti from "canvas-confetti";
 
@@ -1762,31 +1763,16 @@ export default function CupView({ user }) {
                   {meta.eventType!=="live_match"&&<div style={{textAlign:"center",fontSize:10,color:MUTED,fontFamily:"var(--mono)"}}>{doneMatches}/{totalMatches} matches complete</div>}
                   {meta.eventType==="live_match"&&meta.inviteCode&&(()=>{
                     const joinUrl=`https://dormie-golf.vercel.app/join/${meta.inviteCode}`;
-                    const canShare=typeof navigator!=="undefined"&&!!navigator.share;
                     return (
                       <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:14,padding:16,marginTop:4}}>
                         <div style={{fontSize:10,color:MUTED,fontFamily:"var(--mono)",letterSpacing:1,marginBottom:10}}>SHARE WITH SPECTATORS</div>
-                        <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
-                          <div style={{flex:1,padding:"9px 12px",background:CARD2,borderRadius:8,fontFamily:"var(--mono)",fontSize:10,color:MUTED,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{joinUrl}</div>
-                          <button onClick={()=>navigator.clipboard?.writeText(joinUrl)}
-                            style={{padding:"9px 12px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:"var(--gold-text)",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>Copy</button>
-                        </div>
-                        {canShare&&(
-                          <button onClick={()=>navigator.share({url:joinUrl,title:meta.name})}
-                            style={{width:"100%",padding:"12px",background:`linear-gradient(135deg,${GOLD},${GOLD}88)`,border:"none",borderRadius:10,color:"#000",fontWeight:900,fontSize:13,cursor:"pointer",letterSpacing:1,fontFamily:"var(--mono)"}}>
-                            ↗ Share Link
-                          </button>
-                        )}
+                        <CopyField value={joinUrl} title={meta.name}/>
                         {(()=>{
                           const watchUrl=`https://dormie-golf.vercel.app/watch/${cupId}`;
                           return (
                             <div style={{marginTop:14,paddingTop:14,borderTop:`1px solid ${BORDER}`}}>
                               <div style={{fontSize:10,color:MUTED,fontFamily:"var(--mono)",letterSpacing:1,marginBottom:8}}>VIEW-ONLY LINK · no sign-in needed</div>
-                              <div style={{display:"flex",alignItems:"center",gap:8}}>
-                                <div style={{flex:1,padding:"9px 12px",background:CARD2,borderRadius:8,fontFamily:"var(--mono)",fontSize:10,color:MUTED,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{watchUrl}</div>
-                                <button onClick={()=>navigator.clipboard?.writeText(watchUrl)}
-                                  style={{padding:"9px 12px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:"var(--gold-text)",fontSize:11,fontWeight:700,cursor:"pointer",flexShrink:0}}>Copy</button>
-                              </div>
+                              <CopyField value={watchUrl} title={meta.name}/>
                             </div>
                           );
                         })()}
@@ -1840,10 +1826,7 @@ export default function CupView({ user }) {
                       <button onClick={()=>navigator.clipboard?.writeText(meta.inviteCode)} style={{padding:"12px 14px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:"var(--gold-text)",fontSize:12,cursor:"pointer",fontWeight:700}}>Code</button>
                     </div>
                     {/* Share link */}
-                    <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
-                      <div style={{flex:1,padding:"9px 12px",background:CARD2,borderRadius:8,fontFamily:"var(--mono)",fontSize:10,color:MUTED,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{joinUrl}</div>
-                      <button onClick={()=>navigator.clipboard?.writeText(joinUrl)} style={{padding:"9px 14px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:"var(--gold-text)",fontSize:12,cursor:"pointer",fontWeight:700,flexShrink:0}}>Link</button>
-                    </div>
+                    <div style={{marginBottom:12}}><CopyField value={joinUrl} title={`Join ${meta.name}`}/></div>
                     {/* QR code */}
                     <div style={{display:"flex",justifyContent:"center",padding:"12px 0 4px"}}>
                       <div style={{background:"#fff",borderRadius:10,padding:10,display:"inline-block"}}>
