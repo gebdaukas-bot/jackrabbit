@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 import { GOLD } from "../utils/scoring";
 
-async function copyText(text) {
+export async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {}
   // Older WebViews: copy through a hidden, selected textarea.
   try {

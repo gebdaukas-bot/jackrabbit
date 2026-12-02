@@ -6,6 +6,13 @@ import { useTheme } from "../context/ThemeContext";
 import { GOLD } from "../utils/scoring";
 import LiveBackground from "../components/LiveBackground";
 import Login from "./Login";
+import { isNative } from "../firebase";
+import { copyText } from "../components/CopyField";
+
+const APP_STORE = "https://apps.apple.com/app/id6828221822";
+// iPhone or iPad Safari (iPadOS reports itself as a Mac with touch).
+const onIOSWeb = () => !isNative && typeof navigator !== "undefined" &&
+  (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
 
 export default function JoinPage({ user }) {
   const { code } = useParams();
@@ -13,6 +20,7 @@ export default function JoinPage({ user }) {
   const { MUTED, BORDER } = useTheme();
   const [status, setStatus] = useState("joining");
   const [error, setError] = useState("");
+  const [inBrowser, setInBrowser] = useState(false);
 
   useEffect(() => {
     if (!user || !code) return;
@@ -28,6 +36,9 @@ export default function JoinPage({ user }) {
   }, [user, code, nav]);
 
   // Not logged in — show login page; after sign-in, AuthGate re-renders and this component gets user
+  // On an iPhone without the app (with it, the link opens the app instead):
+  // point them at the App Store first, with the code to join once it's installed.
+  if (!user && onIOSWeb() && !inBrowser) return <GetTheApp code={code} onBrowser={() => setInBrowser(true)} />;
   if (!user) return <Login />;
 
   return (
@@ -50,6 +61,43 @@ export default function JoinPage({ user }) {
             </button>
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+function GetTheApp({ code, onBrowser }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 2001, display: "flex", flexDirection: "column", boxSizing: "border-box",
+      padding: "max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom))",
+      overflowY: "auto", background: "#060e1c", backgroundImage: "radial-gradient(120% 60% at 50% -10%, rgba(46,92,170,0.22) 0%, transparent 60%)" }}>
+      <div style={{ width: "100%", maxWidth: 400, margin: "auto", textAlign: "center", color: "#fff" }}>
+        <div style={{ display: "flex", justifyContent: "center" }}><DormieMark size={64} /></div>
+        <div style={{ fontSize: 26, fontWeight: 900, marginTop: 18, lineHeight: 1.2 }}>You're invited to a cup</div>
+        <div style={{ fontSize: 15, color: "#95a1bb", marginTop: 8, lineHeight: 1.45 }}>
+          Get Dormie for live scores, your matches and notifications when points go up.
+        </div>
+        <a href={APP_STORE}
+          style={{ display: "block", marginTop: 26, padding: 16, background: `linear-gradient(135deg,${GOLD},${GOLD}cc)`, borderRadius: 14, color: "#000", fontWeight: 900, fontSize: 14, fontFamily: "var(--mono)", letterSpacing: 1, textDecoration: "none" }}>
+          GET THE APP
+        </a>
+        {code && (
+          <div style={{ marginTop: 22, textAlign: "left" }}>
+            <div style={{ fontSize: 13, color: "#c4ccdb", marginBottom: 8, lineHeight: 1.45 }}>
+              Then sign in, tap <b>Join a cup</b> and enter this code (or tap the invite link again):
+            </div>
+            <button onClick={async () => { if (await copyText(code)) { setCopied(true); setTimeout(() => setCopied(false), 1800); } }}
+              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", background: "rgba(255,255,255,0.07)", border: `1px solid ${copied ? GOLD : "rgba(255,255,255,0.12)"}`, borderRadius: 12, cursor: "pointer" }}>
+              <span style={{ fontFamily: "var(--mono)", fontSize: 24, fontWeight: 900, letterSpacing: 4, color: GOLD }}>{code}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: copied ? GOLD : "#c4ccdb" }}>{copied ? "Copied ✓" : "Copy code"}</span>
+            </button>
+          </div>
+        )}
+        <button onClick={onBrowser}
+          style={{ width: "100%", marginTop: 14, padding: 14, background: "none", border: "none", color: "#95a1bb", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
+          Continue in the browser
+        </button>
       </div>
     </div>
   );

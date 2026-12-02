@@ -10,6 +10,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Dormie" />
+    <!-- Safari's App Store banner (Get / Open). app-argument hands the page's link to the app. -->
+    <script>
+      (function () {
+        var m = document.createElement("meta");
+        m.name = "apple-itunes-app";
+        m.content = "app-id=6828221822, app-argument=" + location.href;
+        document.head.appendChild(m);
+      })();
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta property="og:title" content="Dormie | Live Golf Scoring" />
     <meta property="og:description" content="Match play scoring for your crew" />
