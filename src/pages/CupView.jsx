@@ -637,6 +637,18 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
     setDays(ds=>ds.map((d,dii)=>dii!==di?d:{...d,matches:d.matches.map(m=>(m.roundIdx??0)!==ri||(m.format&&m.format!==round.format)?m:{...m,...matchStrokes(m,indexOf,round.course,m.format||round.format,round.totalHoles||18)})}));
   };
 
+  // A best-ball group of weaker players can play its match as a scramble instead:
+  // no strokes to start (team HCPs can still be set), back to the round's format
+  // and re-stroked when unticked.
+  const setScramble = (di, matchId, on) => setDays(ds=>ds.map((d,i)=>i!==di?d:{...d,matches:d.matches.map(mx=>{
+    if(mx.id!==matchId) return mx;
+    if(on) return {...mx,format:"Scramble",hcp1a:0,hcp1b:0,hcp2a:0,hcp2b:0};
+    const {format:_,...rest}=mx;
+    const round=d.rounds[mx.roundIdx??0];
+    if(!round?.course?.par?.length||!rest.player1a||!rest.player2a) return rest;
+    return {...rest,...matchStrokes(rest,n=>cupPlayers.find(p=>p.name===n)?.hcp||0,round.course,round.format,round.totalHoles||18)};
+  })}));
+
   const handleSave = async () => {
     setSaving(true);
     const rounded = days.map(d=>({...d,matches:d.matches.map(m=>({
@@ -716,7 +728,6 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
             );
             const rMs=day.matches.filter(m=>(m.roundIdx??0)===ri);
             const isSingles=r.format==="Singles";
-            const isScramble=r.format==="Scramble";
             return (
               <div key={ri} style={{marginBottom:10}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
@@ -728,7 +739,9 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
                     ⟳ RECALC HCPs
                   </button>
                 </div>
-                {rMs.map((m,mi)=>(
+                {rMs.map((m,mi)=>{
+                  const isScramble=(m.format||r.format)==="Scramble";
+                  return (
                   <div key={m.id} style={{background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,padding:10,marginBottom:8}}>
                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
                       <div style={{display:"flex",alignItems:"center",gap:4}}>
@@ -765,24 +778,32 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
                     )}
                     <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:5}}>
                       <span style={{fontSize:8,color:sidesOf(m).a.colorDisp,fontWeight:800,fontFamily:"var(--mono)",width:pickTeams?24:10,flexShrink:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{pickTeams?sidesOf(m).a.short:"A"}</span>
-                      <PSel di={di} matchId={m.id} field="player1a" side="A" isScramble={isScramble} format={r.format}/>
+                      <PSel di={di} matchId={m.id} field="player1a" side="A" isScramble={isScramble} format={m.format||r.format}/>
                       {!isScramble&&<HcpStepper di={di} matchId={m.id} field="hcp1a" color={sidesOf(m).a.colorDisp}/>}
-                      {!isSingles&&<PSel di={di} matchId={m.id} field="player1b" side="A" isScramble={isScramble} format={r.format}/>}
+                      {!isSingles&&<PSel di={di} matchId={m.id} field="player1b" side="A" isScramble={isScramble} format={m.format||r.format}/>}
                       {!isSingles&&!isScramble&&<HcpStepper di={di} matchId={m.id} field="hcp1b" color={sidesOf(m).a.colorDisp}/>}
                       {isScramble&&<HcpStepper di={di} matchId={m.id} field="hcp1a" color={sidesOf(m).a.colorDisp}/>}
                     </div>
                     <div style={{display:"flex",gap:6,alignItems:"center"}}>
                       <span style={{fontSize:8,color:sidesOf(m).b.colorDisp,fontWeight:800,fontFamily:"var(--mono)",width:pickTeams?24:10,flexShrink:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{pickTeams?sidesOf(m).b.short:"B"}</span>
-                      <PSel di={di} matchId={m.id} field="player2a" side="B" isScramble={isScramble} format={r.format}/>
+                      <PSel di={di} matchId={m.id} field="player2a" side="B" isScramble={isScramble} format={m.format||r.format}/>
                       {!isScramble&&<HcpStepper di={di} matchId={m.id} field="hcp2a" color={sidesOf(m).b.colorDisp}/>}
-                      {!isSingles&&<PSel di={di} matchId={m.id} field="player2b" side="B" isScramble={isScramble} format={r.format}/>}
+                      {!isSingles&&<PSel di={di} matchId={m.id} field="player2b" side="B" isScramble={isScramble} format={m.format||r.format}/>}
                       {!isSingles&&!isScramble&&<HcpStepper di={di} matchId={m.id} field="hcp2b" color={sidesOf(m).b.colorDisp}/>}
                       {isScramble&&<HcpStepper di={di} matchId={m.id} field="hcp2a" color={sidesOf(m).b.colorDisp}/>}
                     </div>
                     {isScramble&&<div style={{fontSize:9,color:MUTED,marginTop:4,fontFamily:"var(--mono)"}}>Team HCP (lowest = 0)</div>}
                     {!isScramble&&<div style={{fontSize:9,color:MUTED,marginTop:4,fontFamily:"var(--mono)"}}>HCP · lowest = 0{r.format==="Shamble"?` · ${SHAMBLE_ALLOWANCE*100}% allowance`:""}</div>}
+                    {!isSingles&&r.format!=="Scramble"&&(
+                      <label style={{display:"flex",alignItems:"center",gap:6,marginTop:8,paddingTop:8,borderTop:`1px solid ${BORDER}`,fontSize:11,color:isScramble?"var(--gold-text)":MUTED,fontWeight:700,cursor:"pointer"}}>
+                        <input type="checkbox" checked={isScramble} onChange={e=>setScramble(di,m.id,e.target.checked)}
+                          style={{width:16,height:16,margin:0,accentColor:GOLD,cursor:"pointer"}}/>
+                        Play this match as a scramble{isScramble?" · no strokes unless you set team HCPs":""}
+                      </label>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
                 <button onClick={()=>addMatch(di,ri)} style={{width:"100%",padding:"8px",background:"none",border:`1px solid ${BORDER}`,borderRadius:8,color:MUTED,fontSize:11,cursor:"pointer",fontFamily:"var(--mono)"}}>+ ADD MATCH</button>
               </div>
             );
