@@ -1300,7 +1300,7 @@ export default function CupView({ user }) {
   const { rows:teamRows, totalPoints, winner:winnerTeam, projWinner:projWinnerTeam, winTarget } =
     standings(days, teams);
   // teamRows is sorted by points; the head-to-head board wants each team by id.
-  const ptsOf = id => teamRows.find(r=>r.team.id===id) || { actual:0, proj:0 };
+  const ptsOf = id => teamRows.find(r=>r.team.id===id) || { actual:0, proj:0, ceiling:0 };
   const teamColorOf = id => teams.find(t=>t.id===id)?.colorDisp || MUTED;
 
   const totalMatches = days.reduce((s,d)=>s+d.matches.length,0);
@@ -1617,6 +1617,8 @@ export default function CupView({ user }) {
               <div style={{flex:1,background:a.color,padding:"8px 10px",display:"flex",flexDirection:"column",justifyContent:"center",minWidth:0}}>
                 <div style={{fontSize:10,fontWeight:900,color:`${contrastText(a.color)}cc`,letterSpacing:1,fontFamily:"var(--mono)",lineHeight:1.2,wordBreak:"break-word"}}>{a.name}</div>
                 <div style={{fontSize:36,fontWeight:900,color:contrastText(a.color),fontFamily:"var(--mono)",lineHeight:1,marginTop:2}}>{fmt(pa.actual)}</div>
+                {/* The most it can still finish on: win every unfinished match. */}
+                {!winner&&pa.ceiling>pa.actual&&<div style={{fontSize:9,fontWeight:800,color:`${contrastText(a.color)}aa`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:3}}>MAX {fmt(pa.ceiling)}</div>}
               </div>
               <div style={{background:"var(--panel-c)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 8px",borderLeft:`1px solid ${BORDER}`,borderRight:`1px solid ${BORDER}`,flexShrink:0,minWidth:96}}>
                 <div style={{fontSize:8,color:"var(--muted2)",fontFamily:"var(--mono)",letterSpacing:0.5,marginBottom:2,fontWeight:700}}>PROJECTED</div>
@@ -1627,6 +1629,7 @@ export default function CupView({ user }) {
               <div style={{flex:1,background:b.color,padding:"8px 10px",display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"flex-end",minWidth:0}}>
                 <div style={{fontSize:10,fontWeight:900,color:`${contrastText(b.color)}cc`,letterSpacing:1,fontFamily:"var(--mono)",lineHeight:1.2,wordBreak:"break-word",textAlign:"right"}}>{b.name}</div>
                 <div style={{fontSize:36,fontWeight:900,color:contrastText(b.color),fontFamily:"var(--mono)",lineHeight:1,marginTop:2}}>{fmt(pb.actual)}</div>
+                {!winner&&pb.ceiling>pb.actual&&<div style={{fontSize:9,fontWeight:800,color:`${contrastText(b.color)}aa`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:3}}>MAX {fmt(pb.ceiling)}</div>}
               </div>
             </div>
           );
@@ -1639,7 +1642,7 @@ export default function CupView({ user }) {
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:"var(--panel-c)",padding:"4px 10px",borderBottom:`1px solid ${BORDER}`}}>
               <div style={{fontSize:7,color:"var(--muted)",fontFamily:"var(--mono)",letterSpacing:1}}>STANDINGS</div>
               <div style={{fontSize:7,color:"var(--muted)",fontFamily:"var(--mono)",letterSpacing:1}}>
-                PTS · PROJ{projWinner?` · → ${projWinner}`:""}
+                PTS · PROJ · MAX{projWinner?` · → ${projWinner}`:""}
               </div>
             </div>
             {teamRows.map((r,i)=>{
@@ -1659,7 +1662,10 @@ export default function CupView({ user }) {
                     {!winner&&(r.out||r.toWin!=null)&&
                       <div style={{fontSize:10,fontWeight:800,color:`${txt}dd`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:2}}>{r.out?"ELIMINATED":`WIN: ${fmt(r.toWin)}`}</div>}
                   </div>
-                  <div style={{fontSize:9,color:`${txt}99`,fontFamily:"var(--mono)",whiteSpace:"nowrap",flexShrink:0}}>proj {fmt(r.proj)}</div>
+                  <div style={{fontSize:9,color:`${txt}99`,fontFamily:"var(--mono)",whiteSpace:"nowrap",flexShrink:0,textAlign:"right",lineHeight:1.4}}>
+                    proj {fmt(r.proj)}
+                    {!winner&&r.ceiling>r.actual&&<div>max {fmt(r.ceiling)}</div>}
+                  </div>
                   <div style={{fontSize:24,fontWeight:900,color:txt,fontFamily:"var(--mono)",lineHeight:1,minWidth:40,textAlign:"right",flexShrink:0}}>{fmt(r.actual)}</div>
                   {isLead&&<div style={{fontSize:10,flexShrink:0}}>👑</div>}
                 </div>
