@@ -56,6 +56,9 @@ function normalizeTeam(t, i) {
     // colorDisp is the color used for text/accents: adjusted to stay readable on
     // the current theme's background (and a brighter shade for the defaults, see
     // DEFAULT_DISP_COLORS).
+    // Points the team starts the cup with (e.g. a half point each), counted in
+    // the standings like points won.
+    bonus: Number(t?.bonus) || 0,
     colorDisp: lightTheme()
       ? inkOnLight(t?.color || DEFAULT_TEAM_COLORS[i] || color)
       : t?.color ? inkOnDark(t.color) : DEFAULT_DISP_COLORS[i] || inkOnDark(color),
@@ -118,7 +121,7 @@ export function cupSidesFor(teams, match) {
 export function teamsToMeta(teams) {
   const norm = dedupeShorts(teams.slice(0, MAX_TEAMS).map(normalizeTeam));
   return {
-    teams: norm.map(t => ({ id: t.id, name: t.name, short: t.short, color: t.color })),
+    teams: norm.map(t => ({ id: t.id, name: t.name, short: t.short, color: t.color, ...(t.bonus ? { bonus: t.bonus } : {}) })),
     teamAName: norm[0].name, teamAColor: norm[0].color, teamAShort: norm[0].short,
     teamBName: norm[1].name, teamBColor: norm[1].color, teamBShort: norm[1].short,
   };

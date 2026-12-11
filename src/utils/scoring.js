@@ -204,11 +204,14 @@ export function computeAllPoints(days, teams) {
 // Teams ordered for the standings board: most points first, then projected, then
 // cup order so the list never jitters between equal teams.
 export function standings(days, teams) {
-  const { actual, proj, remaining, remainingVs, totalPoints } = computeAllPoints(days, teams);
+  const { actual, proj, remaining, remainingVs, totalPoints: played } = computeAllPoints(days, teams);
+  // Starting points (team.bonus) count as already won, and toward the total.
+  const bonus = t => Number(t.bonus) || 0;
+  const totalPoints = played + teams.reduce((s, t) => s + bonus(t), 0);
   const rows = teams.map((t, i) => ({
-    team: t, actual: actual[t.id] || 0, proj: proj[t.id] || 0,
+    team: t, actual: (actual[t.id] || 0) + bonus(t), proj: (proj[t.id] || 0) + bonus(t),
     // The most this team can still finish on.
-    ceiling: (actual[t.id] || 0) + (remaining[t.id] || 0),
+    ceiling: (actual[t.id] || 0) + bonus(t) + (remaining[t.id] || 0),
     order: i,
   }));
   rows.sort((x, y) => y.actual - x.actual || y.proj - x.proj || x.order - y.order);
