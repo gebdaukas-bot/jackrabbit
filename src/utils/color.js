@@ -54,7 +54,7 @@ export function inkOnDark(hex) {
 
 // WCAG relative luminance (0 black – 1 white). Below ~0.1 a color is too dim to read
 // as text on the dark theme's navy background.
-function luminance(hex) {
+export function luminance(hex) {
   let h = hex.replace("#", "");
   if (h.length === 3) h = h.split("").map(c => c + c).join("");
   const [r, g, b] = [0, 2, 4].map(i => {

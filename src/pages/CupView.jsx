@@ -19,7 +19,7 @@ import ContestPrompt, { ContestHeadsUp } from "../components/ContestPrompt";
 import { CONTEST_LABEL, contestKey, contestsOnHole, fmtFeet } from "../utils/contests";
 import Icon, { DormieMark } from "../components/Icon";
 import CopyField from "../components/CopyField";
-import MatchRow, { shortName, clockTime, fmtStrokes, Swatch, HoleStrip } from "../components/MatchRow";
+import MatchRow, { shortName, clockTime, fmtStrokes, fmtPts, Swatch, HoleStrip } from "../components/MatchRow";
 import { countLive, leaderGaps, rankPlayers } from "../utils/board";
 import { bestBallWording } from "../utils/labels";
 import ReportProblem from "../components/ReportProblem";
@@ -150,12 +150,25 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
   const multiRound = rounds.length > 1;
   const formats = [...new Set(rounds.filter(r=>!isWarmup(r)).map(r=>r.format).filter(Boolean))];
   const points = [...new Set(rounds.filter(r=>!isWarmup(r)).map(r=>r.pointValue??1))];
-  const pts = v => `${fmt(v)} pt${v===1?"":"s"} per match`;
-  const info = [formats.length===1?formats[0]:null, points.length===1?pts(points[0]):null, !multiRound&&rounds[0].course?.name?courseLabel(rounds[0].course):null].filter(Boolean).join(" · ");
-
+  const pts = v => `${fmt(v)} pt${v===1?"":"s"}`;
+  // "Best Ball · 2 pts · Cedar Ridge (Blue)": short enough not to truncate; tap for the rest.
+  const shortFormat = f => (f||"").replace(/^\dv\d\s+/i,"");
+  const shortCourse = c => c?.name ? `${c.name.replace(/\s*[-–]\s*.*$/,"").replace(/\s+(golf club|golf links|country club|golf course|golf resort|resort)$/i,"")}${(c.teeName||c.selectedTee?.name)?` (${(c.teeName||c.selectedTee?.name).replace(/\s*\((m|w|men|women)\)\s*$/i,"").replace(/\s*tees?$/i,"")})`:""}` : null;
+  const info = [formats.length===1?shortFormat(formats[0]):null, points.length===1?pts(points[0]):null, !multiRound?shortCourse(rounds[0].course):null].filter(Boolean).join(" · ");
+  const [infoOpen, setInfoOpen] = useState(false);
+  const c0 = rounds[0]?.course;
   return (
     <section style={{ marginBottom:14 }}>
-      {!hideInfo&&info&&<div style={{ fontSize:12, color:MUTED, padding:"0 2px 6px", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{info}</div>}
+      {!hideInfo&&info&&(
+        <button onClick={()=>setInfoOpen(o=>!o)} aria-expanded={infoOpen} style={{ display:"block", width:"100%", textAlign:"left", background:"none", border:"none", padding:"2px 2px 6px", minHeight:28, fontSize:12, color:MUTED, cursor:"pointer" }}>
+          {info} <span aria-hidden style={{ fontSize:10 }}>{infoOpen?"▲":"▼"}</span>
+          {infoOpen&&<span style={{ display:"block", marginTop:4, lineHeight:1.5, color:TEXT }}>
+            {rounds.filter(r=>!isWarmup(r)).map((r,i)=>(
+              <span key={i} style={{ display:"block" }}>{multiRound?`Round ${i+1}: `:""}{r.format||"Match play"} · {fmt(r.pointValue??1)} point{(r.pointValue??1)===1?"":"s"} per match{r.course?.name?` · ${courseLabel(r.course)}`:""}{r.course?.rating?` · ${r.course.rating}/${r.course.slope}`:""}{r.totalHoles&&r.totalHoles!==18?` · ${r.totalHoles} holes`:""}</span>
+            ))}
+          </span>}
+        </button>
+      )}
       {rounds.map((round, ri)=>{
         if (isWarmup(round)) return (
           <div key={ri} style={{ marginBottom:8, borderRadius:12, overflow:"hidden", border:`1px solid ${BORDER}` }}>
@@ -163,13 +176,28 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
               canScore={canScoreWarmup} onOpen={gi=>onOpenWarmup(ri,gi)}/>
           </div>
         );
-        const roundMatches = [...day.matches.filter(m=>(m.roundIdx??0)===ri)].sort((a,b)=>teeMinutes(a.teeTime)-teeMinutes(b.teeTime));
+        // Live first, then upcoming by tee time, then final. The two singles of a
+        // group stay together (ordered by the livelier of the two).
+        const inRound = day.matches.filter(m=>(m.roundIdx??0)===ri);
+        const rank = m => { const r=day.rounds?.[m.roundIdx??0]||{}; const st=computeMatchStatus(m.scores,"A","B",m.startHole||0,r.totalHoles||18); return ["live","gap","extra"].includes(st.state)?0:st.state==="pending"?1:2; };
+        const groups = [];
+        const seen = new Set();
+        for (const m of [...inRound].sort((a,b)=>a.id-b.id)) {
+          if (seen.has(m.id)) continue;
+          const mate = m.companionId ? inRound.find(x=>x.id===m.companionId) : null;
+          const g = mate ? [m, mate].sort((a,b)=>a.id-b.id) : [m];
+          g.forEach(x=>seen.add(x.id));
+          groups.push(g);
+        }
+        groups.sort((g1,g2)=>Math.min(...g1.map(rank))-Math.min(...g2.map(rank)) || teeMinutes(g1[0].teeTime)-teeMinutes(g2[0].teeTime) || g1[0].id-g2[0].id);
+        const roundMatches = groups.flat();
+        const groupPos = new Map(groups.flatMap(g=>g.map((m,i)=>[m.id,{i,n:g.length}])));
         if (!roundMatches.length && multiRound) return null;
         return (
           <div key={ri} style={{ marginBottom:8 }}>
             {multiRound && (
               <div style={{ fontSize:12, fontWeight:700, color:MUTED, padding:"2px 2px 6px", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
-                {[formats.length>1?round.format:`Round ${ri+1}`, round.course?.name?courseLabel(round.course):null, points.length>1?pts(round.pointValue??1):null].filter(Boolean).join(" · ")}
+                {[formats.length>1?shortFormat(round.format):`Round ${ri+1}`, points.length>1?pts(round.pointValue??1):null, shortCourse(round.course)].filter(Boolean).join(" · ")}
               </div>
             )}
             {roundMatches.length>0&&(
@@ -183,7 +211,8 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
                 )}
                 {roundMatches.map((m,i)=>(
                   <Fragment key={m.id}>
-                    <MatchRow match={m} teams={teams} onOpen={onOpen} canEdit={canEdit(m.id)} round={round} divider={i<roundMatches.length-1||expandedId===m.id}/>
+                    <MatchRow match={m} teams={teams} onOpen={onOpen} canEdit={canEdit(m.id)} round={round} divider={i<roundMatches.length-1||expandedId===m.id}
+                      hideTee={groupPos.get(m.id)?.i>0&&roundMatches[i-1]?.teeTime===m.teeTime} dividerStyle={groupPos.get(m.id)?.i<groupPos.get(m.id)?.n-1&&expandedId!==m.id?"dashed":"solid"}/>
                     {/* A tapped match opens its hole-by-hole card right below it. */}
                     {expandedId===m.id&&renderDetail&&<div style={{ borderBottom:i<roundMatches.length-1?"1px solid var(--sep)":"none" }}>{renderDetail(m)}</div>}
                   </Fragment>
@@ -1614,14 +1643,15 @@ export default function CupView({ user }) {
               {rows.map(r=>{
                 const ink=contrastText(r.team.color), g=gaps[r.team.id];
                 return (
-                  <div key={r.team.id} style={{minWidth:0,height:60,boxSizing:"border-box",background:r.team.color,boxShadow:teamOutline(r.team.color,theme),padding:"6px 8px",display:"flex",flexDirection:"column",justifyContent:"space-between"}}>
+                  <div key={r.team.id} style={{minWidth:0,height:60,boxSizing:"border-box",background:r.team.color,boxShadow:teamOutline(r.team.color,theme),padding:g?.clinched&&anyScore?"4px 8px":"6px 8px",display:"flex",flexDirection:"column",justifyContent:"space-between"}}>
                     <div style={{display:"flex",justifyContent:"space-between",gap:4,minWidth:0}}>
                       <span style={{fontSize:12,fontWeight:700,color:ink,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{r.team.name}</span>
                     </div>
                     <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:4}}>
-                      <span key={r.actual} style={{fontSize:24,fontWeight:800,color:ink,fontFamily:"var(--mono)",lineHeight:1,animation:"pop .45s ease-out"}}>{fmt(r.actual)}</span>
-                      {anyScore&&(g?.clinched?<span style={{fontSize:12,color:ink}}>🏆</span>:r.actual<top&&<span style={{fontSize:12,fontWeight:700,color:ink,opacity:0.85,fontFamily:"var(--mono)"}}>−{fmt(top-r.actual)}</span>)}
+                      <span key={r.actual} style={{fontSize:24,fontWeight:800,color:ink,fontFamily:"var(--mono)",lineHeight:1,animation:"pop .45s ease-out"}}>{fmtPts(r.actual)}</span>
+                      {anyScore&&!g?.clinched&&r.actual<top&&<span style={{fontSize:12,fontWeight:700,color:ink,opacity:0.85,fontFamily:"var(--mono)"}}>−{fmtPts(top-r.actual)}</span>}
                     </div>
+                    {anyScore&&g?.clinched&&<span style={{fontSize:12,fontWeight:800,color:ink,letterSpacing:0.5,lineHeight:1}}>CLINCHED</span>}
                   </div>
                 );
               })}
@@ -1780,11 +1810,14 @@ export default function CupView({ user }) {
         ))}
       </nav>
 
-      <div key={tab} className="tab-body" style={{padding:"12px 10px 0",animation:"fadeIn .18s ease-out"}}>
+      <div key={tab} className="tab-body" style={{padding:tab==="scoreboard"?"0 10px":"12px 10px 0",animation:"fadeIn .18s ease-out"}}>
 
         {/* SCOREBOARD TAB */}
         {tab==="scoreboard"&&(()=>{
-          const mine=boardDay?.matches.find(m=>[m.player1a,m.player1b,m.player2a,m.player2b].includes(currentPlayer));
+          // Your match for this day; with two (a 36-hole day), the live one, else the next, else the last.
+          const mineAll=(boardDay?.matches||[]).filter(m=>[m.player1a,m.player1b,m.player2a,m.player2b].includes(currentPlayer)).sort((a,b)=>teeMinutes(a.teeTime)-teeMinutes(b.teeTime));
+          const stOf=m=>{const r=boardDay.rounds?.[m.roundIdx??0]||{};return computeMatchStatus(m.scores,"A","B",m.startHole||0,r.totalHoles||18).state;};
+          const mine=mineAll.find(m=>["live","gap","extra"].includes(stOf(m)))||mineAll.find(m=>stOf(m)==="pending")||mineAll[mineAll.length-1];
           const mineRound=mine&&boardDay.rounds?.[mine.roundIdx??0];
           const mineLive=mine&&countLive([{...boardDay,matches:[mine]}])>0;
           const showScore=mine&&(boardDayIdx===autoDayIdx||mineLive)&&canEdit(boardDayIdx,mine.id);
@@ -1800,7 +1833,7 @@ export default function CupView({ user }) {
           return (
           <div>
             {/* Days: plain text tabs with an underline, 44px to tap. */}
-            {days.length>1&&<div role="tablist" style={{display:"flex",marginBottom:4,borderBottom:`1px solid ${BORDER}`}}>
+            {days.length>1&&<div role="tablist" style={{display:"flex",margin:"8px 0 4px",borderBottom:`1px solid ${BORDER}`}}>
               {days.map((d,i)=>(
                 <button key={i} role="tab" aria-selected={boardDayIdx===i} onClick={()=>setBoardDayOverride(i)}
                   style={{flex:1,minHeight:44,background:"none",border:"none",borderBottom:`2px solid ${boardDayIdx===i?GOLD:"transparent"}`,marginBottom:-1,color:boardDayIdx===i?"var(--gold-text)":MUTED,fontWeight:boardDayIdx===i?800:600,fontSize:14,cursor:"pointer"}}>
@@ -1815,27 +1848,41 @@ export default function CupView({ user }) {
               <div className="desk-only" style={{borderRadius:12,overflow:"hidden",border:`1px solid ${BORDER}`,marginBottom:12}}>{scorePanel(true)}</div>
               {/* Your own match first, so it's never a scroll away. */}
               {mine&&(
-                <div style={{margin:"6px 0 4px"}}>
-                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",height:24,padding:"0 2px"}}>
-                    <span style={{fontSize:12,fontWeight:800,color:"var(--gold-text)",letterSpacing:1}}>YOUR MATCH</span>
-                    {showScore&&<button onClick={()=>openForScoring(boardDayIdx,mine.id)} style={{minHeight:44,margin:"-10px -2px",padding:"0 2px",background:"none",border:"none",cursor:"pointer"}}>
-                      <span style={{display:"inline-flex",alignItems:"center",height:26,padding:"0 14px",borderRadius:13,background:GOLD,color:"var(--on-gold)",fontSize:12,fontWeight:800}}>Score →</span>
-                    </button>}
-                  </div>
-                  <div style={{borderRadius:12,overflow:"hidden",border:`2px solid ${GOLD}`,background:CARD}}>
-                    <MatchRow match={mine} teams={teams} onOpen={mid=>setExpandedMatch(x=>x===`p${mid}`?null:`p${mid}`)} round={mineRound} divider={expandedMatch===`p${mine.id}`}/>
+                <div style={{margin:"4px 0 6px"}}>
+                  <div style={{fontSize:12,fontWeight:800,color:"var(--gold-text)",letterSpacing:1,padding:"0 2px 4px"}}>YOUR MATCH{mineAll.length>1?` · ${mineAll.indexOf(mine)+1} of ${mineAll.length}`:""}</div>
+                  <div data-pinned style={{borderRadius:12,overflow:"hidden",border:`2px solid ${GOLD}`,background:CARD}}>
+                    <MatchRow match={mine} teams={teams} onOpen={mid=>setExpandedMatch(x=>x===`p${mid}`?null:`p${mid}`)} round={mineRound} divider={expandedMatch===`p${mine.id}`||showScore}/>
                     {expandedMatch===`p${mine.id}`&&matchDetail(boardDay,boardDayIdx,mine)}
+                    {/* Score: a full-width strip inside the card, on match day or while live. */}
+                    {showScore&&<button onClick={()=>openForScoring(boardDayIdx,mine.id)} style={{display:"block",width:"100%",minHeight:44,background:`${GOLD}26`,border:"none",color:"var(--gold-text)",fontSize:14,fontWeight:800,cursor:"pointer"}}>Score this match →</button>}
                   </div>
                 </div>
               )}
             </aside>
             <div className="standings-right">
               {boardDay&&boardDay.matches.length>0&&(
-                <FadeRow style={{margin:"2px 0 4px"}}>
+                <div style={{display:"flex",alignItems:"center",gap:2,margin:"0 0 2px"}}>
                   {chip("all","All")}
                   {chip("live",`Live${liveOnDay(boardDay)?` · ${liveOnDay(boardDay)}`:""}`)}
-                  {teams.map(t=>chip(t.id,twoTeam?t.name:t.short,t.color))}
-                </FadeRow>
+                  {/* 3-4 teams: one Team menu, full names in scoreboard order. */}
+                  {!twoTeam&&(()=>{
+                    const order=(anyScore?teamRows.map(r=>r.team):teams);
+                    const sel=order.find(t=>t.id===boardFilter);
+                    return (
+                      <label style={{minHeight:44,display:"inline-flex",alignItems:"center",padding:"0 2px",cursor:"pointer",flexShrink:1,minWidth:0}}>
+                        <span style={{position:"relative",display:"inline-flex",alignItems:"center",gap:6,height:30,padding:"0 28px 0 12px",borderRadius:15,border:`1px solid ${sel?GOLD:BORDER}`,background:sel?`${GOLD}22`:"transparent",color:sel?"var(--gold-text)":MUTED,fontSize:12,fontWeight:700,whiteSpace:"nowrap",maxWidth:"100%",overflow:"hidden"}}>
+                          {sel&&<Swatch color={sel.color} size={9}/>}<span style={{overflow:"hidden",textOverflow:"ellipsis"}}>{sel?sel.name:"Team"}</span>
+                          <span aria-hidden style={{position:"absolute",right:10,fontSize:10}}>▼</span>
+                          <select value={sel?sel.id:""} onChange={e=>setBoardFilter(e.target.value||"all")} aria-label="Show one team's matches"
+                            style={{position:"absolute",inset:0,opacity:0,cursor:"pointer",width:"100%"}}>
+                            <option value="">All teams</option>
+                            {order.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
+                          </select>
+                        </span>
+                      </label>
+                    );
+                  })()}
+                </div>
               )}
               {boardDay&&(
                 <DayBlock day={filterDay(boardDay)} dayIdx={boardDayIdx} contests={contests} teams={teams}
@@ -1881,31 +1928,36 @@ export default function CupView({ user }) {
             {!shownMatch?(
               <div style={{textAlign:"center",padding:"40px 20px",color:MUTED,fontSize:12}}>{isAdmin?"Choose a match above to enter its scores.":"You are not in any match."}</div>
             ):(() => {
+              // Your matches that day in tee-time order (two on a 36-hole day), or the
+              // one an admin picked. Each: the same row as Standings, larger, its
+              // hole-by-hole strip, and one Score button.
               const d=days[shownMatch.dayIdx];
-              const m=d?.matches.find(x=>x.id===shownMatch.matchId);
-              if (!m) return null;
-              const round=d?.rounds?.[m.roundIdx??0];
-              const sides=cupSidesOf(m);
-              const st=computeMatchStatus(m.scores,sides.teamAShort,sides.teamBShort,m.startHole||0,round?.totalHoles||18,round?.pointValue||1,round?.allowExtraHoles||false,m.extra||[]);
-              const companion=m.companionId?d.matches.find(x=>x.id===m.companionId):null;
-              const cSides=companion?cupSidesOf(companion):null;
+              const mineHere=pickedMatch?[d?.matches.find(x=>x.id===shownMatch.matchId)].filter(Boolean)
+                :(d?.matches||[]).filter(x=>[x.player1a,x.player1b,x.player2a,x.player2b].includes(currentPlayer)).sort((x,y)=>teeMinutes(x.teeTime)-teeMinutes(y.teeTime));
+              if (!mineHere.length) return null;
               return (
                 <div>
-                  <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:16,padding:16,marginBottom:12}}>
-                    <div style={{fontSize:12,color:MUTED,fontFamily:"var(--mono)",letterSpacing:1,marginBottom:8}}>{d.label?.toUpperCase()}</div>
-                    <MatchRow match={m} teams={teams} onOpen={()=>{}} canEdit={false} round={round} showTeamLabels={!twoTeam}/>
-                    {companion&&(
-                      <div style={{background:CARD2,borderRadius:8,padding:"8px 10px",marginBottom:10,fontSize:12,color:MUTED}}>
-                        Playing with: <span style={{color:cSides.teamAColorDisp,fontWeight:700}}>{companion.player1a}</span> vs <span style={{color:cSides.teamBColorDisp,fontWeight:700}}>{companion.player2a}</span>
+                  <div style={{fontSize:12,color:MUTED,fontWeight:700,letterSpacing:1,margin:"0 2px 8px"}}>{(dayName(d.label)||`Day ${shownMatch.dayIdx+1}`).toUpperCase()}{mineHere.length>1?` · ${mineHere.length} MATCHES`:""}</div>
+                  {mineHere.map(m=>{
+                    const round=d.rounds?.[m.roundIdx??0];
+                    const st=computeMatchStatus(m.scores,"A","B",m.startHole||0,round?.totalHoles||18,round?.pointValue||1,round?.allowExtraHoles||false,m.extra||[]);
+                    const companion=m.companionId?d.matches.find(x=>x.id===m.companionId):null;
+                    const label=st.state==="pending"?"Start scoring":["complete","halved"].includes(st.state)?"Open scorecard":"Enter scores";
+                    return (
+                      <div key={m.id} style={{background:CARD,border:`2px solid ${GOLD}`,borderRadius:14,overflow:"hidden",marginBottom:12}}>
+                        <div style={{display:"flex",justifyContent:"space-between",padding:"8px 12px 0",fontSize:12,color:MUTED}}>
+                          <span>{round?.format||"Match"}{d.rounds?.length>1?` · Round ${(m.roundIdx??0)+1}`:""}</span>
+                          <span>{m.teeTime?clockTime(m.teeTime):""}{companion?` · with ${shortName(companion.player1a)} v ${shortName(companion.player2a)}`:""}</span>
+                        </div>
+                        <MatchRow match={m} teams={teams} canEdit={false} round={round} size="lg" divider={false}/>
+                        <div style={{padding:"0 12px 10px"}}><HoleStrip match={m} teams={teams} round={round}/></div>
+                        <button onClick={()=>openForScoring(shownMatch.dayIdx,m.id)}
+                          style={{display:"block",width:"100%",minHeight:52,background:GOLD,border:"none",color:"var(--on-gold)",fontWeight:800,fontSize:16,cursor:"pointer"}}>
+                          {label}{companion?" for the group":""} →
+                        </button>
                       </div>
-                    )}
-                    <button onClick={()=>{
-                      if(companion)setActiveGroup({dayIdx:shownMatch.dayIdx,matchIds:[m.id,companion.id]});
-                      else setActiveMatch(shownMatch);
-                    }} style={{width:"100%",padding:"13px",background:GOLD,border:"none",borderRadius:12,color:"var(--on-gold)",fontWeight:900,fontSize:14,cursor:"pointer",letterSpacing:1,fontFamily:"var(--mono)",marginTop:8}}>
-                      {st.state==="pending"?"START SCORING":"ENTER SCORES →"}
-                    </button>
-                  </div>
+                    );
+                  })}
                   {meta.eventType!=="live_match"&&<div style={{textAlign:"center",fontSize:12,color:MUTED,fontFamily:"var(--mono)"}}>{doneMatches}/{totalMatches} matches complete</div>}
                   {meta.eventType==="live_match"&&meta.inviteCode&&(()=>{
                     const joinUrl=`https://dormie-golf.vercel.app/join/${meta.inviteCode}`;

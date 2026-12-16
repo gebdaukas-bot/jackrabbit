@@ -19,8 +19,8 @@ export default function ScorePad({ label, sub, value, par, onChange, untouched =
     else onChange(v);
   };
   return (
-    <div style={{ padding: "10px 0" }}>
-      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 8, minWidth: 0 }}>
+    <div style={{ padding: "4px 0 6px" }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6, minWidth: 0 }}>
         <span style={{ width: 10, height: 10, borderRadius: 3, background: color, flexShrink: 0, alignSelf: "center" }} />
         <span style={{ fontSize: 16, fontWeight: 700, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{label}</span>
         {sub && <span style={{ fontSize: 14, color: accent ? "var(--gold-text)" : MUTED, fontWeight: accent ? 700 : 500, whiteSpace: "nowrap", flexShrink: 0 }}>{sub}</span>}
@@ -31,7 +31,7 @@ export default function ScorePad({ label, sub, value, par, onChange, untouched =
           const on = v === value;
           return (
             <button key={i} role="radio" aria-checked={on} onClick={() => tap(v)}
-              style={{ minHeight: 56, borderRadius: 12, cursor: "pointer", fontVariantNumeric: "tabular-nums", fontFamily: "var(--mono)", fontSize: 24, fontWeight: 800,
+              style={{ minHeight: 52, borderRadius: 12, cursor: "pointer", fontVariantNumeric: "tabular-nums", fontFamily: "var(--mono)", fontSize: 24, fontWeight: 800,
                 // The par default, not yet chosen: a dashed outline, so it's clearly a suggestion.
                 border: on ? (untouched ? `2px dashed ${MUTED}` : `2px solid ${color}`) : `1px solid ${BORDER}`,
                 background: on && !untouched ? `${color}33` : CARD2,
