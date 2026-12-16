@@ -12,7 +12,8 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
   // match's start hole even if the two were set up with different ones.
   const matches = rawMatches.map(m => ({ ...m, startHole: rawMatches[0].startHole || 0 }));
   const save = (mi, upd) => onSave(mi, { ...upd, startHole: rawMatches[mi].startHole || 0 });
-  const { BG, CARD, CARD2, BORDER, TEXT, MUTED, design: d } = useTheme();
+  const { BG, CARD, CARD2, BORDER, TEXT, MUTED } = useTheme();
+  const d = null; // trial styles removed
   // A trial style (design/tokens.js), when one is picked.
   const Z = d?.size, HD = d ? d.c.header : CARD, HI = d ? d.c.headerInk : TEXT, HM = d ? `${d.c.headerInk}b3` : MUTED;
   // One color/name bundle per match in the group — companion matches in a cup

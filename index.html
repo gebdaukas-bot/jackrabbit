@@ -72,21 +72,6 @@
       .tabs-top { display: none; }
       .tabs-bottom { display: flex; }
       .tab-body { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
-      /* Trial styles (src/design): names sit at the outer edges on a phone and close
-         to the center score on a desktop; the list is one centered column. */
-      .ds-side-a { align-items: flex-start; text-align: left; }
-      .ds-side-a .ds-name { justify-content: flex-start; }
-      .ds-side-b { align-items: flex-end; text-align: right; }
-      .ds-side-b .ds-name { justify-content: flex-end; }
-      .ds-col { max-width: 720px; margin: 0 auto; box-sizing: border-box; }
-      .ds-tile-pts { font-size: var(--ds-l); }
-      @media (min-width: 900px) {
-        .ds-side-a { align-items: flex-end; text-align: right; }
-        .ds-side-a .ds-name { justify-content: flex-end; }
-        .ds-side-b { align-items: flex-start; text-align: left; }
-        .ds-side-b .ds-name { justify-content: flex-start; }
-        .ds-tile-pts { font-size: var(--ds-xl); }
-      }
       .desk-only { display: none; }
       .fade-row::-webkit-scrollbar { display: none; }
       @media (max-width: 359px) { .hide-narrow { display: none; } }

@@ -16,7 +16,8 @@ import HoleToast from "./HoleToast";
 import { holeSummary } from "../utils/holeSummary";
 
 export default function HoleEntry({ match, isSingles, course, cup, onSave, onClose, onHoleConfirmed }) {
-  const { BG, CARD, CARD2, BORDER, TEXT, MUTED, theme, design: d } = useTheme();
+  const { BG, CARD, CARD2, BORDER, TEXT, MUTED, theme } = useTheme();
+  const d = null; // trial styles removed
   // A trial style (design/tokens.js), when one is picked: its fonts, sizes and header.
   const Z = d?.size, HD = d ? d.c.header : CARD, HI = d ? d.c.headerInk : TEXT, HM = d ? `${d.c.headerInk}b3` : MUTED;
   const { teamAColor, teamAColorDisp, teamAShort, teamBColor, teamBColorDisp, teamBShort } = cup;
