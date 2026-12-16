@@ -6,7 +6,7 @@ import { useTheme } from "../context/ThemeContext";
 // own `confirm` text here, or by opening the caller's confirm (`opensConfirm`).
 // items: [{ label, onSelect, danger?, confirm?: { title, body, cta } }]
 export default function OverflowMenu({ items }) {
-  const { CARD, BORDER, TEXT, MUTED } = useTheme();
+  const { CARD, BORDER, TEXT, MUTED, design } = useTheme();
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(null);
   const shown = items.filter(Boolean);
@@ -15,7 +15,7 @@ export default function OverflowMenu({ items }) {
   return (
     <>
       <button onClick={() => setOpen(o => !o)} aria-label="More actions" aria-expanded={open}
-        style={{ minWidth: 44, minHeight: 44, background: "none", border: `1px solid ${BORDER}`, borderRadius: 8, color: "var(--muted2)", fontSize: 20, lineHeight: 1, cursor: "pointer", flexShrink: 0 }}>⋯</button>
+        style={{ minWidth: 44, minHeight: 44, background: "none", border: design ? "none" : `1px solid ${BORDER}`, borderRadius: 8, color: design ? "inherit" : "var(--muted2)", fontSize: 20, lineHeight: 1, cursor: "pointer", flexShrink: 0 }}>⋯</button>
       {open && (
         <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 290 }}>
           <div onClick={e => e.stopPropagation()} role="menu"

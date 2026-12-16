@@ -19,6 +19,8 @@ import ContestPrompt, { ContestHeadsUp } from "../components/ContestPrompt";
 import { CONTEST_LABEL, contestKey, contestsOnHole, fmtFeet } from "../utils/contests";
 import Icon, { DormieMark } from "../components/Icon";
 import CopyField from "../components/CopyField";
+import DesignStandings, { StyleSwitcher } from "../design/DesignStandings";
+import { styleSeen } from "../design/tokens";
 import MatchRow, { shortName, clockTime, fmtStrokes, fmtPts, Swatch, HoleStrip } from "../components/MatchRow";
 import { countLive, leaderGaps, rankPlayers } from "../utils/board";
 import { bestBallWording } from "../utils/labels";
@@ -839,7 +841,7 @@ function AdminScores({ days, onOpenMatch, onBack }) {
 export default function CupView({ user }) {
   const { cupId } = useParams();
   const nav = useNavigate();
-  const { BG, CARD, CARD2, BORDER, TEXT, MUTED, MUTED2, theme, toggle } = useTheme();
+  const { BG, CARD, CARD2, BORDER, TEXT, MUTED, MUTED2, theme, toggle, design, setDesignScope, setStyleId, styleId } = useTheme();
 
   const [meta, setMeta] = useState(null);
   const [days, setDays] = useState([]);
@@ -875,6 +877,23 @@ export default function CupView({ user }) {
   const [activeGroup, setActiveGroup] = useState(null);
   // The match opened on Standings to show its hole-by-hole card below it.
   const [expandedMatch, setExpandedMatch] = useState(null);
+  // Trial styles (src/design) apply to Standings and score entry only.
+  useEffect(()=>{ setDesignScope(tab==="scoreboard"||!!activeMatch||!!activeGroup); },[tab,activeMatch,activeGroup]);
+  useEffect(()=>()=>setDesignScope(false),[]);
+  // Review links: ?day=2 opens that day's board, ?score=2213 opens that match's scoring.
+  const linkDone = useRef(false);
+  const openRef = useRef(null); // openForScoring, set once it's defined below
+  useEffect(()=>{
+    if (linkDone.current||!currentPlayer||!openRef.current||!days.some(d=>d.matches.length)) return;
+    linkDone.current=true;
+    const openForScoring=openRef.current;
+    const q=new URLSearchParams(window.location.search);
+    const dq=parseInt(q.get("day"),10);
+    if (dq>=1&&dq<=days.length) setBoardDayOverride(dq-1);
+    const sq=parseInt(q.get("score"),10);
+    if (sq){ const di=days.findIndex(d=>d.matches.some(m=>m.id===sq)); const m=di>=0&&days[di].matches.find(x=>x.id===sq);
+      if (m&&((meta.adminPlayers||[]).includes(currentPlayer)||[m.player1a,m.player1b,m.player2a,m.player2b].includes(currentPlayer))) openForScoring(di,sq); }
+  },[currentPlayer,days]);
   // The initials menu in the header.
   const [acctOpen, setAcctOpen] = useState(false);
   // The tap-to-open score detail (max, projection) under the scoreboard.
@@ -1437,6 +1456,7 @@ export default function CupView({ user }) {
     if (m?.companionId) setActiveGroup({dayIdx,matchIds:[matchId,m.companionId]});
     else setActiveMatch({dayIdx,matchId});
   };
+  openRef.current = openForScoring;
 
   // Login screen
   if (!currentPlayer) {
@@ -1702,6 +1722,24 @@ export default function CupView({ user }) {
     return MUTED;
   })();
 
+  // A trial style picked: Standings in that style (design/DesignStandings.jsx).
+  if (design&&tab==="scoreboard") return (
+    <DesignStandings t={design} x={{
+      goHome:()=>nav("/"), meta, liveCount, currentPlayer, initials:initialsOf(currentPlayer), playerTeamFill,
+      menu:[
+        {label:"Switch player",on:()=>setCurrentPlayer("")},
+        {label:theme==="dark"?"Light mode":"Dark mode",on:toggle},
+        ...(pushSupported?[{label:pushState==="on"?"Turn off notifications":"Turn on notifications",on:()=>togglePush(pushState!=="on")}]:[]),
+        ...(isAdmin?[{label:"Cup settings",on:()=>{setTab("admin");setAdminSection(null);}}]:[]),
+      ],
+      twoTeam, teams, ptsOf, winner, winTarget, anyScore, teamRows, gaps,
+      days, boardDay, boardDayIdx, autoDayIdx, setBoardDayOverride, dayName, teeMinutes,
+      canEdit, filterDay, liveOnDay, boardFilter, setBoardFilter,
+      expanded:expandedMatch, toggle:id=>setExpandedMatch(v=>v===id?null:id), detail:matchDetail, openForScoring,
+      navTabs, tab, setTab, setStyleId,
+    }}/>
+  );
+
   return (
     <div style={{minHeight: "var(--page-h)", boxSizing: "border-box",color:TEXT,paddingBottom:60,fontFamily:"var(--sans)"}}>
       <LiveBackground/>
@@ -1841,6 +1879,7 @@ export default function CupView({ user }) {
                 </button>
               ))}
             </div>}
+          {styleSeen()&&<StyleSwitcher t={null} x={{setStyleId}}/>}
           {/* Desktop: two columns, the score and your match on the left, every match
               on the right. Phones: one column, in the same order. */}
           <div className="standings-grid">

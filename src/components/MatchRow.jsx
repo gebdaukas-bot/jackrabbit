@@ -25,27 +25,28 @@ const fmtPts = n => (n % 1 ? `${Math.floor(n) || ""}½` : String(n));
 
 // Width of a string in the app's sans at a size and weight, for fitting names.
 let measureCtx = null;
-function textWidth(str, size, weight) {
+export function textWidth(str, size, weight, family) {
   if (typeof document === "undefined") return str.length * size * 0.55;
   measureCtx = measureCtx || document.createElement("canvas").getContext("2d");
-  measureCtx.font = `${weight} ${size}px ${getComputedStyle(document.body).fontFamily}`;
+  measureCtx.font = `${weight} ${size}px ${family || getComputedStyle(document.body).fontFamily}`;
   return measureCtx.measureText(str).width;
 }
 
 // How to show a name in `avail` px: the full name if it fits, then initial +
 // last name, then the same at 13px, then wrapped at a space or hyphen. A last
 // name is never cut off.
-export function fitName(name, avail, size = 14, weight = 600) {
+export function fitName(name, avail, size = 14, weight = 600, family, small = 13) {
   if (!name) return { text: "TBD", size, wrap: false };
-  if (!avail || textWidth(name, size, weight) <= avail) return { text: name, size, wrap: false };
+  const w = (t, z) => textWidth(t, z, weight, family);
+  if (!avail || w(name, size) <= avail) return { text: name, size, wrap: false };
   const parts = name.trim().split(/\s+/);
   const short = parts.length > 1 ? `${parts[0][0]}. ${parts.slice(1).join(" ")}` : name;
-  if (textWidth(short, size, weight) <= avail) return { text: short, size, wrap: false };
-  if (textWidth(short, 13, weight) <= avail) return { text: short, size: 13, wrap: false };
+  if (w(short, size) <= avail) return { text: short, size, wrap: false };
+  if (w(short, small) <= avail) return { text: short, size: small, wrap: false };
   // Wrapping: keep the initial with the last name when that much fits on a line
   // (only the strokes move down); otherwise break at a space or hyphen.
-  const fitsAlone = textWidth(short, 13, weight) <= avail + 30;
-  return { text: fitsAlone ? short.replace(" ", "\u00a0") : short, size: 13, wrap: true };
+  const fitsAlone = w(short, small) <= avail + 30;
+  return { text: fitsAlone ? short.replace(" ", "\u00a0") : short, size: small, wrap: true };
 }
 
 // Tint for a live leader's side: clearly visible for any team color, including
@@ -125,7 +126,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
         {!filled && <span aria-hidden style={{ position: "absolute", top: 6, bottom: 6, [right ? "right" : "left"]: 0, width: tinted ? 6 : 4, borderRadius: 2, background: color, boxShadow: teamOutline(color, theme) }} />}
         {players.map(([pk, hk]) => {
           const n = strokes(hk, s);
-          const stk = n > 0 ? `(${n})` : "";
+          const stk = `(${Math.max(0, n)})`; // every golfer shows strokes, (0) included
           const stkW = stk ? textWidth(stk, 12, 500) + 4 : 0;
           const f = fitName(match[pk], sideW ? sideW - stkW : 0, base, weight === 700 ? 700 : 500);
           const sk = stk && <span style={{ color: sub, fontSize: 12, fontFamily: "var(--mono)", whiteSpace: "nowrap" }}>{stk}</span>;
