@@ -47,6 +47,11 @@ function findPlayerMatch(days, playerName, preferDayIdx = null) {
   return null;
 }
 
+// A day's name without whatever was added after a dash: "Friday — Fourballs" → "Friday".
+function dayName(label) {
+  return (label || "").split(/\s+[—–-]\s+/)[0];
+}
+
 function fmt(n) {
   if (n===undefined||n===null) return "0";
   return n%1===0?String(n):n.toFixed(1);
@@ -275,19 +280,22 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
   const [{ short: teamAShort, colorDisp: teamAColor }, { short: teamBShort, colorDisp: teamBColorDisp }] = teams;
   const rounds = day.rounds || [{ format: day.format, course: day.course }];
   const multiRound = rounds.length > 1;
+  // The format goes in the day header ("FRIDAY — 2V2 BEST BALL") when the day
+  // plays one; only a day mixing formats names them per round.
+  const formats = [...new Set(rounds.filter(r=>!isWarmup(r)).map(r=>r.format).filter(Boolean))];
 
   return (
     <div style={{ marginBottom:14, borderRadius:10, overflow:"hidden", border:`1px solid ${BORDER}` }}>
       {/* Day header */}
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:"var(--panel-b)", padding:"7px 10px", borderBottom:`1px solid ${BORDER}` }}>
-        <div style={{ fontSize:10, fontWeight:800, color:"var(--text-b)", letterSpacing:1, fontFamily:"var(--mono)" }}>{day.label?.toUpperCase()}</div>
+        <div style={{ fontSize:10, fontWeight:800, color:"var(--text-b)", letterSpacing:1, fontFamily:"var(--mono)" }}>{[dayName(day.label)||`Day ${dayIdx+1}`, formats.length===1?formats[0]:null].filter(Boolean).join(" — ").toUpperCase()}</div>
       </div>
       {/* Team name header — only show if single round (multi-round has its own per-round) */}
       {!multiRound && !isWarmup(rounds[0]) && (
         <div style={{ display:"flex", flexDirection:"column", background:"var(--panel-a)", borderBottom:`1px solid ${BORDER}` }}>
           <div style={{ display:"flex" }}>
             {twoTeam && <div style={{ flex:1, padding:"5px 10px", fontSize:8, fontWeight:800, color:teamAColor, letterSpacing:1, fontFamily:"var(--mono)" }}><TeamChip color={teamAColor} style={{marginRight:5}}/>{teamAShort}</div>}
-            <div style={{ flex:twoTeam?undefined:1, width:twoTeam?64:undefined, textAlign:"center", padding:"5px 0", fontSize:7, color:"var(--muted)", fontFamily:"var(--mono)" }}>{rounds[0].format?.toUpperCase()}</div>
+            <div style={{ flex:twoTeam?undefined:1, width:twoTeam?64:undefined }}/>
             {twoTeam && <div style={{ flex:1, padding:"5px 10px", fontSize:8, fontWeight:800, color:teamBColorDisp, letterSpacing:1, fontFamily:"var(--mono)", textAlign:"right" }}>{teamBShort}<TeamChip color={teamBColorDisp} style={{marginLeft:5}}/></div>}
           </div>
           {rounds[0].course?.name && (
@@ -312,7 +320,7 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
               <div style={{ display:"flex", background:"var(--panel-d)", borderBottom:`1px solid ${BORDER}`, borderTop:ri>0?`1px solid ${BORDER}`:"none" }}>
                 {twoTeam && <div style={{ flex:1, padding:"5px 10px", fontSize:8, fontWeight:800, color:teamAColor, letterSpacing:1, fontFamily:"var(--mono)" }}><TeamChip color={teamAColor} style={{marginRight:5}}/>{teamAShort}</div>}
                 <div style={{ flex:twoTeam?undefined:1, textAlign:twoTeam?undefined:"center", padding:"5px 10px", fontSize:8, color:"var(--muted2)", fontFamily:"var(--mono)", fontWeight:700 }}>
-                  {round.format?.toUpperCase()}{round.course?.name?` · ${courseLabel(round.course)}`:""}
+                  {[formats.length>1?round.format?.toUpperCase():null, round.course?.name?courseLabel(round.course):(formats.length>1?null:`ROUND ${ri+1}`)].filter(Boolean).join(" · ")}
                 </div>
                 {twoTeam && <div style={{ flex:1, padding:"5px 10px", fontSize:8, fontWeight:800, color:teamBColorDisp, letterSpacing:1, fontFamily:"var(--mono)", textAlign:"right" }}>{teamBShort}<TeamChip color={teamBColorDisp} style={{marginLeft:5}}/></div>}
               </div>
@@ -1803,7 +1811,7 @@ export default function CupView({ user }) {
               {days.map((d,i)=>(
                 <button key={i} onClick={()=>setBoardDayOverride(i)}
                   style={{flex:1,padding:"7px 4px",borderRadius:8,border:"none",background:boardDayIdx===i?`${GOLD}33`:CARD2,borderBottom:boardDayIdx===i?`2px solid ${GOLD}`:"2px solid transparent",color:boardDayIdx===i?GOLD:"var(--muted)",fontWeight:700,fontSize:9,cursor:"pointer",fontFamily:"var(--mono)",letterSpacing:1}}>
-                  {d.label?.toUpperCase()||`DAY ${i+1}`}
+                  {dayName(d.label).toUpperCase()||`DAY ${i+1}`}
                 </button>
               ))}
             </div>}
@@ -2154,7 +2162,7 @@ export default function CupView({ user }) {
               <div style={{display:"flex",gap:6,marginBottom:12}}>
                 {days.map((d,i)=>(
                   <button key={i} onClick={()=>setBoardDayOverride(i)} style={{flex:1,padding:"7px 4px",borderRadius:8,border:"none",background:boardDayIdx===i?`${GOLD}33`:CARD2,borderBottom:boardDayIdx===i?`2px solid ${GOLD}`:"2px solid transparent",color:boardDayIdx===i?GOLD:"var(--muted)",fontWeight:700,fontSize:9,cursor:"pointer",fontFamily:"var(--mono)",letterSpacing:1}}>
-                    {d.label?.toUpperCase()||`DAY ${i+1}`}
+                    {dayName(d.label).toUpperCase()||`DAY ${i+1}`}
                   </button>
                 ))}
               </div>
