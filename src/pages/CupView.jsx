@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { db, ref, onValue, set, update } from "../firebase";
@@ -267,7 +267,7 @@ function TeePair({ time, children }) {
   );
 }
 
-function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupScores, teamColorOf, canScoreWarmup, onOpenWarmup }) {
+function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupScores, teamColorOf, canScoreWarmup, onOpenWarmup, expandedId = null, renderDetail }) {
   const { BORDER } = useTheme();
   // A cup-wide "team A vs team B" banner only makes sense when there are exactly
   // two teams. Past that, pairings vary per match, so each card names its own two
@@ -323,10 +323,12 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
                 <MatchCard key={mm.id} match={mm} teams={teams} onOpen={onOpen} canEdit={canEdit(mm.id)} round={round} showTeamLabels={!twoTeam}
                   sameTeeAsAbove={!!mm.teeTime&&j>0&&roundMatches[j-1].teeTime===mm.teeTime} teeBetween={teeBetween}/>
               );
+              // A tapped match opens its hole-by-hole card right below it.
+              const detail = mm => mm && expandedId===mm.id && renderDetail ? <div key={`d${mm.id}`}>{renderDetail(mm)}</div> : null;
               const pairedWithAbove = i>0&&teePairStarts(roundMatches, i-1);
               if (pairedWithAbove) return null;
-              if (!teePairStarts(roundMatches, i)) return card(m, i, false);
-              return <TeePair key={m.id} time={m.teeTime}>{card(m, i, true)}{card(roundMatches[i+1], i+1, false)}</TeePair>;
+              if (!teePairStarts(roundMatches, i)) return <Fragment key={m.id}>{card(m, i, false)}{detail(m)}</Fragment>;
+              return <Fragment key={m.id}><TeePair time={m.teeTime}>{card(m, i, true)}{card(roundMatches[i+1], i+1, false)}</TeePair>{detail(m)}{detail(roundMatches[i+1])}</Fragment>;
             })}
             {/* Side contests for this round and who leads them. */}
             {["ld","ctp"].some(t=>round.contests?.[t]!=null)&&(
@@ -970,8 +972,8 @@ export default function CupView({ user }) {
   const [currentPlayer, setCurrentPlayer] = useState(()=>{ try{return localStorage.getItem(`jr_player_${cupId}`)||"";}catch{return "";} });
   const [activeMatch, setActiveMatch] = useState(null);
   const [activeGroup, setActiveGroup] = useState(null);
-  // A match opened from Standings to see its hole-by-hole card.
-  const [viewMatch, setViewMatch] = useState(null);
+  // The match opened on Standings to show its hole-by-hole card below it.
+  const [expandedMatch, setExpandedMatch] = useState(null);
   // The match an admin picked to score in My Match, as "dayIdx:matchId".
   const [adminPick, setAdminPick] = useState(null);
   const [activeWarmup, setActiveWarmup] = useState(null); // { dayIdx, roundIdx, groupIdx }
@@ -1625,52 +1627,6 @@ export default function CupView({ user }) {
     if (m) { const mRound=d?.rounds?.[m.roundIdx??0]; return <><HoleEntry match={{...m,format:m.format||mRound?.format||"",totalHoles:mRound?.totalHoles||18,allowExtraHoles:mRound?.allowExtraHoles||false}} isSingles={!m.player1b} course={getCourse(d,m)} cup={cupSidesOf(m)} onSave={upd=>updateMatch(activeMatch.dayIdx,upd)} onClose={()=>setActiveMatch(null)} onHoleConfirmed={h=>askContests(activeMatch.dayIdx,[m],h)}/>{contestPrompt}</>; }
   }
 
-  // Standings → a match: its hole-by-hole card (and its group partner's), with
-  // a way into scoring for whoever is allowed to score it.
-  if (viewMatch){
-    const d=days[viewMatch.dayIdx];
-    const m=d?.matches.find(x=>x.id===viewMatch.matchId);
-    if (m){
-      const companion=m.companionId?d.matches.find(x=>x.id===m.companionId):null;
-      const editable=canEdit(viewMatch.dayIdx,m.id);
-      const table=(x,label)=>{
-        const r=d.rounds?.[x.roundIdx??0];
-        const sides=cupSidesOf(x);
-        const st=computeMatchStatus(x.scores,sides.teamAShort,sides.teamBShort,x.startHole||0,r?.totalHoles||18,r?.pointValue||1,r?.allowExtraHoles||false,x.extra||[]);
-        const stColor={pending:MUTED,live:"#4caf50",complete:st.leader==="A"?sides.teamAColorDisp:sides.teamBColorDisp,halved:"var(--muted-b)",extra:GOLD,gap:"#e67e22"}[st.state];
-        return (
-          <div key={x.id} style={{marginBottom:14}}>
-            <HoleByHoleTable match={x} course={getCourse(d,x)} totalHoles={r?.totalHoles||18}
-              teamAColor={sides.teamAColor} teamBColor={sides.teamBColorDisp}
-              longLabel={st.longLabel} sublabel={st.sublabel}
-              meta={[x.teeTime,label,(x.startHole||0)?`starts on hole ${(x.startHole||0)+1}`:null].filter(Boolean).join(" · ")}
-              statusColor={stColor}/>
-          </div>
-        );
-      };
-      return (
-        <div style={{minHeight:"var(--page-h)",padding:"calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 20px)",boxSizing:"border-box",animation:"fadeIn .18s ease-out"}}>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
-            <button onClick={()=>setViewMatch(null)} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:7,color:"var(--muted2)",padding:"7px 12px",cursor:"pointer",fontSize:12}}>← Standings</button>
-            <div style={{fontSize:10,color:"var(--gold-text)",fontFamily:"var(--mono)",letterSpacing:1}}>{d.label?.toUpperCase()}</div>
-          </div>
-          <div style={{borderRadius:10,overflow:"hidden",border:`1px solid ${BORDER}`,marginBottom:14}}>
-            <MatchCard match={m} teams={teams} onOpen={()=>{}} canEdit={false} round={d.rounds?.[m.roundIdx??0]} showTeamLabels/>
-            {companion&&<MatchCard match={companion} teams={teams} onOpen={()=>{}} canEdit={false} round={d.rounds?.[companion.roundIdx??0]} showTeamLabels/>}
-          </div>
-          {editable&&(
-            <button onClick={()=>{setViewMatch(null);openForScoring(viewMatch.dayIdx,m.id);}}
-              style={{width:"100%",padding:"14px",marginBottom:14,background:`linear-gradient(135deg,${GOLD},${GOLD}cc)`,border:"none",borderRadius:12,color:"var(--on-gold)",fontWeight:900,fontSize:14,cursor:"pointer",letterSpacing:1,fontFamily:"var(--mono)"}}>
-              {companion?"ENTER SCORES FOR THIS GROUP →":"ENTER SCORES →"}
-            </button>
-          )}
-          {table(m,companion?"this match":null)}
-          {companion&&table(companion,"same group")}
-        </div>
-      );
-    }
-  }
-
   const playerTeamColor=(()=>{
     const p=cupPlayers.find(x=>x.name===currentPlayer);
     if (p) return teams.find(t=>t.id===p.team)?.colorDisp || MUTED;
@@ -1854,13 +1810,35 @@ export default function CupView({ user }) {
             </div>}
             {boardDay&&(
               <DayBlock day={boardDay} dayIdx={boardDayIdx} contests={contests} teams={teams}
-                onOpen={mid=>setViewMatch({dayIdx:boardDayIdx,matchId:mid})}
+                onOpen={mid=>setExpandedMatch(x=>x===mid?null:mid)}
                 canEdit={()=>true}
+                expandedId={expandedMatch}
+                renderDetail={m=>{
+                  const r=boardDay.rounds?.[m.roundIdx??0];
+                  const sides=cupSidesOf(m);
+                  const st=computeMatchStatus(m.scores,sides.teamAShort,sides.teamBShort,m.startHole||0,r?.totalHoles||18,r?.pointValue||1,r?.allowExtraHoles||false,m.extra||[]);
+                  const stColor={pending:MUTED,live:"#4caf50",complete:st.leader==="A"?sides.teamAColorDisp:sides.teamBColorDisp,halved:"var(--muted-b)",extra:GOLD,gap:"#e67e22"}[st.state];
+                  return (
+                    <div style={{padding:"8px 6px 10px",background:"var(--panel-a)",borderBottom:"1px solid var(--sep)",animation:"fadeIn .18s ease-out"}}>
+                      <HoleByHoleTable match={m} course={getCourse(boardDay,m)} totalHoles={r?.totalHoles||18}
+                        teamAColor={sides.teamAColor} teamBColor={sides.teamBColorDisp}
+                        longLabel={st.longLabel} sublabel={st.sublabel}
+                        meta={[m.teeTime,(m.startHole||0)?`starts on hole ${(m.startHole||0)+1}`:null].filter(Boolean).join(" · ")}
+                        statusColor={stColor}/>
+                      {canEdit(boardDayIdx,m.id)&&(
+                        <button onClick={()=>{setExpandedMatch(null);openForScoring(boardDayIdx,m.id);}}
+                          style={{width:"100%",marginTop:8,padding:"11px",background:`linear-gradient(135deg,${GOLD},${GOLD}cc)`,border:"none",borderRadius:10,color:"var(--on-gold)",fontWeight:900,fontSize:12,cursor:"pointer",letterSpacing:1,fontFamily:"var(--mono)"}}>
+                          ENTER SCORES →
+                        </button>
+                      )}
+                    </div>
+                  );
+                }}
                 warmupScores={warmupScores} teamColorOf={playerColorOf} canScoreWarmup={canScoreWarmup}
                 onOpenWarmup={(ri,gi)=>setActiveWarmup({dayIdx:boardDayIdx,roundIdx:ri,groupIdx:gi})}/>
             )}
             {boardDay&&boardDay.matches.length>0&&(
-              <div style={{textAlign:"center",fontSize:11,color:MUTED,marginTop:-4}}>Tap a match to see it hole by hole</div>
+              <div style={{textAlign:"center",fontSize:11,color:MUTED,marginTop:-4}}>Tap a match to see it hole by hole; tap again to close</div>
             )}
 
           </div>
