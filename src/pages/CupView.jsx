@@ -1708,6 +1708,9 @@ export default function CupView({ user }) {
               {pushSupported&&<button onClick={()=>togglePush(pushState!=="on")} aria-label={pushState==="on"?"Turn off notifications":"Turn on notifications"}
                 style={{fontSize:14,background:"none",border:"none",cursor:"pointer",padding:"1px 4px",lineHeight:1,opacity:pushState==="on"?1:0.45}}>{pushState==="on"?"🔔":"🔕"}</button>}
               <button onClick={toggle} style={{fontSize:14,background:"none",border:"none",cursor:"pointer",padding:"1px 4px",lineHeight:1}}>{theme==="dark"?"☀️":"🌙"}</button>
+              {/* Admin lives behind a gear rather than a tab: tap again to go back to Standings. */}
+              {isAdmin&&<button onClick={()=>{setTab(tab==="admin"?"scoreboard":"admin");setAdminSection(null);}} aria-label="Cup settings (admin)"
+                style={{background:tab==="admin"?`${GOLD}26`:"none",border:"none",borderRadius:6,cursor:"pointer",padding:"2px 4px",lineHeight:0,color:tab==="admin"?GOLD:"var(--muted2)"}}><Icon name="gear" size={17}/></button>}
               <button onClick={()=>setCurrentPlayer("")} style={{fontSize:9,padding:"3px 8px",background:`${playerTeamColor}22`,border:`1px solid ${playerTeamColor}55`,borderRadius:5,color:TEXT,cursor:"pointer",fontFamily:"var(--mono)",whiteSpace:"nowrap"}}>
                 👤 {currentPlayer} ✕
               </button>
@@ -1821,7 +1824,6 @@ export default function CupView({ user }) {
           {[
             ["scoreboard","STANDINGS","board"],
           ["matches","MY MATCH","flag"],
-          ...(isAdmin?[["admin","ADMIN","sliders"]]:[]),
           ...(meta.eventType!=="live_match"?[["leaderboard","SCORECARDS","card"]]:[]),
         ].map(([key,label,icon])=>(
             <button key={key} onClick={()=>setTab(key)} style={{flex:1,padding:"10px 2px",minHeight:40,background:tab===key?`${GOLD}26`:"none",border:"none",borderRadius:8,boxShadow:tab===key?`inset 0 -2px 0 ${GOLD}`:"none",color:tab===key?"var(--gold-text)":MUTED,fontWeight:tab===key?900:700,fontSize:9,letterSpacing:0.5,cursor:"pointer",fontFamily:"var(--mono)",transition:"background .15s, color .15s",display:"flex",alignItems:"center",justifyContent:"center",gap:5}}><Icon name={icon} size={14} strokeWidth={tab===key?2.4:2}/>{label}</button>
