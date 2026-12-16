@@ -1371,9 +1371,9 @@ export default function CupView({ user }) {
     standings(days, teams);
   // teamRows is sorted by points; the head-to-head board wants each team by id.
   const ptsOf = id => teamRows.find(r=>r.team.id===id) || { actual:0, proj:0, ceiling:0 };
-  // With 3+ teams each has its own number to win; while those are all the same
-  // (e.g. before anything is decided) the board shows it once, in its header.
-  const sharedWin = !winnerTeam&&teamRows.length>2&&teamRows.every(r=>!r.out&&r.toWin!=null&&r.toWin===teamRows[0].toWin) ? teamRows[0].toWin : null;
+  // With 3+ teams the board shows one number to win: the most any team can
+  // still finish on, which comes down as matches are decided.
+  const sharedWin = !winnerTeam&&teamRows.length>2 ? Math.max(...teamRows.map(r=>r.ceiling)) : null;
   const teamColorOf = id => teams.find(t=>t.id===id)?.colorDisp || MUTED;
 
   const totalMatches = days.reduce((s,d)=>s+d.matches.length,0);
@@ -1789,10 +1789,8 @@ export default function CupView({ user }) {
                   <div style={{fontSize:9,fontWeight:900,color:`${txt}88`,fontFamily:"var(--mono)",width:14,flexShrink:0}}>{rank}</div>
                   <div style={{flex:1,minWidth:0}}>
                     <div style={{fontSize:11,fontWeight:900,color:txt,letterSpacing:1,fontFamily:"var(--mono)",lineHeight:1.2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.team.name}</div>
-                    {/* What this team needs to be sure of the cup — no fixed
-                        target exists with 3+ teams, so each gets its own. */}
-                    {!winner&&sharedWin==null&&(r.out||r.toWin!=null)&&
-                      <div style={{fontSize:10,fontWeight:800,color:`${txt}dd`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:2}}>{r.out?"ELIMINATED":`WIN: ${fmt(r.toWin)}`}</div>}
+                    {!winner&&r.out&&
+                      <div style={{fontSize:10,fontWeight:800,color:`${txt}dd`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:2}}>ELIMINATED</div>}
                   </div>
                   <div style={{fontSize:9,color:`${txt}99`,fontFamily:"var(--mono)",whiteSpace:"nowrap",flexShrink:0,textAlign:"right",lineHeight:1.4}}>
                     proj {fmt(r.proj)}
