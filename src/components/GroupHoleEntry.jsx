@@ -5,7 +5,11 @@ import { contrastText } from "../utils/color";
 import ScoreInput from "./ScoreInput";
 import { confirmTap } from "../utils/haptics";
 
-export default function GroupHoleEntry({ matches, course, cups, onSave, onClose, onHoleConfirmed }) {
+export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSave, onClose, onHoleConfirmed }) {
+  // The group plays one set of holes, so both matches count from the first
+  // match's start hole even if the two were set up with different ones.
+  const matches = rawMatches.map(m => ({ ...m, startHole: rawMatches[0].startHole || 0 }));
+  const save = (mi, upd) => onSave(mi, { ...upd, startHole: rawMatches[mi].startHole || 0 });
   const { BG, CARD, CARD2, BORDER, MUTED } = useTheme();
   // One color/name bundle per match in the group — companion matches in a cup
   // with more than two teams can be different pairings, so each half of the
@@ -78,7 +82,7 @@ export default function GroupHoleEntry({ matches, course, cups, onSave, onClose,
         arr[hole] = newVal;
         return arr;
       };
-      onSave(mi, { ...m, scores: ns, grossP1a: toArr(m.grossP1a, grossScores[mi][hole].p1a), grossP2a: toArr(m.grossP2a, grossScores[mi][hole].p2a) });
+      save(mi, { ...m, scores: ns, grossP1a: toArr(m.grossP1a, grossScores[mi][hole].p1a), grossP2a: toArr(m.grossP2a, grossScores[mi][hole].p2a) });
     });
     const startHole = matches[0].startHole || 0;
     const totalHoles = matches[0].totalHoles || 18;
@@ -104,7 +108,7 @@ export default function GroupHoleEntry({ matches, course, cups, onSave, onClose,
     matches.forEach((m, mi) => {
       const ns = [...m.scores]; ns[undoHole] = null;
       const clearArr = arr => { const a = Array.isArray(arr) ? [...arr] : Array(18).fill(null); a[undoHole] = null; return a; };
-      onSave(mi, { ...m, scores: ns, grossP1a: clearArr(m.grossP1a), grossP2a: clearArr(m.grossP2a) });
+      save(mi, { ...m, scores: ns, grossP1a: clearArr(m.grossP1a), grossP2a: clearArr(m.grossP2a) });
     });
     setHole(undoHole);
     const prevPar = course.par[undoHole];
@@ -181,7 +185,7 @@ export default function GroupHoleEntry({ matches, course, cups, onSave, onClose,
             <div style={{ display: "flex", gap: 10 }}>
               <button onClick={() => setShowEndEarly(false)} style={{ flex: 1, padding: "10px", background: "none", border: `1px solid ${BORDER}`, borderRadius: 10, color: MUTED, fontSize: 12, cursor: "pointer" }}>Cancel</button>
               <button onClick={() => {
-                matches.forEach((m, mi) => { const ns = [...m.scores]; for (const i of groupPlayHoles) { if (ns[i] === null || ns[i] === undefined) ns[i] = "H"; } onSave(mi, { ...m, scores: ns }); });
+                matches.forEach((m, mi) => { const ns = [...m.scores]; for (const i of groupPlayHoles) { if (ns[i] === null || ns[i] === undefined) ns[i] = "H"; } save(mi, { ...m, scores: ns }); });
                 setShowEndEarly(false); onClose();
               }} style={{ flex: 1, padding: "10px", background: `linear-gradient(135deg,${teamBColor},${teamBColorDisp}66)`, border: `1px solid ${teamBColor}`, borderRadius: 10, color: "#fff", fontWeight: 800, fontSize: 12, cursor: "pointer" }}>CONFIRM</button>
             </div>
@@ -256,8 +260,10 @@ export default function GroupHoleEntry({ matches, course, cups, onSave, onClose,
           ))}
         </div>
 
-        {/* Pinned to the bottom of the screen until scrolled to (see HoleEntry). */}
-        {!isComplete && (
+        {/* Pinned to the bottom of the screen until scrolled to (see HoleEntry).
+            Stays after both matches are decided, so the group can keep entering
+            gross scores for the holes it plays out. */}
+        {(
           <div style={{ position: "sticky", bottom: 0, zIndex: 5, padding: "12px 4px 4px", margin: "0 -4px", background: `linear-gradient(to bottom, transparent, ${BG} 18px)` }}>
           <button onClick={handleConfirm} style={{ width: "100%", padding: "15px", background: `linear-gradient(135deg,${GOLD},${GOLD}aa)`, border: "none", borderRadius: 14, color: "var(--on-gold)", fontWeight: 900, fontSize: 15, cursor: "pointer", letterSpacing: 1, fontFamily: "var(--mono)", boxShadow: `0 4px 18px ${GOLD}44`, marginBottom: 8 }}>CONFIRM HOLE {hole + 1} →</button>
           </div>

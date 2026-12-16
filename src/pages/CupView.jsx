@@ -112,6 +112,8 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
     if (aWin)       { badgeBg=teamAColor;  badgeTop="WIN";    badgeBot=st.sublabel; badgeTextColor=contrastText(teamAColor); }
     else if (bWin)  { badgeBg=teamBColor;  badgeTop="WIN";    badgeBot=st.sublabel; badgeTextColor=contrastText(teamBColor); }
     else if (halved){ badgeBg="var(--faint-c)";   badgeTop="HALVED"; badgeBot=pointValue===1?"½pt":`${pointValue/2}pt`; }
+    // Scores entered but one is missing: still show where the match stands.
+    else if (st.state==="gap"){ badgeTop="⚠ MISSING"; badgeBot=st.leader?`${st.up}UP`:"AS"; }
     // A match teeing off with the one above it (same group) doesn't repeat the time.
     else if (sameTeeAsAbove){ badgeBot=""; }
     // Two singles sharing a tee time (neither started): DayBlock draws the time once,
@@ -600,6 +602,8 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
   })}));
 
   const setField = (di, matchId, field, val) => setDays(ds=>ds.map((d,i)=>i!==di?d:{...d,matches:d.matches.map(m=>{
+    // Two singles in one group tee off together, so they share a start hole.
+    if (field==="startHole"&&m.id!==matchId&&m.companionId===matchId) return {...m,startHole:val};
     if (m.id!==matchId) return m;
     if (!field.startsWith("player")) return {...m,[field]:val};
     // Picking a player re-strokes the match off its low man (see matchStrokes).
