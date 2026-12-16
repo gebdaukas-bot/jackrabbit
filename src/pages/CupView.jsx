@@ -135,28 +135,26 @@ function shortName(n) {
   return parts.length > 1 ? `${parts[0][0]}. ${parts.slice(1).join(" ")}` : n;
 }
 
-function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameTeeAsAbove, teeBetween }) {
-  const { BORDER } = useTheme();
-  // Which two of the cup's teams contest *this* match — with more than two teams
-  // in the cup that varies match to match, so the card paints itself in its own
-  // pairing's colors rather than a cup-wide team A/team B.
+function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels }) {
+  const { BORDER, CARD, MUTED, TEXT } = useTheme();
+  // Which two of the cup's teams contest *this* match (they vary with 3+ teams).
   const { teamAColor, teamAColorDisp, teamAShort, teamBColor, teamBColorDisp, teamBShort } = cupSidesFor(teams, match);
   const isSingles = !match.player1b;
-  // Strokes shown beside each name: off the low man in this match, as scored.
-  const hcpKeys = isSingles ? ["hcp1a","hcp2a"] : ["hcp1a","hcp1b","hcp2a","hcp2b"];
-  const lowHcp = Math.min(...hcpKeys.map(k => Math.round(Number(match[k]) || 0)));
-  const strokesOf = k => Math.round(Number(match[k]) || 0) - lowHcp;
-  // Every player shows their strokes in brackets, (0) included. A scramble side
-  // plays one ball off its team strokes (hcp1a / hcp2a), so both its players
-  // show that number.
-  const scr = side => { const a = Math.round(Number(match.hcp1a) || 0), b = Math.round(Number(match.hcp2a) || 0); return (side === "A" ? a : b) - Math.min(a, b); };
-  const sideStrokes = (k, side) => isScramble ? scr(side) : strokesOf(k);
   const format = match.format || round?.format;
   const isScramble = format === "Scramble";
   const isShamble = format === "Shamble";
   const pointValue = round?.pointValue ?? 1;
-  const st = computeMatchStatus(match.scores, teamAShort, teamBShort, match.startHole || 0, round?.totalHoles || 18, pointValue, round?.allowExtraHoles || false, match.extra || []);
-  // A brief gold glow when this match's score changes while you're watching.
+  const totalHoles = round?.totalHoles || 18;
+  const st = computeMatchStatus(match.scores, teamAShort, teamBShort, match.startHole || 0, totalHoles, pointValue, round?.allowExtraHoles || false, match.extra || []);
+  // Strokes beside each name: off the low man in this match, as scored. A
+  // scramble side plays one ball off its team strokes (hcp1a / hcp2a).
+  const hcpKeys = isSingles ? ["hcp1a","hcp2a"] : ["hcp1a","hcp1b","hcp2a","hcp2b"];
+  const lowHcp = Math.min(...hcpKeys.map(k => Math.round(Number(match[k]) || 0)));
+  const strokesOf = k => Math.round(Number(match[k]) || 0) - lowHcp;
+  const scr = side => { const a = Math.round(Number(match.hcp1a) || 0), b = Math.round(Number(match.hcp2a) || 0); return (side === "A" ? a : b) - Math.min(a, b); };
+  const sideStrokes = (k, side) => isScramble ? scr(side) : strokesOf(k);
+
+  // A brief glow when this match's score changes while you're watching.
   const sig = `${st.state}|${st.shortLabel}|${st.holesPlayed}`;
   const prevSig = useRef(sig);
   const [flashing, setFlashing] = useState(false);
@@ -168,138 +166,81 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
     return () => clearTimeout(t);
   }, [sig]);
 
-  const aWin     = st.state==="complete" && st.leader==="A";
-  const bWin     = st.state==="complete" && st.leader==="B";
-  const halved   = st.state==="halved";
-  const live     = st.state==="live";
-  const aLeading = live && st.leader==="A";
-  const bLeading = live && st.leader==="B";
-  const allSquare= live && !st.leader;
+  const final = st.state === "complete" || st.state === "halved";
+  const live = st.state === "live" || st.state === "gap" || st.state === "extra";
+  const winner = st.state === "complete" ? st.leader : null;
+  const leader = live ? st.leader : winner;
+  const accent = leader === "A" ? teamAColorDisp : leader === "B" ? teamBColorDisp : BORDER;
 
-  const aNameColor = aWin ? contrastText(teamAColor) : aLeading ? "var(--strong)" : "var(--name-dim)";
-  const bNameColor = bWin ? contrastText(teamBColor) : bLeading ? "var(--strong)" : "var(--name-dim)";
-  const aBg = aWin ? teamAColor : aLeading ? `${teamAColor}22` : "var(--panel-e)";
-  const bBg = bWin ? teamBColor : bLeading ? `${teamBColor}22` : "var(--panel-e)";
-  const liveBadgeColor = aLeading ? contrastText(teamAColor) : bLeading ? contrastText(teamBColor) : "#ffffff"; // six digits: an alpha suffix gets appended below
+  const status = st.state === "pending"
+    ? { label: "UPCOMING", color: MUTED, extra: match.teeTime ? clockTime(match.teeTime) : "" }
+    : st.state === "gap" ? { label: "MISSING", color: "#e67e22", extra: st.sublabel }
+    : live ? { label: "LIVE", color: "#4caf50", extra: `thru ${st.holesPlayed}`, dot: true }
+    : { label: "FINAL", color: "var(--gold-text)", extra: st.state === "halved" ? "Halved" : "" };
+  // The score, shown on the side it belongs to: "2 UP" / "3&2"; all square sits in the middle.
+  const scoreFor = side => {
+    if (st.state === "pending") return null;
+    if (final) return winner === side ? (st.sublabel || "WIN") : null;
+    return st.leader === side ? `${st.up} UP` : null;
+  };
+  const evenLabel = st.state === "halved" ? `½–½` : live && !st.leader ? "AS" : null;
 
-  const sideLabel = (short, color, align) => showTeamLabels ? (
-    <div style={{fontSize:12,fontWeight:800,color,letterSpacing:1,fontFamily:"var(--mono)",marginBottom:2,textAlign:align,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{short}</div>
-  ) : null;
-
-  const liveBadge = (
-    <div style={{ background:aLeading?`${teamAColor}ee`:bLeading?`${teamBColor}ee`:"#1a2a44", borderRadius:6, padding:"3px 8px", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", flexShrink:0, minWidth:76 }}>
-      <div style={{ fontSize:12, fontWeight:800, color:`${liveBadgeColor}aa`, fontFamily:"var(--mono)", letterSpacing:1, lineHeight:1.3 }}>THRU {st.holesPlayed}</div>
-      <div style={{ fontSize:15, fontWeight:900, color:liveBadgeColor, fontFamily:"var(--mono)", lineHeight:1.1 }}>{allSquare?"AS":`${st.up}UP`}</div>
-      <div style={{ width:5, height:5, borderRadius:"50%", background:"#4caf50", marginTop:2, animation:"pulse 1.5s infinite" }}/>
-    </div>
-  );
-
-  if (!live) {
-    let badgeBg="var(--panel-e)", badgeTop="", badgeBot="—", badgeTextColor="var(--strong)";
-    if (aWin)       { badgeBg=teamAColor;  badgeTop="WIN";    badgeBot=st.sublabel; badgeTextColor=contrastText(teamAColor); }
-    else if (bWin)  { badgeBg=teamBColor;  badgeTop="WIN";    badgeBot=st.sublabel; badgeTextColor=contrastText(teamBColor); }
-    else if (halved){ badgeBg="var(--faint-c)";   badgeTop="HALVED"; badgeBot=pointValue===1?"½pt":`${pointValue/2}pt`; }
-    // Scores entered but one is missing: still show where the match stands.
-    else if (st.state==="gap"){ badgeTop="MISSING"; badgeBot=st.leader?`${st.up}UP`:"AS"; }
-    // A match teeing off with the one above it (same group) doesn't repeat the time.
-    else if (sameTeeAsAbove){ badgeBot=""; }
-    // Two singles sharing a tee time (neither started): DayBlock draws the time once,
-    // in a center column spanning both cards (TeePair), rather than on the top one.
-    else if (teeBetween){ badgeBot=""; }
-    else if (match.teeTime){ badgeBot=clockTime(match.teeTime); }
+  const names = side => (side === "A" ? [["player1a", "hcp1a"], ...(isSingles ? [] : [["player1b", "hcp1b"]])] : [["player2a", "hcp2a"], ...(isSingles ? [] : [["player2b", "hcp2b"]])]);
+  const row = side => {
+    const c = side === "A" ? teamAColorDisp : teamBColorDisp, short = side === "A" ? teamAShort : teamBShort;
+    const sc = scoreFor(side), lead = leader === side;
     return (
-      <div onClick={canEdit?()=>onOpen(match.id):undefined} style={{ display:"flex", alignItems:"stretch", cursor:canEdit?"pointer":"default", borderBottom:"1px solid var(--sep)", opacity:canEdit?1:0.85, position:"relative", animation:flashing?"flash 1.2s ease-out":"none" }}>
-        <div style={{ flex:1, background:aBg, padding:"10px 10px", minWidth:0 }}>
-          {sideLabel(teamAShort, aWin||aLeading ? aNameColor : teamAColorDisp, "left")}
-          <div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
-            <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{shortName(match.player1a)}</div>
-            <span title="strokes" style={{fontSize:12,color:aWin?aNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>{fmtStrokes(sideStrokes("hcp1a","A"))}</span>
-          </div>
-          {!isSingles&&<div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
-            <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{shortName(match.player1b)}</div>
-            <span title="strokes" style={{fontSize:12,color:aWin?aNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>{fmtStrokes(sideStrokes("hcp1b","A"))}</span>
-          </div>}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44 }}>
+        <span style={{ width: 4, alignSelf: "stretch", borderRadius: 2, background: c, flexShrink: 0 }} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {showTeamLabels && <div style={{ fontSize: 12, fontWeight: 700, color: c, letterSpacing: 0.5 }}>{short}</div>}
+          {names(side).map(([pk, hk]) => (
+            <div key={pk} style={{ display: "flex", alignItems: "baseline", gap: 5, minWidth: 0 }}>
+              <span style={{ fontSize: 15, fontWeight: lead ? 700 : 500, color: lead || st.state === "pending" ? TEXT : "var(--muted2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{shortName(match[pk]) || "TBD"}</span>
+              <span title="strokes received" style={{ fontSize: 12, color: MUTED, fontFamily: "var(--mono)", flexShrink: 0 }}>{fmtStrokes(sideStrokes(hk, side))}</span>
+            </div>
+          ))}
         </div>
-        <div style={{ background:badgeBg, width:76, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"4px", flexShrink:0, position:"relative" }}>
-          {badgeTop&&<div style={{ fontSize:12, fontWeight:800, color:(aWin||bWin)?"#FFD700":"var(--strong-dim)", fontFamily:"var(--mono)", letterSpacing:0.5 }}>{badgeTop}</div>}
-          <div style={{ fontSize:badgeBot.length>5?12:14, fontWeight:900, color:badgeTextColor, fontFamily:"var(--mono)", lineHeight:1 }}>{badgeBot}</div>
-          {(isScramble||isShamble)&&<div style={{ fontSize:12, color:"#aaa", fontFamily:"var(--mono)", marginTop:1, letterSpacing:0.5 }}>{isScramble?"SCRAMBLE":"SHAMBLE"}</div>}
-        </div>
-        <div style={{ flex:1, background:bBg, padding:"10px 10px", display:"flex", flexDirection:"column", alignItems:"flex-end", minWidth:0 }}>
-          {sideLabel(teamBShort, bWin||bLeading ? bNameColor : teamBColorDisp, "right")}
-          <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden",width:"100%"}}>
-            <span title="strokes" style={{fontSize:12,color:bWin?bNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>{fmtStrokes(sideStrokes("hcp2a","B"))}</span>
-            <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{shortName(match.player2a)}</div>
-          </div>
-          {!isSingles&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden",width:"100%"}}>
-            <span title="strokes" style={{fontSize:12,color:bWin?bNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>{fmtStrokes(sideStrokes("hcp2b","B"))}</span>
-            <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{shortName(match.player2b)}</div>
-          </div>}
-        </div>
+        {sc && <div style={{ fontSize: 22, fontWeight: 800, color: c, fontFamily: "var(--mono)", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{sc}</div>}
       </div>
     );
-  }
+  };
 
-  // LIVE — names fill left/right; score badge sits in its own fixed center column
-  // (previously floated on top of the leading side at 25%/75%, which covered the name text)
-  return (
-    <div onClick={canEdit?()=>onOpen(match.id):undefined} style={{ display:"flex", alignItems:"stretch", cursor:canEdit?"pointer":"default", borderBottom:"1px solid var(--sep)", opacity:canEdit?1:0.85 }}>
-      <div style={{ flex:1, background:aBg, padding:"10px 10px", minWidth:0 }}>
-        {sideLabel(teamAShort, aWin||aLeading ? aNameColor : teamAColorDisp, "left")}
-        <div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
-          <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{shortName(match.player1a)}</div>
-          <span title="strokes" style={{fontSize:12,color:aWin?aNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>{fmtStrokes(sideStrokes("hcp1a","A"))}</span>
-        </div>
-        {!isSingles&&<div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
-          <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{shortName(match.player1b)}</div>
-          <span title="strokes" style={{fontSize:12,color:aWin?aNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>{fmtStrokes(sideStrokes("hcp1b","A"))}</span>
-        </div>}
-      </div>
-      {liveBadge}
-      <div style={{ flex:1, background:bBg, padding:"10px 10px", display:"flex", flexDirection:"column", alignItems:"flex-end", minWidth:0 }}>
-        {sideLabel(teamBShort, bWin||bLeading ? bNameColor : teamBColorDisp, "right")}
-        <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden",width:"100%"}}>
-          <span title="strokes" style={{fontSize:12,color:bWin?bNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>{fmtStrokes(sideStrokes("hcp2a","B"))}</span>
-          <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{shortName(match.player2a)}</div>
-        </div>
-        {!isSingles&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden",width:"100%"}}>
-          <span title="strokes" style={{fontSize:12,color:bWin?bNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>{fmtStrokes(sideStrokes("hcp2b","B"))}</span>
-          <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{shortName(match.player2b)}</div>
-        </div>}
-      </div>
+  // Hole by hole: each played hole in the winning side's color, halved grey.
+  const order = Array.from({ length: totalHoles }, (_, k) => ((match.startHole || 0) + k) % 18);
+  const strip = st.state !== "pending" && (
+    <div aria-hidden style={{ display: "grid", gridTemplateColumns: `repeat(${order.length}, 1fr)`, gap: 2, marginTop: 8 }}>
+      {order.map(i => { const r = match.scores?.[i]; return <span key={i} style={{ height: 6, borderRadius: 2, background: r === "A" ? teamAColorDisp : r === "B" ? teamBColorDisp : r === "H" ? "var(--faint)" : "var(--sep)" }} />; })}
     </div>
   );
-}
 
-// Two matches (not started) that tee off together and aren't part of a bigger
-// group: their shared time is shown once, between the two cards.
-function teePairStarts(ms, i) {
-  const m = ms[i], n = ms[i+1];
-  return !!m?.teeTime && n?.teeTime===m.teeTime && (i===0||ms[i-1].teeTime!==m.teeTime)
-    && [m,n].every(x=>!(x.scores||[]).some(v=>v!=null));
-}
-
-// The time sits in its own center column spanning both cards (the cards leave
-// theirs blank), so it lines up beside all four names and never covers them.
-function TeePair({ time, children }) {
   return (
-    <div style={{ position:"relative", isolation:"isolate" }}>
-      {children}
-      <div style={{ position:"absolute", top:0, bottom:1, left:"50%", width:64, marginLeft:-32, zIndex:1, pointerEvents:"none",
-        display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:3, background:"var(--panel-e)" }}>
-        <div style={{ fontSize:14, fontWeight:900, color:"var(--strong)", fontFamily:"var(--mono)", lineHeight:1.1, textAlign:"center", whiteSpace:"nowrap" }}>{clockTime(time)}</div>
+    <div onClick={canEdit ? () => onOpen(match.id) : undefined} role={canEdit ? "button" : undefined} tabIndex={canEdit ? 0 : undefined}
+      onKeyDown={canEdit ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(match.id); } } : undefined}
+      style={{ background: CARD, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${accent}`, borderRadius: 12, padding: "10px 12px", cursor: canEdit ? "pointer" : "default", animation: flashing ? "flash 1.2s ease-out" : "none", transition: "border-color .3s" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+        <span style={{ fontSize: 12, fontWeight: 800, color: status.color, letterSpacing: 1, display: "inline-flex", alignItems: "center", gap: 5 }}>
+          {status.dot && <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4caf50", animation: "pulse 1.5s infinite" }} />}{status.label}
+        </span>
+        {status.extra && <span style={{ fontSize: 12, color: MUTED, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{status.extra}</span>}
+        <span style={{ marginLeft: "auto", fontSize: 12, color: MUTED, whiteSpace: "nowrap", flexShrink: 0 }}>
+          {isScramble ? "Scramble · " : isShamble ? "Shamble · " : ""}{st.state !== "pending" && match.teeTime ? `${clockTime(match.teeTime)} · ` : ""}{fmt(pointValue)} pt{pointValue === 1 ? "" : "s"}
+        </span>
       </div>
+      {row("A")}
+      {evenLabel ? <div style={{ fontSize: 13, fontWeight: 800, color: MUTED, textAlign: "right", fontFamily: "var(--mono)", margin: "-2px 0" }}>{evenLabel}</div> : <div style={{ height: 4 }} />}
+      {row("B")}
+      {strip}
     </div>
   );
 }
 
 function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupScores, teamColorOf, canScoreWarmup, onOpenWarmup, expandedId = null, renderDetail }) {
-  const { BORDER } = useTheme();
+  const { BORDER, TEXT, MUTED } = useTheme();
   // A cup-wide "team A vs team B" banner only makes sense when there are exactly
   // two teams. Past that, pairings vary per match, so each card names its own two
   // teams and the banner carries just the format and course.
   const twoTeam = teams.length === 2;
-  const [{ short: teamAShort, colorDisp: teamAColor }, { short: teamBShort, colorDisp: teamBColorDisp }] = teams;
   const rounds = day.rounds || [{ format: day.format, course: day.course }];
   const multiRound = rounds.length > 1;
   // The format goes in the day header ("FRIDAY — 2V2 BEST BALL") when the day
@@ -307,28 +248,17 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
   const formats = [...new Set(rounds.filter(r=>!isWarmup(r)).map(r=>r.format).filter(Boolean))];
   // Likewise what each match is worth: once for the day, or per round if they differ.
   const points = [...new Set(rounds.filter(r=>!isWarmup(r)).map(r=>r.pointValue??1))];
-  const ptsLabel = v => `${fmt(v)} POINT${v===1?"":"S"} PER MATCH`;
+  const ptsLabel = v => `${fmt(v)} point${v===1?"":"s"} per match`;
 
   return (
-    <div style={{ marginBottom:14, borderRadius:10, overflow:"hidden", border:`1px solid ${BORDER}` }}>
-      {/* Day header */}
-      <div style={{ background:"var(--panel-b)", padding:"7px 10px", borderBottom:`1px solid ${BORDER}`, textAlign:"center" }}>
-        <div style={{ fontSize:12, fontWeight:800, color:"var(--text-b)", letterSpacing:1, fontFamily:"var(--mono)" }}>{[dayName(day.label)||`Day ${dayIdx+1}`, formats.length===1?formats[0]:null].filter(Boolean).join(" — ").toUpperCase()}</div>
-        {points.length===1&&<div style={{ fontSize:12, fontWeight:700, color:"var(--gold-text)", fontFamily:"var(--mono)", letterSpacing:0.5, marginTop:2 }}>{ptsLabel(points[0])}</div>}
-      </div>
-      {/* Team name header — only show if single round (multi-round has its own per-round) */}
-      {!multiRound && !isWarmup(rounds[0]) && (
-        <div style={{ display:"flex", flexDirection:"column", background:"var(--panel-a)", borderBottom:`1px solid ${BORDER}` }}>
-          <div style={{ display:"flex" }}>
-            {twoTeam && <div style={{ flex:1, padding:"5px 10px", fontSize:12, fontWeight:800, color:teamAColor, letterSpacing:1, fontFamily:"var(--mono)" }}><TeamChip color={teamAColor} style={{marginRight:5}}/>{teamAShort}</div>}
-            <div style={{ flex:twoTeam?undefined:1, width:twoTeam?76:undefined }}/>
-            {twoTeam && <div style={{ flex:1, padding:"5px 10px", fontSize:12, fontWeight:800, color:teamBColorDisp, letterSpacing:1, fontFamily:"var(--mono)", textAlign:"right" }}>{teamBShort}<TeamChip color={teamBColorDisp} style={{marginLeft:5}}/></div>}
-          </div>
-          {rounds[0].course?.name && (
-            <div style={{ textAlign:"center", padding:"0 10px 5px", fontSize:12, color:"var(--muted2)", fontFamily:"var(--mono)", fontWeight:700 }}>{courseLabel(rounds[0].course)}</div>
-          )}
+    <section style={{ marginBottom:14 }}>
+      {/* Day header: day, format and points, then the course. */}
+      <div style={{ padding:"4px 10px 8px", textAlign:"center" }}>
+        <div style={{ fontSize:14, fontWeight:800, color:TEXT, letterSpacing:0.5 }}>{[dayName(day.label)||`Day ${dayIdx+1}`, formats.length===1?formats[0]:null].filter(Boolean).join(" · ")}</div>
+        <div style={{ fontSize:12, color:MUTED, marginTop:2 }}>
+          {[points.length===1?ptsLabel(points[0]):null, !multiRound&&!isWarmup(rounds[0])&&rounds[0].course?.name?courseLabel(rounds[0].course):null].filter(Boolean).join(" · ")}
         </div>
-      )}
+      </div>
       {/* Rounds */}
       {/* In the day's playing order, warmups included (one can come after the matches) */}
       {rounds.map((round, ri)=>{
@@ -343,38 +273,31 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
         return (
           <div key={ri}>
             {multiRound && (
-              <div style={{ display:"flex", background:"var(--panel-d)", borderBottom:`1px solid ${BORDER}`, borderTop:ri>0?`1px solid ${BORDER}`:"none" }}>
-                {twoTeam && <div style={{ flex:1, padding:"5px 10px", fontSize:12, fontWeight:800, color:teamAColor, letterSpacing:1, fontFamily:"var(--mono)" }}><TeamChip color={teamAColor} style={{marginRight:5}}/>{teamAShort}</div>}
-                <div style={{ flex:twoTeam?undefined:1, textAlign:twoTeam?undefined:"center", padding:"5px 10px", fontSize:12, color:"var(--muted2)", fontFamily:"var(--mono)", fontWeight:700 }}>
-                  {[formats.length>1?round.format?.toUpperCase():null, round.course?.name?courseLabel(round.course):(formats.length>1?null:`ROUND ${ri+1}`), points.length>1?ptsLabel(round.pointValue??1):null].filter(Boolean).join(" · ")}
-                </div>
-                {twoTeam && <div style={{ flex:1, padding:"5px 10px", fontSize:12, fontWeight:800, color:teamBColorDisp, letterSpacing:1, fontFamily:"var(--mono)", textAlign:"right" }}>{teamBShort}<TeamChip color={teamBColorDisp} style={{marginLeft:5}}/></div>}
+              <div style={{ padding:"6px 12px 0", fontSize:12, fontWeight:700, color:MUTED, letterSpacing:0.5 }}>
+                {[formats.length>1?round.format:`Round ${ri+1}`, round.course?.name?courseLabel(round.course):null, points.length>1?ptsLabel(round.pointValue??1):null].filter(Boolean).join(" · ")}
               </div>
             )}
-            {roundMatches.map((m,i)=>{
-              const card = (mm, j, teeBetween) => (
-                <MatchCard key={mm.id} match={mm} teams={teams} onOpen={onOpen} canEdit={canEdit(mm.id)} round={round} showTeamLabels={!twoTeam}
-                  sameTeeAsAbove={!!mm.teeTime&&j>0&&roundMatches[j-1].teeTime===mm.teeTime} teeBetween={teeBetween}/>
-              );
-              // A tapped match opens its hole-by-hole card right below it.
-              const detail = mm => mm && expandedId===mm.id && renderDetail ? <div key={`d${mm.id}`}>{renderDetail(mm)}</div> : null;
-              const pairedWithAbove = i>0&&teePairStarts(roundMatches, i-1);
-              if (pairedWithAbove) return null;
-              if (!teePairStarts(roundMatches, i)) return <Fragment key={m.id}>{card(m, i, false)}{detail(m)}</Fragment>;
-              return <Fragment key={m.id}><TeePair time={m.teeTime}>{card(m, i, true)}{card(roundMatches[i+1], i+1, false)}</TeePair>{detail(m)}{detail(roundMatches[i+1])}</Fragment>;
-            })}
+            <div style={{ display:"flex", flexDirection:"column", gap:8, padding:"8px 0" }}>
+              {roundMatches.map(m=>(
+                <Fragment key={m.id}>
+                  <MatchCard match={m} teams={teams} onOpen={onOpen} canEdit={canEdit(m.id)} round={round} showTeamLabels={!twoTeam}/>
+                  {/* A tapped match opens its hole-by-hole card right below it. */}
+                  {expandedId===m.id&&renderDetail&&<div>{renderDetail(m)}</div>}
+                </Fragment>
+              ))}
+            </div>
             {/* What the bracketed numbers are, once per board. */}
             {ri===rounds.length-1&&day.matches.length>0&&(
-              <div style={{ padding:"6px 10px", fontSize:12, color:"var(--muted)", textAlign:"right", borderTop:`1px solid ${BORDER}` }}>(4) = strokes received</div>
+              <div style={{ padding:"0 4px 6px", fontSize:12, color:"var(--muted)", textAlign:"right" }}>(4) = strokes received</div>
             )}
             {/* Side contests for this round and who leads them. */}
             {["ld","ctp"].some(t=>round.contests?.[t]!=null)&&(
-              <div style={{ display:"flex", gap:6, padding:"8px", borderTop:`1px solid ${BORDER}`, background:"var(--panel-d)" }}>
+              <div style={{ display:"flex", gap:6, padding:"4px 0 8px" }}>
                 {["ld","ctp"].filter(t=>round.contests?.[t]!=null).map(t=>{
                   const c = contests[contestKey(dayIdx, ri, t)];
                   const team = c && teams.find(x=>x.id===c.team);
                   return (
-                    <div key={t} style={{ flex:1, minWidth:0, padding:"7px 9px", borderRadius:8, background:"var(--panel-e)", border:`1px solid ${BORDER}` }}>
+                    <div key={t} style={{ flex:1, minWidth:0, padding:"8px 10px", borderRadius:12, background:"var(--panel-e)", border:`1px solid ${BORDER}` }}>
                       <div style={{ fontSize:12, fontWeight:800, color:"var(--gold-text)", fontFamily:"var(--mono)", letterSpacing:0.5 }}>{t==="ld"?"🏌️ LONGEST DRIVE":"🎯 CLOSEST TO PIN"} · #{round.contests[t]+1}</div>
                       <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:4, fontSize:12, fontWeight:800, color:c?"var(--text-b)":"var(--muted)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
                         {team&&<TeamChip color={team.color}/>}{c ? c.name : "Up for grabs"}
@@ -388,7 +311,7 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
           </div>
         );
       })}
-    </div>
+    </section>
   );
 }
 
@@ -1954,8 +1877,8 @@ export default function CupView({ user }) {
               return (<>
                 {/* Your own match first, so it's never a scroll away. */}
                 {mine&&(
-                  <div style={{marginBottom:12,borderRadius:10,overflow:"hidden",border:`1px solid ${GOLD}66`}}>
-                    <div style={{background:`${GOLD}1f`,padding:"6px 10px",fontSize:12,fontWeight:800,color:"var(--gold-text)",fontFamily:"var(--mono)",letterSpacing:1}}>YOUR MATCH</div>
+                  <div style={{marginBottom:12}}>
+                    <div style={{padding:"0 4px 6px",fontSize:12,fontWeight:800,color:"var(--gold-text)",letterSpacing:1}}>YOUR MATCH</div>
                     <MatchCard match={mine} teams={teams} onOpen={mid=>setExpandedMatch(x=>x===`p${mid}`?null:`p${mid}`)} canEdit round={boardDay.rounds?.[mine.roundIdx??0]} showTeamLabels={!twoTeam}/>
                     {expandedMatch===`p${mine.id}`&&matchDetail(boardDay,boardDayIdx,mine)}
                   </div>
