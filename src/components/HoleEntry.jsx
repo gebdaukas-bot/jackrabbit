@@ -6,9 +6,9 @@ import { contrastText } from "../utils/color";
 // Text on a button filled with a team color or gold, readable in either theme.
 const onFill = c => c === GOLD ? "var(--on-gold)" : contrastText(c);
 import ScoreInput from "./ScoreInput";
+import ScorePad, { useSwipe } from "./ScorePad";
 import OverflowMenu from "./OverflowMenu";
 import { confirmTap } from "../utils/haptics";
-import TeamChip from "./TeamChip";
 import HcpModal from "./HcpModal";
 import HoleToast from "./HoleToast";
 import { holeSummary } from "../utils/holeSummary";
@@ -136,20 +136,26 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
   const runAbs = Math.abs(runLead);
   const runLeader = runLead > 0 ? "A" : runLead < 0 ? "B" : null;
 
-  const strokeEntries = isScramble
-    ? [
-        ...((() => { const s = str(hcpA); return s > 0 ? [{ name: match.player1b ? `${match.player1a} & ${match.player1b}` : match.player1a, hcp: hcpA, strokes: s }] : []; })()),
-        ...((() => { const s = str(hcpB); return s > 0 ? [{ name: match.player2b ? `${match.player2a} & ${match.player2b}` : match.player2a, hcp: hcpB, strokes: s }] : []; })()),
-      ]
-    : [
-        { name: match.player1a, hcp: hcpA },
-        ...(!isSingles ? [{ name: match.player1b, hcp: hcp1b }] : []),
-        { name: match.player2a, hcp: hcpB },
-        ...(!isSingles ? [{ name: match.player2b, hcp: hcp2b }] : []),
-      ].map(p => ({ ...p, strokes: str(p.hcp) })).filter(e => e.strokes > 0);
+
+  // Holes in play order; you can move to any hole already scored and the next one.
+  const posOf = h => (h - startHole + 18) % 18;
+  const reach = Math.min(totalHoles - 1, Math.max(cur.holesPlayed, ...playHoles.map((h, k) => (match.scores[h] != null ? k + 1 : 0))));
+  const goPos = k => { if (k >= 0 && k <= reach) setHole(playHoles[k]); };
+  const swipe = useSwipe(() => goPos(posOf(hole) + 1), () => goPos(posOf(hole) - 1));
+  const disputed = (match.disputes || []).includes(hole);
+  const sideColor = side => (side === "A" ? teamAColorDisp : teamBColorDisp);
+  const strokesHere = h => str(h);
+  const pad = (key, label, h, side) => (
+    <ScorePad key={key} label={label} par={holePar} value={sc[key]} color={sideColor(side)}
+      sub={strokesHere(h) > 0 ? `★ ${strokesHere(h) > 1 ? `${strokesHere(h)} strokes` : "stroke"}` : null} accent={strokesHere(h) > 0}
+      untouched={untouched(key)} onChange={v => { touch(key); setSc(s => ({ ...s, [key]: v })); }} />
+  );
+  const statusText = cur.state === "pending" ? "Not started"
+    : isComplete ? cur.longLabel + (cur.sublabel ? ` · ${cur.sublabel}` : "")
+    : runLeader ? `${runLeader === "A" ? teamAShort : teamBShort} ${runAbs} up thru ${posInRotation}` : `All square thru ${posInRotation}`;
 
   return (
-    <div style={{ position: "fixed", inset: 0, top: "env(safe-area-inset-top)", bottom: "env(safe-area-inset-bottom)", maxWidth: 900, margin: "0 auto", background: BG, zIndex: 200, display: "flex", flexDirection: "column", overflowY: "auto" }}>
+    <div style={{ position: "fixed", inset: 0, top: "env(safe-area-inset-top)", bottom: "env(safe-area-inset-bottom)", maxWidth: 900, margin: "0 auto", background: BG, zIndex: 200, display: "flex", flexDirection: "column" }}>
       <HoleToast items={toast} onDone={() => setToast(null)} />
       {showHcp && (
         <HcpModal match={match} isSingles={isSingles} teamAColor={teamAColor} teamBColor={teamBColor}
@@ -178,78 +184,51 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
         </div>
       )}
 
-      {/* Sticky header */}
-      <div style={{ background: CARD, borderBottom: `1px solid ${BORDER}`, padding: "10px 12px", position: "sticky", top: 0, zIndex: 10 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-          <button onClick={onClose} style={{ background: "none", border: `1px solid ${BORDER}`, borderRadius: 8, color: "var(--muted2)", padding: "0 14px", minHeight: 44, cursor: "pointer", fontSize: 13, flexShrink: 0 }}>← Back</button>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}><button onClick={() => setShowHcp(true)} style={{ fontSize: 12, padding: "0 12px", minHeight: 44, background: `${GOLD}22`, border: `1px solid ${GOLD}55`, borderRadius: 6, color: "var(--gold-text)", cursor: "pointer", fontFamily: "var(--mono)", flexShrink: 0 }}>HCP ✏</button>
+      {/* Top: back, which hole (with arrows), handicaps and the rarely-used actions. */}
+      <div style={{ background: CARD, borderBottom: `1px solid ${BORDER}`, padding: "6px 8px 8px", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <button onClick={onClose} aria-label="Back" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: "var(--muted2)", fontSize: 26, cursor: "pointer" }}>‹</button>
+          <button onClick={() => goPos(posOf(hole) - 1)} disabled={posOf(hole) === 0} aria-label="Previous hole" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: posOf(hole) === 0 ? "var(--faint)" : TEXT, fontSize: 22, cursor: "pointer" }}>◀</button>
+          <div style={{ flex: 1, textAlign: "center", minWidth: 0 }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: TEXT, lineHeight: 1.1 }}>Hole {hole + 1}{disputed && <span title="Flagged as disputed"> 🚩</span>}</div>
+            <div style={{ fontSize: 13, color: MUTED, whiteSpace: "nowrap" }}>Par {holePar} · SI {holeHcp}{holeYardage ? ` · ${holeYardage} yd` : ""}</div>
+          </div>
+          <button onClick={() => goPos(posOf(hole) + 1)} disabled={posOf(hole) >= reach} aria-label="Next hole" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: posOf(hole) >= reach ? "var(--faint)" : TEXT, fontSize: 22, cursor: "pointer" }}>▶</button>
+          <button onClick={() => setShowHcp(true)} style={{ minHeight: 44, padding: "0 10px", background: "none", border: `1px solid ${BORDER}`, borderRadius: 8, color: "var(--gold-text)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>HCP</button>
           <OverflowMenu items={[
             posInRotation > 0 && { label: `↩ Undo hole ${prevHole + 1}`, onSelect: handleUndo, confirm: { title: `UNDO HOLE ${prevHole + 1}?`, body: "Its scores are cleared and you go back to that hole.", cta: "Undo" } },
+            match.scores[hole] != null && { label: disputed ? `Remove the 🚩 on hole ${hole + 1}` : `🚩 Flag hole ${hole + 1} as disputed`, onSelect: () => { const d = match.disputes || []; onSave({ ...match, disputes: disputed ? d.filter(h => h !== hole) : [...d, hole] }); } },
             !isComplete && { label: "End match early", danger: true, onSelect: () => setShowEndEarly(true) },
-          ]} /></div>
+          ]} />
         </div>
-        <div style={{ display: "flex", alignItems: "stretch", borderRadius: 8, overflow: "hidden", border: `1px solid ${BORDER}` }}>
-          <div style={{ flex: 1, background: runLeader === "A" ? teamAColor : "var(--panel-f)", padding: "8px 10px", minWidth: 0 }}>
-            <div style={{ fontSize: 12, fontWeight: 800, color: runLeader === "A" ? contrastText(teamAColor) : teamAColorDisp, letterSpacing: 1, fontFamily: "var(--mono)", marginBottom: 2 }}>{teamAShort}</div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: runLeader === "A" ? contrastText(teamAColor) : "var(--text-b)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{match.player1a}</div>
-            {match.player1b && <div style={{ fontSize: 12, fontWeight: 700, color: runLeader === "A" ? contrastText(teamAColor) : "var(--text-b)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{match.player1b}</div>}
-          </div>
-          <div style={{ background: runLeader === "A" ? teamAColor : runLeader === "B" ? teamBColor : "#1a2a44", minWidth: 68, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 4px", borderLeft: `1px solid ${BORDER}`, borderRight: `1px solid ${BORDER}`, flexShrink: 0 }}>
-            {cur.state === "pending" ? <div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)" }}>—</div>
-            : cur.state === "complete" || cur.state === "halved" ? <><div style={{ fontSize: 12, color: "#FFD700", fontFamily: "var(--mono)", fontWeight: 800, letterSpacing: 1 }}>FINAL</div><div style={{ fontSize: 12, fontWeight: 900, color: runLeader ? contrastText(runLeader === "A" ? teamAColor : teamBColor) : "#fff", fontFamily: "var(--mono)" }}>{cur.sublabel || "HALVED"}</div></>
-            : <><div style={{ fontSize: 17, fontWeight: 900, color: runLeader ? contrastText(runLeader === "A" ? teamAColor : teamBColor) : "#fff", fontFamily: "var(--mono)", lineHeight: 1 }}>{runLeader ? runAbs : "AS"}</div><div style={{ fontSize: 12, color: runLeader ? `${contrastText(runLeader === "A" ? teamAColor : teamBColor)}aa` : "#88aacc", fontFamily: "var(--mono)", marginTop: 1 }}>{runLeader ? "UP" : "ALL SQ"}</div><div style={{ fontSize: 12, color: runLeader ? `${contrastText(runLeader === "A" ? teamAColor : teamBColor)}88` : "var(--muted)", fontFamily: "var(--mono)", marginTop: 2 }}>THRU {posInRotation}</div></>}
-          </div>
-          <div style={{ flex: 1, background: runLeader === "B" ? teamBColor : "var(--panel-f)", padding: "8px 10px", display: "flex", flexDirection: "column", alignItems: "flex-end", minWidth: 0 }}>
-            <div style={{ fontSize: 12, fontWeight: 800, color: runLeader === "B" ? contrastText(teamBColor) : teamBColorDisp, letterSpacing: 1, fontFamily: "var(--mono)", marginBottom: 2 }}>{teamBShort}</div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: runLeader === "B" ? contrastText(teamBColor) : "var(--text-b)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "right", width: "100%" }}>{match.player2a}</div>
-            {match.player2b && <div style={{ fontSize: 12, fontWeight: 700, color: runLeader === "B" ? contrastText(teamBColor) : "var(--text-b)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", textAlign: "right", width: "100%" }}>{match.player2b}</div>}
-          </div>
+        {/* The match so far, and every hole as a strip: tap one to go to it. */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "4px 4px 6px" }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: runLeader ? sideColor(runLeader) : TEXT }}>{statusText}</span>
+          <span style={{ fontSize: 12, color: MUTED, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{teamAShort} v {teamBShort}</span>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${playHoles.length}, 1fr)`, gap: 2 }}>
+          {playHoles.map((i, k) => {
+            const r = match.scores[i];
+            const bg = r === "A" ? teamAColor : r === "B" ? teamBColor : r === "H" ? "#7d8aa0" : CARD2;
+            return <button key={i} onClick={() => goPos(k)} aria-label={`Hole ${i + 1}`} disabled={k > reach}
+              style={{ height: 22, padding: 0, border: i === hole ? `2px solid ${GOLD}` : "none", borderRadius: 4, background: bg, cursor: k > reach ? "default" : "pointer", opacity: k > reach ? 0.5 : 1 }} />;
+          })}
         </div>
       </div>
 
-      {/* Hole strip: two rows of nine so each hole is a real tap target. A played
-          hole is filled with the winning side's color (grey if halved) and ticked. */}
-      <div style={{ padding: "8px 10px 16px", display: "grid", gridTemplateColumns: `repeat(${Math.min(9, playHoles.length)}, 1fr)`, gap: "11px 4px" }}>
-        {playHoles.map((i) => {
-          const s = match.scores[i];
-          const isDisputed = (match.disputes || []).includes(i);
-          const bg = s === "A" ? teamAColor : s === "B" ? teamBColor : s === "H" ? "#556677" : CARD2;
-          const isAct = i === hole;
-          return (
-            <div key={i} style={{ position: "relative" }}>
-              <div onClick={() => setHole(i)} style={{ height: 30, boxSizing: "border-box", background: bg, borderRadius: 6, cursor: "pointer", border: isAct ? `2px solid ${GOLD}` : s == null ? `1px solid ${BORDER}` : "2px solid transparent", boxShadow: isAct ? `0 0 0 2px ${GOLD}44` : "none", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontSize: 12, lineHeight: 1, color: s != null ? contrastText(s === "H" ? "#556677" : bg) : isAct ? "var(--strong)" : "var(--muted2)", fontFamily: "var(--mono)", fontWeight: 800 }}>
-                {i + 1}
-                {s != null && <span style={{ fontSize: 12, marginTop: 1, opacity: 0.85 }}>✓</span>}
-              </div>
-              {s != null && (
-                <div onClick={e => { e.stopPropagation(); const cur = match.disputes || []; const nd = cur.includes(i) ? cur.filter(h => h !== i) : [...cur, i]; onSave({ ...match, disputes: nd }); }}
-                  style={{ position: "absolute", bottom: -10, left: "50%", transform: "translateX(-50%)", fontSize: 12, cursor: "pointer", opacity: isDisputed ? 1 : 0.15, lineHeight: 1, userSelect: "none" }}>🚩</div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {isComplete && (
-        <div style={{ margin: "10px 12px 0", background: `${cur.leader === "A" ? teamAColor : cur.state === "halved" ? "var(--faint-c)" : teamBColor}33`, border: `1px solid ${cur.leader === "A" ? teamAColor : cur.state === "halved" ? "#556677" : teamBColor}66`, borderRadius: 12, padding: "12px 16px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div>
-            <div style={{ fontSize: 12, color: "var(--muted2)", fontFamily: "var(--mono)", letterSpacing: 1 }}>MATCH RESULT</div>
-            <div style={{ fontSize: 15, fontWeight: 900, color: "var(--gold-text)", letterSpacing: 1 }}>{cur.longLabel}</div>
-            <div style={{ fontSize: 12, color: "var(--muted2)", marginTop: 2 }}>{cur.sublabel}</div>
+      {/* The hole itself: swipe left or right for the next or previous hole. */}
+      <div {...swipe} style={{ flex: 1, overflowY: "auto", padding: "4px 14px 12px", touchAction: "pan-y" }}>
+        {isComplete && (
+          <div style={{ margin: "10px 0 2px", background: `${cur.leader === "A" ? teamAColor : cur.state === "halved" ? "#556677" : teamBColor}22`, border: `1px solid ${cur.leader === "A" ? teamAColor : cur.state === "halved" ? "#556677" : teamBColor}66`, borderRadius: 12, padding: "10px 14px", fontSize: 14, fontWeight: 700, color: TEXT }}>
+            🏆 {cur.longLabel}{cur.sublabel ? ` · ${cur.sublabel}` : ""} <span style={{ fontWeight: 400, color: MUTED }}>· you can still add scores</span>
           </div>
-          <div style={{ fontSize: 28 }}>🏆</div>
-        </div>
-      )}
-      {cur.state === "gap" && (
-        <div style={{ margin: "8px 12px 0", background: "#e67e2222", border: "1px solid #e67e2299", borderRadius: 10, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ fontSize: 18 }}>⚠</div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 12, fontWeight: 900, color: "#e67e22", fontFamily: "var(--mono)", letterSpacing: 1 }}>MISSING SCORE</div>
-            <div style={{ fontSize: 12, color: "#e67e22", marginTop: 2 }}>{cur.sublabel}</div>
+        )}
+        {cur.state === "gap" && (
+          <div style={{ margin: "10px 0 2px", background: "#e67e2222", border: "1px solid #e67e2299", borderRadius: 12, padding: "8px 8px 8px 14px", display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ flex: 1, fontSize: 14, fontWeight: 700, color: "#e67e22" }}>⚠ {cur.sublabel}</div>
+            <button onClick={() => setHole(nextNeededHole)} style={{ minHeight: 44, padding: "0 14px", background: "#e67e2233", border: "1px solid #e67e22", borderRadius: 10, color: "#e67e22", fontSize: 13, cursor: "pointer", fontWeight: 800 }}>Hole {nextNeededHole + 1} →</button>
           </div>
-          <button onClick={() => setHole(nextNeededHole)} style={{ flexShrink: 0, padding: "5px 10px", background: "#e67e2233", border: "1px solid #e67e22", borderRadius: 7, color: "#e67e22", fontSize: 12, cursor: "pointer", fontWeight: 800, fontFamily: "var(--mono)" }}>GO →</button>
-        </div>
-      )}
+        )}
       {cur.state === "extra" && (() => {
         const extraNum = (match.extra?.length || 0) + 1;
         const pPar = course.par[0];
@@ -292,50 +271,34 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
           </div>
         );
       })()}
-
-      <div style={{ flex: 1, padding: "12px 12px 0" }}>
-        <div style={{ display: "flex", justifyContent: "center", gap: 12, marginBottom: 8, padding: "6px 10px", background: CARD, borderRadius: 12, border: `1px solid ${BORDER}` }}>
-          <div style={{ textAlign: "center" }}><div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)", letterSpacing:1 }}>HOLE</div><div style={{ fontSize: 22, fontWeight: 900, color: "var(--gold-text)", fontFamily: "var(--mono)", lineHeight: 1 }}>{hole + 1}</div></div>
-          <div style={{ width: 1, background: BORDER }} />
-          <div style={{ textAlign: "center" }}><div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)", letterSpacing:1 }}>PAR</div><div style={{ fontSize: 22, fontWeight: 900, color: "var(--text)", fontFamily: "var(--mono)", lineHeight: 1 }}>{holePar}</div></div>
-          <div style={{ width: 1, background: BORDER }} />
-          <div style={{ textAlign: "center" }}><div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)", letterSpacing:1 }}>HCP IDX</div><div style={{ fontSize: 22, fontWeight: 900, color: "var(--text)", fontFamily: "var(--mono)", lineHeight: 1 }}>{holeHcp}</div></div>
-          <div style={{ width: 1, background: BORDER }} /><div style={{ textAlign: "center" }}><div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)", letterSpacing:1 }}>YDS</div><div style={{ fontSize: 22, fontWeight: 900, color: holeYardage ? "var(--text)" : "var(--muted)", fontFamily: "var(--mono)", lineHeight: 1 }}>{holeYardage || "—"}</div></div>
-          {strokeEntries.length > 0 && <><div style={{ width: 1, background: BORDER }} /><div style={{ display: "flex", flexDirection: "column", justifyContent: "center" }}><div style={{ fontSize: 12, color: "var(--gold-text)", fontFamily: "var(--mono)", letterSpacing: 1 }}>STROKE</div><div style={{ fontSize: 12, color: "var(--gold-text)", marginTop: 1 }}>{strokeEntries.map(e => `${e.name}${e.strokes > 1 ? ` ×${e.strokes}` : ""}`).join(", ")}</div></div></>}
-        </div>
-
-        <div style={{ background: `${teamAColor}18`, border: `1px solid ${teamAColor}44`, borderRadius: 12, padding: "8px 10px 10px", marginBottom: 8 }}>
-          <div style={{ fontSize: 12, color: teamAColorDisp, fontWeight: 800, letterSpacing:1, fontFamily: "var(--mono)", marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}><TeamChip color={teamAColor} />{teamAShort}{!oneScorePerSide && <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--muted)", fontWeight: 600, letterSpacing: 0, fontFamily: "var(--sans)" }}>best net <span style={{ color: "var(--strong)", fontWeight: 800 }}>{teamANet}</span></span>}</div>
-          <div style={{ display: "flex", justifyContent: oneScorePerSide ? "center" : "space-around" }}>
-            <ScoreInput label={isScramble && match.player1b ? `${match.player1a} / ${match.player1b}` : match.player1a} hcp={hcpA} value={sc.p1a} onChange={v => { touch("p1a"); setSc(s => ({ ...s, p1a: v })); }} untouched={untouched("p1a")} color={teamAColorDisp} labelColor={strokeEntries.find(e => e.name?.startsWith(match.player1a))?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name?.startsWith(match.player1a))?.strokes || 1} par={holePar} />
-            {!oneScorePerSide && <ScoreInput label={match.player1b} hcp={hcp1b} value={sc.p1b} onChange={v => { touch("p1b"); setSc(s => ({ ...s, p1b: v })); }} untouched={untouched("p1b")} color={teamAColorDisp} labelColor={strokeEntries.find(e => e.name === match.player1b)?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name === match.player1b)?.strokes || 1} par={holePar} />}
+        {cur.state !== "extra" && (
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            {isScramble ? <>
+              {pad("p1a", match.player1b ? `${match.player1a} / ${match.player1b}` : match.player1a, hcpA, "A")}
+              {pad("p2a", match.player2b ? `${match.player2a} / ${match.player2b}` : match.player2a, hcpB, "B")}
+            </> : <>
+              {pad("p1a", match.player1a, hcpA, "A")}
+              {!oneScorePerSide && pad("p1b", match.player1b, hcp1b, "A")}
+              <div style={{ height: 1, background: BORDER, margin: "4px 0" }} />
+              {pad("p2a", match.player2a, hcpB, "B")}
+              {!oneScorePerSide && pad("p2b", match.player2b, hcp2b, "B")}
+            </>}
           </div>
-        </div>
-
-        <div style={{ background: `${teamBColor}33`, border: `1px solid ${teamBColor}66`, borderRadius: 12, padding: "8px 10px 10px", marginBottom: 8 }}>
-          <div style={{ fontSize: 12, color: teamBColorDisp, fontWeight: 800, letterSpacing:1, fontFamily: "var(--mono)", marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}><TeamChip color={teamBColor} />{teamBShort}{!oneScorePerSide && <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--muted)", fontWeight: 600, letterSpacing: 0, fontFamily: "var(--sans)" }}>best net <span style={{ color: "var(--strong)", fontWeight: 800 }}>{teamBNet}</span></span>}</div>
-          <div style={{ display: "flex", justifyContent: oneScorePerSide ? "center" : "space-around" }}>
-            <ScoreInput label={isScramble && match.player2b ? `${match.player2a} / ${match.player2b}` : match.player2a} hcp={hcpB} value={sc.p2a} onChange={v => { touch("p2a"); setSc(s => ({ ...s, p2a: v })); }} untouched={untouched("p2a")} color={teamBColorDisp} labelColor={strokeEntries.find(e => e.name?.startsWith(match.player2a))?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name?.startsWith(match.player2a))?.strokes || 1} par={holePar} />
-            {!oneScorePerSide && <ScoreInput label={match.player2b} hcp={hcp2b} value={sc.p2b} onChange={v => { touch("p2b"); setSc(s => ({ ...s, p2b: v })); }} untouched={untouched("p2b")} color={teamBColorDisp} labelColor={strokeEntries.find(e => e.name === match.player2b)?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name === match.player2b)?.strokes || 1} par={holePar} />}
-          </div>
-        </div>
-
-        <div style={{ background: `${hwColor}22`, border: `1px solid ${hwColor}55`, borderRadius: 10, padding: "7px 12px", marginBottom: 4, textAlign: "center", fontSize: 13, fontWeight: 800, color: hw === "A" ? teamAColorDisp : hw === "B" ? teamBColorDisp : "var(--gold-text)" }}>
-          <span style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)", fontWeight: 700, marginRight: 8 }}>HOLE RESULT</span>{hwLabel}
-        </div>
-
-        {(oneScorePerSide ? ["p1a", "p2a"] : ["p1a", "p1b", "p2a", "p2b"]).some(untouched) && (
-          <div style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", margin: "6px 0 0" }}>Faded scores are still the par default. Tap − or + to set them.</div>
         )}
-        {/* Confirm stays pinned to the bottom of the screen until you scroll down to it,
-            so it's never hidden below the fold on a short phone. */}
-        <div style={{ position: "sticky", bottom: 0, zIndex: 5, padding: "12px 0 4px", margin: "0 -4px", paddingLeft: 4, paddingRight: 4, background: `linear-gradient(to bottom, transparent, ${BG} 18px)` }}>
-        {cur.state === "gap" && hole !== nextNeededHole
-          ? <div style={{ width: "100%", boxSizing: "border-box", padding: "15px", background: "#e67e2222", border: "1px solid #e67e2266", borderRadius: 14, color: "#e67e22", fontWeight: 900, fontSize: 13, textAlign: "center", fontFamily: "var(--mono)", marginBottom: 8, letterSpacing: 1 }}>⚠ ENTER HOLE {nextNeededHole + 1} FIRST</div>
-          : <button onClick={handleConfirm} style={{ width: "100%", padding: "15px", background: `linear-gradient(135deg,${hwColor},${hwColor}aa)`, border: "none", borderRadius: 14, color: onFill(hwColor), fontWeight: 900, fontSize: 15, cursor: "pointer", letterSpacing: 1, fontFamily: "var(--mono)", boxShadow: `0 4px 18px ${hwColor}44`, marginBottom: 8 }}>{allPars() ? `CONFIRM ALL PARS · HOLE ${hole + 1} →` : `CONFIRM HOLE ${hole + 1} →`}</button>
-        }
-        </div>
       </div>
+
+      {/* Bottom, in thumb reach: what the hole comes to, and Confirm. */}
+      {cur.state !== "extra" && (
+        <div style={{ flexShrink: 0, padding: "8px 14px 12px", background: CARD, borderTop: `1px solid ${BORDER}` }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8, minHeight: 20 }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: hw === "A" ? teamAColorDisp : hw === "B" ? teamBColorDisp : "var(--gold-text)" }}>{hwLabel}</span>
+            {(oneScorePerSide ? ["p1a", "p2a"] : ["p1a", "p1b", "p2a", "p2b"]).some(untouched) && <span style={{ fontSize: 12, color: MUTED, textAlign: "right" }}>Faded = par, not yet set</span>}
+          </div>
+          {cur.state === "gap" && hole !== nextNeededHole
+            ? <button onClick={() => setHole(nextNeededHole)} style={{ width: "100%", boxSizing: "border-box", minHeight: 56, background: "#e67e2222", border: "1px solid #e67e2266", borderRadius: 14, color: "#e67e22", fontWeight: 800, fontSize: 15, cursor: "pointer" }}>⚠ Enter hole {nextNeededHole + 1} first</button>
+            : <button onClick={handleConfirm} style={{ width: "100%", minHeight: 56, background: hwColor, border: "none", borderRadius: 14, color: onFill(hwColor), fontWeight: 800, fontSize: 16, cursor: "pointer", boxShadow: `0 4px 18px ${hwColor}44` }}>{allPars() ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`} →</button>}
+        </div>
+      )}
     </div>
   );
 }
