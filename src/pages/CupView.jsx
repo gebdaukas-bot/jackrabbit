@@ -297,12 +297,16 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
   // The format goes in the day header ("FRIDAY — 2V2 BEST BALL") when the day
   // plays one; only a day mixing formats names them per round.
   const formats = [...new Set(rounds.filter(r=>!isWarmup(r)).map(r=>r.format).filter(Boolean))];
+  // Likewise what each match is worth: once for the day, or per round if they differ.
+  const points = [...new Set(rounds.filter(r=>!isWarmup(r)).map(r=>r.pointValue??1))];
+  const ptsLabel = v => `${fmt(v)} POINT${v===1?"":"S"} PER MATCH`;
 
   return (
     <div style={{ marginBottom:14, borderRadius:10, overflow:"hidden", border:`1px solid ${BORDER}` }}>
       {/* Day header */}
-      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:"var(--panel-b)", padding:"7px 10px", borderBottom:`1px solid ${BORDER}` }}>
+      <div style={{ background:"var(--panel-b)", padding:"7px 10px", borderBottom:`1px solid ${BORDER}`, textAlign:"center" }}>
         <div style={{ fontSize:10, fontWeight:800, color:"var(--text-b)", letterSpacing:1, fontFamily:"var(--mono)" }}>{[dayName(day.label)||`Day ${dayIdx+1}`, formats.length===1?formats[0]:null].filter(Boolean).join(" — ").toUpperCase()}</div>
+        {points.length===1&&<div style={{ fontSize:9, fontWeight:700, color:"var(--gold-text)", fontFamily:"var(--mono)", letterSpacing:0.5, marginTop:2 }}>{ptsLabel(points[0])}</div>}
       </div>
       {/* Team name header — only show if single round (multi-round has its own per-round) */}
       {!multiRound && !isWarmup(rounds[0]) && (
@@ -334,7 +338,7 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
               <div style={{ display:"flex", background:"var(--panel-d)", borderBottom:`1px solid ${BORDER}`, borderTop:ri>0?`1px solid ${BORDER}`:"none" }}>
                 {twoTeam && <div style={{ flex:1, padding:"5px 10px", fontSize:8, fontWeight:800, color:teamAColor, letterSpacing:1, fontFamily:"var(--mono)" }}><TeamChip color={teamAColor} style={{marginRight:5}}/>{teamAShort}</div>}
                 <div style={{ flex:twoTeam?undefined:1, textAlign:twoTeam?undefined:"center", padding:"5px 10px", fontSize:8, color:"var(--muted2)", fontFamily:"var(--mono)", fontWeight:700 }}>
-                  {[formats.length>1?round.format?.toUpperCase():null, round.course?.name?courseLabel(round.course):(formats.length>1?null:`ROUND ${ri+1}`)].filter(Boolean).join(" · ")}
+                  {[formats.length>1?round.format?.toUpperCase():null, round.course?.name?courseLabel(round.course):(formats.length>1?null:`ROUND ${ri+1}`), points.length>1?ptsLabel(round.pointValue??1):null].filter(Boolean).join(" · ")}
                 </div>
                 {twoTeam && <div style={{ flex:1, padding:"5px 10px", fontSize:8, fontWeight:800, color:teamBColorDisp, letterSpacing:1, fontFamily:"var(--mono)", textAlign:"right" }}>{teamBShort}<TeamChip color={teamBColorDisp} style={{marginLeft:5}}/></div>}
               </div>
