@@ -115,6 +115,12 @@ function SetupChecklist({ days, teams, cupPlayers, meta, onOpen }) {
 // ── TV Match Row (matches original CBS style) ─────────────────────────────────
 // A long name as initial + last name ("Raman Ananthanpillai" → "R. Ananthanpillai")
 // so a match card keeps room for the strokes beside it.
+// A tee time without AM/PM ("10:03 AM" → "10:03"): on a golf day it's obvious,
+// and the card needs the room.
+function clockTime(t) {
+  return (t || "").replace(/\s*[ap]\.?m\.?$/i, "");
+}
+
 function shortName(n) {
   if (!n || n.length <= 15) return n;
   const parts = n.trim().split(/\s+/);
@@ -192,7 +198,7 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
     // Two singles sharing a tee time (neither started): DayBlock draws the time once,
     // in a center column spanning both cards (TeePair), rather than on the top one.
     else if (teeBetween){ badgeBot=""; }
-    else if (match.teeTime){ badgeTop="TEE"; badgeBot=match.teeTime; }
+    else if (match.teeTime){ badgeBot=clockTime(match.teeTime); }
     return (
       <div onClick={canEdit?()=>onOpen(match.id):undefined} style={{ display:"flex", alignItems:"stretch", cursor:canEdit?"pointer":"default", borderBottom:"1px solid var(--sep)", opacity:canEdit?1:0.85, position:"relative", animation:flashing?"flash 1.2s ease-out":"none" }}>
         <div style={{ flex:1, background:aBg, padding:"10px 10px", minWidth:0 }}>
@@ -208,7 +214,7 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
         </div>
         <div style={{ background:badgeBg, width:64, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"4px", flexShrink:0, position:"relative" }}>
           {badgeTop&&<div style={{ fontSize:7, fontWeight:800, color:(aWin||bWin)?"#FFD700":"var(--strong-dim)", fontFamily:"var(--mono)", letterSpacing:0.5 }}>{badgeTop}</div>}
-          <div style={{ fontSize:badgeBot.length>4?11:14, fontWeight:900, color:badgeTextColor, fontFamily:"var(--mono)", lineHeight:1 }}>{badgeBot}</div>
+          <div style={{ fontSize:badgeBot.length>5?11:14, fontWeight:900, color:badgeTextColor, fontFamily:"var(--mono)", lineHeight:1 }}>{badgeBot}</div>
           {(isScramble||isShamble)&&<div style={{ fontSize:6, color:"#aaa", fontFamily:"var(--mono)", marginTop:1, letterSpacing:0.5 }}>{isScramble?"SCRAMBLE":"SHAMBLE"}</div>}
         </div>
         <div style={{ flex:1, background:bBg, padding:"10px 10px", display:"flex", flexDirection:"column", alignItems:"flex-end", minWidth:0 }}>
@@ -273,8 +279,7 @@ function TeePair({ time, children }) {
       {children}
       <div style={{ position:"absolute", top:0, bottom:1, left:"50%", width:64, marginLeft:-32, zIndex:1, pointerEvents:"none",
         display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:3, background:"var(--panel-e)" }}>
-        <div style={{ fontSize:8, fontWeight:800, color:"var(--muted2-b)", fontFamily:"var(--mono)", letterSpacing:1 }}>TEE</div>
-        <div style={{ fontSize:time.length>4?12:14, fontWeight:900, color:"var(--strong)", fontFamily:"var(--mono)", lineHeight:1.1, textAlign:"center", whiteSpace:"nowrap" }}>{time}</div>
+        <div style={{ fontSize:14, fontWeight:900, color:"var(--strong)", fontFamily:"var(--mono)", lineHeight:1.1, textAlign:"center", whiteSpace:"nowrap" }}>{clockTime(time)}</div>
       </div>
     </div>
   );
