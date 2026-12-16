@@ -48,7 +48,7 @@ export default function ContestPrompt({ hole, types, players, current, onSubmit,
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 400, background: "#000b", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       <div style={{ width: "100%", maxWidth: 480, background: CARD, borderTop: `2px solid ${GOLD}`, borderRadius: "18px 18px 0 0", padding: "18px 16px calc(18px + env(safe-area-inset-bottom))", animation: "fadeIn .2s ease-out" }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: "var(--gold-text)" }}>HOLE {hole + 1} · {CONTEST_LABEL[type].toUpperCase()}</div>
+        <div style={{ fontSize: 12, fontWeight: 800, color: "var(--gold-text)" }}>Hole {hole + 1} · {CONTEST_LABEL[type]}</div>
         <div style={{ fontSize: 14, color: MUTED, marginTop: 6 }}>
           {lead ? <>Current: <span style={{ color: TEXT, fontWeight: 700 }}>{lead.name}</span>{isCtp ? <span style={{ color: "var(--gold-text)", fontWeight: 800 }}> {fmtFeet(lead.inches)}</span> : null}</> : "No one has it yet."}
         </div>
@@ -72,13 +72,13 @@ export default function ContestPrompt({ hole, types, players, current, onSubmit,
         {picked && (
           <>
             <div style={{ display: "flex", justifyContent: "center", gap: 16 }}>
-              {stepper("FEET", feet, setFeet, 200)}
-              {stepper("INCHES", inches, setInches, 11)}
+              {stepper("Feet", feet, setFeet, 200)}
+              {stepper("Inches", inches, setInches, 11)}
             </div>
             {!beats && <div style={{ fontSize: 12, color: "#e88", textAlign: "center", marginTop: 10 }}>That's not closer than {fmtFeet(lead.inches)}.</div>}
             <button disabled={!beats || saving} onClick={() => save(picked)}
               style={{ width: "100%", marginTop: 14, padding: 14, background: beats ? `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 80%, transparent))` : CARD2, border: "none", borderRadius: 12, color: beats ? "#000" : MUTED, fontWeight: 900, fontSize: 14, cursor: beats ? "pointer" : "default" }}>
-              {saving ? "SAVING…" : `SAVE ${fmtFeet(total)} FOR ${picked.name.split(" ")[0].toUpperCase()}`}
+              {saving ? "Saving…" : `Save ${fmtFeet(total)} for ${picked.name.split(" ")[0]}`}
             </button>
           </>
         )}
@@ -98,8 +98,8 @@ export function ContestHeadsUp({ hole, types, current, teams, onDone }) {
   const { CARD, BORDER, TEXT, MUTED } = useTheme();
   return (
     <div onClick={onDone} style={{ position: "fixed", inset: 0, zIndex: 400, background: "#000b", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-      <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 400, background: CARD, border: `1px solid color-mix(in srgb, var(--accent) 53%, transparent)`, borderRadius: 18, padding: "20px 18px", textAlign: "center", animation: "fadeIn .2s ease-out", boxShadow: "0 12px 40px #000a" }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: "var(--gold-text)" }}>UP NEXT · HOLE {hole + 1}</div>
+      <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 400, background: CARD, border: `1px solid color-mix(in srgb, var(--accent) 53%, transparent)`, borderRadius: 12, padding: "20px 18px", textAlign: "center", animation: "fadeIn .2s ease-out", boxShadow: "0 12px 40px #000a" }}>
+        <div style={{ fontSize: 12, fontWeight: 800, color: "var(--gold-text)" }}>Up next · hole {hole + 1}</div>
         {types.map(t => {
           const lead = current[t];
           const team = lead && teams.find(x => x.id === lead.team);
@@ -120,7 +120,7 @@ export function ContestHeadsUp({ hole, types, current, teams, onDone }) {
             </div>
           );
         })}
-        <button onClick={onDone} style={{ width: "100%", marginTop: 18, padding: 14, background: `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 80%, transparent))`, border: "none", borderRadius: 12, color: "#000", fontWeight: 900, fontSize: 14, cursor: "pointer" }}>LET'S GO</button>
+        <button onClick={onDone} style={{ width: "100%", marginTop: 18, padding: 14, background: `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 80%, transparent))`, border: "none", borderRadius: 12, color: "#000", fontWeight: 900, fontSize: 14, cursor: "pointer" }}>Let'S go</button>
       </div>
     </div>
   );

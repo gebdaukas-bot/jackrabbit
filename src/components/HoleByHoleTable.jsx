@@ -82,7 +82,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
     ...Array.from({ length: extraCount }, (_, i) => ({ type: "hole", hi: 18 + i })),
   ];
 
-  const rowLabels = isSingles ? [match.player1a, "SCORE", match.player2a] : [match.player1a, match.player1b, "SCORE", match.player2a, match.player2b];
+  const rowLabels = isSingles ? [match.player1a, "Score", match.player2a] : [match.player1a, match.player1b, "Score", match.player2a, match.player2b];
   const rowColors = isSingles ? [teamAColor, null, teamBColor] : [teamAColor, teamAColor, null, teamBColor, teamBColor];
 
   const cellFor = (col, ri) => {
@@ -115,7 +115,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
 
   const colHeader = (col) => {
     if (col.type === "hole") return col.hi < 18 ? col.hi + 1 : `PO${col.hi - 17}`;
-    return { out: "OUT", in: "IN", tot: "TOT" }[col.type];
+    return { out: "Out", in: "In", tot: "Total" }[col.type];
   };
   const colPar = (col) => {
     if (col.type === "hole") return col.hi < 18 ? (par[col.hi] || 4) : (par[0] || 4);
@@ -155,14 +155,14 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
               ))}
             </tr>
             <tr style={{ background: "var(--panel-a)", borderBottom: yardage ? undefined : `2px solid ${BORDER}` }}>
-              <td style={{ padding: "4px 10px", fontSize: 12, color: "var(--muted)", whiteSpace: "nowrap", position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}>PAR</td>
+              <td style={{ padding: "4px 10px", fontSize: 12, color: "var(--muted)", whiteSpace: "nowrap", position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}>Par</td>
               {cols.map((col, i) => (
                 <td key={i} style={{ textAlign: "center", padding: "4px 4px", fontSize: 12, color: "var(--muted-b)", fontWeight: 700, borderLeft: divider(col) }}>{colPar(col)}</td>
               ))}
             </tr>
             {yardage && (
               <tr style={{ background: "var(--panel-a)", borderBottom: `2px solid ${BORDER}` }}>
-                <td style={{ padding: "4px 10px", fontSize: 12, color: "var(--muted)", whiteSpace: "nowrap", position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}>YDS</td>
+                <td style={{ padding: "4px 10px", fontSize: 12, color: "var(--muted)", whiteSpace: "nowrap", position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}>Yds</td>
                 {cols.map((col, i) => (
                   <td key={i} style={{ textAlign: "center", padding: "4px 4px", fontSize: 12, color: "var(--muted-b)", fontWeight: 700, borderLeft: divider(col) }}>{colYardage(col) || "—"}</td>
                 ))}
@@ -171,7 +171,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
           </thead>
           <tbody>
             {rowLabels.map((label, ri) => {
-              const isScoreRow = label === "SCORE";
+              const isScoreRow = label === "Score";
               const nameColor = rowColors[ri] && teamInk(rowColors[ri]);
               return (
                 <tr key={ri} style={{ borderBottom: `1px solid ${BORDER}22`, background: isScoreRow ? "var(--panel-b)" : ri % 2 === 0 ? CARD : CARD2 }}>

@@ -38,7 +38,7 @@ export default function SeedPage({ user }) {
         <div style={{fontSize:20,fontWeight:900,color:"var(--gold-text)",marginBottom:4}}>CBS CUP 2027 SEED</div>
         <div style={{fontSize:12,color:MUTED,marginBottom:24}}>Creates CBS Ryder Cup 2027 (Sea Pines) from src/seed/cbsCup2027.json. Re-run after the draft to load the new rosters and groups; it refuses once scores exist.</div>
 
-        <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:14,padding:20,marginBottom:16}}>
+        <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:20,marginBottom:16}}>
           <div style={{fontSize:12,color:MUTED,marginBottom:12}}>This will:</div>
           <ul style={{fontSize:12,color:TEXT,paddingLeft:18,lineHeight:2}}>
             <li>Create <code style={{color:"var(--gold-text)"}}>cups/{CBS_2027_CUP_ID}/</code> with 4 teams and all 48 players</li>
@@ -58,7 +58,7 @@ export default function SeedPage({ user }) {
         {!done?(
           <button onClick={handleSeed} disabled={status==="running"}
             style={{width:"100%",padding:"14px",background:status==="running"?CARD2:`linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 53%, transparent))`,border:"none",borderRadius:12,color:status==="running"?MUTED:"#000",fontWeight:900,fontSize:14,cursor:status==="running"?"wait":"pointer"}}>
-            {status==="running"?"SEEDING…":"RUN SEED"}
+            {status==="running"?"Seeding…":"Run seed"}
           </button>
         ):(
           <button onClick={()=>nav(`/cup/${CBS_2027_CUP_ID}`)}

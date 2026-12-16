@@ -116,7 +116,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
           <div>{notice.text}</div>
           {q && (
             <button onClick={estimate} disabled={!!busy}
-              style={{ marginTop: 8, padding: "6px 10px", background: "none", border: `1px solid ${GOLD}`, borderRadius: 6, color: "var(--gold-text)", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>
+              style={{ marginTop: 8, padding: "6px 10px", background: "none", border: `1px solid ${GOLD}`, borderRadius: 10, color: "var(--gold-text)", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>
               ESTIMATE WITH AI
             </button>
           )}
@@ -153,7 +153,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
           )}
           {pickTee && course.tees?.length > 0 && (
             <>
-              <div style={label}>PICK THE TEES BEING PLAYED</div>
+              <div style={label}>Pick the tees being played</div>
               {course.tees.map((t, i) => {
                 const sel = selectedTee === t.name;
                 return (

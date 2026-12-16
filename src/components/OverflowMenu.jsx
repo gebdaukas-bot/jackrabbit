@@ -15,7 +15,7 @@ export default function OverflowMenu({ items }) {
   return (
     <>
       <button onClick={() => setOpen(o => !o)} aria-label="More actions" aria-expanded={open}
-        style={{ minWidth: 44, minHeight: 44, background: "none", border: `1px solid ${BORDER}`, borderRadius: 8, color: "var(--muted2)", fontSize: 20, lineHeight: 1, cursor: "pointer", flexShrink: 0 }}>⋯</button>
+        style={{ minWidth: 44, minHeight: 44, background: "none", border: `1px solid ${BORDER}`, borderRadius: 10, color: "var(--muted2)", fontSize: 20, lineHeight: 1, cursor: "pointer", flexShrink: 0 }}>⋯</button>
       {open && (
         <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 290 }}>
           <div onClick={e => e.stopPropagation()} role="menu"
@@ -31,7 +31,7 @@ export default function OverflowMenu({ items }) {
       )}
       {asking && (
         <div style={{ position: "fixed", inset: 0, background: "#000000cc", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-          <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 24, maxWidth: 320, width: "100%", textAlign: "center" }}>
+          <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 24, maxWidth: 320, width: "100%", textAlign: "center" }}>
             <div style={{ fontSize: 14, fontWeight: 900, color: "var(--gold-text)", marginBottom: 6 }}>{asking.confirm.title}</div>
             {asking.confirm.body && <div style={{ fontSize: 12, color: MUTED, marginBottom: 20 }}>{asking.confirm.body}</div>}
             <div style={{ display: "flex", gap: 10 }}>

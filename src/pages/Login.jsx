@@ -151,7 +151,7 @@ export default function Login() {
 
   const btnStyle = (disabled) => ({
     width: "100%", padding: "14px 16px", background: disabled ? "rgba(255,255,255,0.05)" : `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 53%, transparent))`,
-    border: "none", borderRadius: 14, color: disabled ? "#888" : "#000",
+    border: "none", borderRadius: 12, color: disabled ? "#888" : "#000",
     fontWeight: 900, fontSize: 14, cursor: disabled ? "wait" : "pointer",
     
   });
@@ -178,11 +178,11 @@ export default function Login() {
       <div style={{ position:"relative", zIndex:10, width:"100%", maxWidth:400, margin:"auto" }}>
         <div style={{ textAlign:"center", marginBottom:40 }}>
           <div style={{ marginBottom:10, display:"flex", justifyContent:"center" }}><DormieMark size={72}/></div>
-          <div className="login-title" style={{ fontSize:42, fontWeight:900, color:GOLD, lineHeight:1 }}>DORMIE</div>
-          <div style={{ fontSize:12, color:"var(--muted)", marginTop:10 }}>MATCH PLAY · LIVE SCORING</div>
+          <div className="login-title" style={{ fontSize:42, fontWeight:900, color:GOLD, lineHeight:1 }}>Dormie</div>
+          <div style={{ fontSize:12, color:"var(--muted)", marginTop:10 }}>Match play · live scoring</div>
         </div>
 
-        <div className="login-card" style={{ background:"rgba(8,18,36,0.75)", backdropFilter:"blur(20px)", WebkitBackdropFilter:"blur(20px)", border:`1px solid color-mix(in srgb, var(--accent) 20%, transparent)`, borderRadius:24, padding:"28px 28px 24px", boxShadow:`0 8px 40px rgba(0,0,0,0.6),0 0 0 1px color-mix(in srgb, var(--accent) 7%, transparent) inset` }}>
+        <div className="login-card" style={{ background:"rgba(8,18,36,0.75)", backdropFilter:"blur(20px)", WebkitBackdropFilter:"blur(20px)", border:`1px solid color-mix(in srgb, var(--accent) 20%, transparent)`, borderRadius:12, padding:"28px 28px 24px", boxShadow:`0 8px 40px rgba(0,0,0,0.6),0 0 0 1px color-mix(in srgb, var(--accent) 7%, transparent) inset` }}>
 
           {/* Tabs */}
           <div style={{ display:"flex", borderBottom:"1px solid #ffffff11", marginBottom:20 }}>
@@ -193,14 +193,14 @@ export default function Login() {
           </div>
 
           {error && (
-            <div style={{ fontSize:12, color:"var(--danger)", marginBottom:14, padding:"8px 10px", background:"color-mix(in srgb, var(--danger) 9%, transparent)", borderRadius:8, wordBreak:"break-all", border:"1px solid color-mix(in srgb, var(--danger) 20%, transparent)" }}>
+            <div style={{ fontSize:12, color:"var(--danger)", marginBottom:14, padding:"8px 10px", background:"color-mix(in srgb, var(--danger) 9%, transparent)", borderRadius:10, wordBreak:"break-all", border:"1px solid color-mix(in srgb, var(--danger) 20%, transparent)" }}>
               {error}
             </div>
           )}
 
           {/* Google */}
           {mode === "google" && (
-            <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"center", gap:12, padding:"14px 16px", background:loading?"rgba(255,255,255,0.05)":"rgba(255,255,255,0.08)", border:`1px solid ${loading?"#ffffff22":"#ffffff33"}`, borderRadius:14, cursor:loading?"wait":"pointer", fontSize:14, fontWeight:600, color:"var(--text)", opacity:loading?0.7:1, transition:"background 0.2s", boxShadow:loading?"none":"0 2px 12px rgba(0,0,0,0.3)" }}>
+            <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"center", gap:12, padding:"14px 16px", background:loading?"rgba(255,255,255,0.05)":"rgba(255,255,255,0.08)", border:`1px solid ${loading?"#ffffff22":"#ffffff33"}`, borderRadius:12, cursor:loading?"wait":"pointer", fontSize:14, fontWeight:600, color:"var(--text)", opacity:loading?0.7:1, transition:"background 0.2s", boxShadow:loading?"none":"0 2px 12px rgba(0,0,0,0.3)" }}>
               {loading ? (
                 <div style={{ width:20, height:20, border:"2px solid #ffffff33", borderTop:`2px solid ${GOLD}`, borderRadius:"50%", animation:"cardFloat 0.8s linear infinite" }}/>
               ) : (
@@ -217,7 +217,7 @@ export default function Login() {
 
           {/* Apple requires Sign in with Apple alongside Google in iOS apps. */}
           {mode === "google" && isNative && (
-            <button onClick={handleApple} disabled={loading} style={{ width:"100%", marginTop:12, display:"flex", alignItems:"center", justifyContent:"center", gap:10, padding:"14px 16px", background:"#fff", border:"none", borderRadius:14, cursor:loading?"wait":"pointer", fontSize:14, fontWeight:600, color:"#000", opacity:loading?0.7:1 }}>
+            <button onClick={handleApple} disabled={loading} style={{ width:"100%", marginTop:12, display:"flex", alignItems:"center", justifyContent:"center", gap:10, padding:"14px 16px", background:"#fff", border:"none", borderRadius:12, cursor:loading?"wait":"pointer", fontSize:14, fontWeight:600, color:"#000", opacity:loading?0.7:1 }}>
               <svg width="18" height="18" viewBox="0 0 384 512" fill="#000"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
               Sign in with Apple
             </button>
@@ -231,7 +231,7 @@ export default function Login() {
               <input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} style={inputStyle}
                 onKeyDown={e=>e.key==="Enter"&&handleEmail()}/>
               <button onClick={handleEmail} disabled={loading} style={btnStyle(loading)}>
-                {loading ? "..." : isCreating ? "CREATE ACCOUNT" : "SIGN IN"}
+                {loading ? "..." : isCreating ? "Create account" : "Sign in"}
               </button>
               <button onClick={()=>{setIsCreating(c=>!c);setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"var(--muted)", fontSize:12, cursor:"pointer" }}>
                 {isCreating ? "Already have an account? Sign in" : "No account? Create one"}
@@ -248,7 +248,7 @@ export default function Login() {
                     onKeyDown={e=>e.key==="Enter"&&handleSendOtp()}/>
                   <div style={{ fontSize:12, color:"var(--muted)", marginBottom:12 }}>Include country code (e.g. +1 for US)</div>
                   <button onClick={handleSendOtp} disabled={loading} style={btnStyle(loading)}>
-                    {loading ? "SENDING..." : "SEND CODE"}
+                    {loading ? "Sending..." : "Send code"}
                   </button>
                   <div ref={recaptchaRef}/>
                 </>
@@ -258,7 +258,7 @@ export default function Login() {
                   <input type="number" inputMode="numeric" placeholder="6-digit code" value={otp} onChange={e=>setOtp(e.target.value)} style={inputStyle}
                     onKeyDown={e=>e.key==="Enter"&&handleVerifyOtp()}/>
                   <button onClick={handleVerifyOtp} disabled={loading} style={btnStyle(loading)}>
-                    {loading ? "VERIFYING..." : "VERIFY CODE"}
+                    {loading ? "Verifying..." : "Verify code"}
                   </button>
                   <button onClick={()=>{setConfirmResult(null);setOtp("");setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"var(--muted)", fontSize:12, cursor:"pointer" }}>
                     ← Change number

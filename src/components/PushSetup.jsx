@@ -46,7 +46,7 @@ export default function PushSetup({ uid, onDone }) {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "26px 0 28px", textAlign: "left" }}>
           {SAMPLES.map(n => (
-            <div key={n.title} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 12px", borderRadius: 16, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <div key={n.title} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 12px", borderRadius: 12, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
               <DormieMark size={30} />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.title}</div>
@@ -57,8 +57,8 @@ export default function PushSetup({ uid, onDone }) {
         </div>
 
         <button onClick={turnOn} disabled={busy}
-          style={{ width: "100%", padding: 16, background: `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 80%, transparent))`, border: "none", borderRadius: 14, color: "#000", fontWeight: 900, fontSize: 14, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
-          {busy ? "…" : "TURN ON NOTIFICATIONS"}
+          style={{ width: "100%", padding: 16, background: `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 80%, transparent))`, border: "none", borderRadius: 12, color: "#000", fontWeight: 900, fontSize: 14, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
+          {busy ? "…" : "Turn on notifications"}
         </button>
         <button onClick={notNow} disabled={busy}
           style={{ width: "100%", marginTop: 8, padding: 14, background: "none", border: "none", color: "var(--muted)", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>

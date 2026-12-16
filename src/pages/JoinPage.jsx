@@ -44,11 +44,11 @@ export default function JoinPage({ user }) {
   return (
     <div style={{ minHeight: "var(--page-h)", boxSizing: "border-box", display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
       <LiveBackground/>
-      <div style={{ background:"var(--glass-85)", backdropFilter:"blur(12px)", border:`1px solid ${BORDER}`, borderRadius:20, padding:"32px 28px", width:"100%", maxWidth:340, textAlign:"center" }}>
+      <div style={{ background:"var(--glass-85)", backdropFilter:"blur(12px)", border:`1px solid ${BORDER}`, borderRadius:12, padding:"32px 28px", width:"100%", maxWidth:340, textAlign:"center" }}>
         {status === "joining" && (
           <>
             <div style={{ marginBottom:12, display:"flex", justifyContent:"center" }}><DormieMark size={48}/></div>
-            <div style={{ fontSize:16, fontWeight:800, color:"var(--gold-text)", marginBottom:8 }}>DORMIE</div>
+            <div style={{ fontSize:16, fontWeight:800, color:"var(--gold-text)", marginBottom:8 }}>Dormie</div>
             <div style={{ fontSize:14, color:MUTED }}>Joining cup…</div>
           </>
         )}
@@ -79,7 +79,7 @@ function GetTheApp({ code, onBrowser }) {
           Get Dormie for live scores, your matches and notifications when points go up.
         </div>
         <a href={APP_STORE}
-          style={{ display: "block", marginTop: 26, padding: 16, background: `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 80%, transparent))`, borderRadius: 14, color: "#000", fontWeight: 900, fontSize: 14, textDecoration: "none" }}>
+          style={{ display: "block", marginTop: 26, padding: 16, background: `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 80%, transparent))`, borderRadius: 12, color: "#000", fontWeight: 900, fontSize: 14, textDecoration: "none" }}>
           GET THE APP
         </a>
         {code && (

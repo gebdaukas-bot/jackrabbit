@@ -24,8 +24,8 @@ export default function HcpModal({ match, isSingles, teamAColor, teamBColor, onS
 
   return (
     <div style={{position:"fixed",inset:0,background:"#000000cc",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:16,padding:20,width:"100%",maxWidth:340}}>
-        <div style={{fontSize:14,fontWeight:900,color:"var(--gold-text)",marginBottom:4}}>SET HANDICAPS</div>
+      <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:20,width:"100%",maxWidth:340}}>
+        <div style={{fontSize:14,fontWeight:900,color:"var(--gold-text)",marginBottom:4}}>Set handicaps</div>
         <div style={{fontSize:12,color:"var(--muted)",marginBottom:14}}>Strokes given on lowest handicap index holes first</div>
         <Row label={match.player1a} field="hcp1a" color={teamAColor}/>
         {!isSingles && <Row label={match.player1b} field="hcp1b" color={teamAColor}/>}
@@ -33,7 +33,7 @@ export default function HcpModal({ match, isSingles, teamAColor, teamBColor, onS
         {!isSingles && <Row label={match.player2b} field="hcp2b" color={teamBColor}/>}
         <div style={{display:"flex",gap:10,marginTop:16}}>
           <button onClick={onClose} style={{flex:1,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:"var(--muted2)",fontSize:12,cursor:"pointer"}}>Cancel</button>
-          <button onClick={()=>onSave(vals)} style={{flex:2,padding:"10px",background:`linear-gradient(135deg,${teamBColor},${teamBColor}44)`,border:`1px solid ${teamBColor}`,borderRadius:10,color:contrastText(teamBColor),fontWeight:800,fontSize:14,cursor:"pointer"}}>SAVE</button>
+          <button onClick={()=>onSave(vals)} style={{flex:2,padding:"10px",background:`linear-gradient(135deg,${teamBColor},${teamBColor}44)`,border:`1px solid ${teamBColor}`,borderRadius:10,color:contrastText(teamBColor),fontWeight:800,fontSize:14,cursor:"pointer"}}>Save</button>
         </div>
       </div>
     </div>

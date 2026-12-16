@@ -168,8 +168,8 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
       )}
       {showEndEarly && (
         <div style={{ position: "fixed", inset: 0, background: "#000000cc", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-          <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 24, maxWidth: 320, width: "100%", textAlign: "center" }}>
-            <div style={{ fontSize: 14, fontWeight: 900, color: "var(--gold-text)", marginBottom: 6 }}>END MATCH EARLY?</div>
+          <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 24, maxWidth: 320, width: "100%", textAlign: "center" }}>
+            <div style={{ fontSize: 14, fontWeight: 900, color: "var(--gold-text)", marginBottom: 6 }}>End match early?</div>
             <div style={{ fontSize: 12, color: TEXT, marginBottom: 6 }}>
               {cur.state === "pending" ? "Match is all square — result will be HALVED." :
                cur.leader ? `${cur.leader === "A" ? teamAShort : teamBShort} leads ${cur.up}UP after ${cur.holesPlayed} holes.` :
@@ -183,7 +183,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
                 for (const i of playHoles) { if (ns[i] === null || ns[i] === undefined) ns[i] = "H"; }
                 onSave({ ...match, scores: ns });
                 setShowEndEarly(false); onClose();
-              }} style={{ flex: 1, padding: "10px", background: `linear-gradient(135deg,${teamBColor},${teamBColorDisp}66)`, border: `1px solid ${teamBColor}`, borderRadius: 10, color: "#fff", fontWeight: 800, fontSize: 12, cursor: "pointer" }}>CONFIRM</button>
+              }} style={{ flex: 1, padding: "10px", background: `linear-gradient(135deg,${teamBColor},${teamBColorDisp}66)`, border: `1px solid ${teamBColor}`, borderRadius: 10, color: "#fff", fontWeight: 800, fontSize: 12, cursor: "pointer" }}>Confirm</button>
             </div>
           </div>
         </div>
@@ -321,8 +321,8 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
             {(oneScorePerSide ? ["p1a", "p2a"] : ["p1a", "p1b", "p2a", "p2b"]).some(untouched) && <span style={{ fontSize: 12, color: MUTED, textAlign: "right" }}>Faded = par, not yet set</span>}
           </div>
           {cur.state === "gap" && hole !== nextNeededHole
-            ? <button onClick={() => setHole(nextNeededHole)} style={{ width: "100%", boxSizing: "border-box", minHeight: 56, background: "color-mix(in srgb, var(--warn) 13%, transparent)", border: "1px solid color-mix(in srgb, var(--warn) 40%, transparent)", borderRadius: 14, color: "var(--warn)", fontWeight: 800, fontSize: 16, cursor: "pointer" }}>⚠ Enter hole {nextNeededHole + 1} first</button>
-            : <button onClick={handleConfirm} style={d ? { width: "100%", minHeight: 56, background: d.c.gold, border: "none", borderRadius: d.radius, color: d.c.onGold, fontWeight: 700, fontSize: Z.m, cursor: "pointer" } : { width: "100%", minHeight: 56, background: hwColor, border: "none", borderRadius: 14, color: onFill(hwColor), fontWeight: 800, fontSize: 16, cursor: "pointer", boxShadow: `0 4px 18px ${hwColor}44` }}>{allPars() ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`} →</button>}
+            ? <button onClick={() => setHole(nextNeededHole)} style={{ width: "100%", boxSizing: "border-box", minHeight: 56, background: "color-mix(in srgb, var(--warn) 13%, transparent)", border: "1px solid color-mix(in srgb, var(--warn) 40%, transparent)", borderRadius: 12, color: "var(--warn)", fontWeight: 800, fontSize: 16, cursor: "pointer" }}>⚠ Enter hole {nextNeededHole + 1} first</button>
+            : <button onClick={handleConfirm} style={d ? { width: "100%", minHeight: 56, background: d.c.gold, border: "none", borderRadius: d.radius, color: d.c.onGold, fontWeight: 700, fontSize: Z.m, cursor: "pointer" } : { width: "100%", minHeight: 56, background: hwColor, border: "none", borderRadius: 12, color: onFill(hwColor), fontWeight: 800, fontSize: 16, cursor: "pointer", boxShadow: `0 4px 18px ${hwColor}44` }}>{allPars() ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`} →</button>}
         </div>
       )}
     </div>

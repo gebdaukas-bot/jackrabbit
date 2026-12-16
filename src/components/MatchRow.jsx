@@ -151,7 +151,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
   const c = (() => {
     if (st.state === "pending") return { big: hideTee ? "" : match.teeTime ? clockTime(match.teeTime) : "—", small: isScramble ? "scramble" : null };
     if (st.state === "halved") return { big: "Halved", small: null };
-    if (final) return { big: st.sublabel || "WIN", small: "final" };
+    if (final) return { big: st.sublabel || "Win", small: "final" };
     const big = st.leader ? `${st.up} UP` : "AS";
     if (st.state === "gap") { const n = st.missing?.length || 1; return { big, small: `${n} hole${n === 1 ? "" : "s"} missing`, smallColor: "var(--warn)" }; }
     return { big, small: `thru ${st.holesPlayed}`, smallColor: "var(--live)" };
