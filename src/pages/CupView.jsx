@@ -33,7 +33,6 @@ function teeMinutes(t) {
 }
 import { QRCodeSVG } from "qrcode.react";
 
-const fmtHcp = v => { const n = Number(v) || 0; return n < 0 ? `+${Math.abs(n).toFixed(1)}` : n.toFixed(1); };
 
 function findPlayerMatch(days, playerName, preferDayIdx = null) {
   const order = preferDayIdx !== null
@@ -120,6 +119,10 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
   const hcpKeys = isSingles ? ["hcp1a","hcp2a"] : ["hcp1a","hcp1b","hcp2a","hcp2b"];
   const lowHcp = Math.min(...hcpKeys.map(k => Math.round(Number(match[k]) || 0)));
   const strokesOf = k => Math.round(Number(match[k]) || 0) - lowHcp;
+  // A scramble side plays one ball off its team strokes (hcp1a / hcp2a), shown
+  // like anyone else's strokes: in brackets after the side's last name.
+  const scr = side => { const a = Math.round(Number(match.hcp1a) || 0), b = Math.round(Number(match.hcp2a) || 0); return (side === "A" ? a : b) - Math.min(a, b); };
+  const sideStrokes = (k, side) => isScramble ? scr(side) : strokesOf(k);
   const format = match.format || round?.format;
   const isScramble = format === "Scramble";
   const isShamble = format === "Shamble";
@@ -186,9 +189,8 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
           </div>
           {!isSingles&&<div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
             <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{match.player1b}</div>
-            {!isScramble&&strokesOf("hcp1b")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({strokesOf("hcp1b")})</span>}
+            {sideStrokes("hcp1b","A")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1b","A")})</span>}
           </div>}
-          {isScramble&&(match.hcp1a||0)!==0&&<div style={{fontSize:11,fontWeight:800,color:"var(--muted2-b)",fontFamily:"var(--mono)",marginTop:3}}>Team HCP: {fmtHcp(match.hcp1a||0)}</div>}
         </div>
         <div style={{ background:badgeBg, width:64, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"4px", flexShrink:0, position:"relative" }}>
           {badgeTop&&<div style={{ fontSize:7, fontWeight:800, color:(aWin||bWin)?"#FFD700":"var(--strong-dim)", fontFamily:"var(--mono)", letterSpacing:0.5 }}>{badgeTop}</div>}
@@ -202,10 +204,9 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
             <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{match.player2a}</div>
           </div>
           {!isSingles&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden"}}>
-            {!isScramble&&strokesOf("hcp2b")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({strokesOf("hcp2b")})</span>}
+            {sideStrokes("hcp2b","B")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2b","B")})</span>}
             <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{match.player2b}</div>
           </div>}
-          {isScramble&&(match.hcp2a||0)!==0&&<div style={{fontSize:11,fontWeight:800,color:"var(--muted2-b)",fontFamily:"var(--mono)",marginTop:3,textAlign:"right"}}>Team HCP: {fmtHcp(match.hcp2a||0)}</div>}
         </div>
       </div>
     );
@@ -223,9 +224,8 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
         </div>
         {!isSingles&&<div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
           <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{match.player1b}</div>
-          {!isScramble&&strokesOf("hcp1b")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({strokesOf("hcp1b")})</span>}
+          {sideStrokes("hcp1b","A")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1b","A")})</span>}
         </div>}
-        {isScramble&&(match.hcp1a||0)!==0&&<div style={{fontSize:11,fontWeight:800,color:"var(--muted2-b)",fontFamily:"var(--mono)",marginTop:3}}>Team HCP: {fmtHcp(match.hcp1a||0)}</div>}
       </div>
       {liveBadge}
       <div style={{ flex:1, background:bBg, padding:"10px 10px", display:"flex", flexDirection:"column", alignItems:"flex-end", minWidth:0 }}>
@@ -235,10 +235,9 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
           <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{match.player2a}</div>
         </div>
         {!isSingles&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden"}}>
-          {!isScramble&&strokesOf("hcp2b")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({strokesOf("hcp2b")})</span>}
+          {sideStrokes("hcp2b","B")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2b","B")})</span>}
           <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{match.player2b}</div>
         </div>}
-        {isScramble&&(match.hcp2a||0)!==0&&<div style={{fontSize:11,fontWeight:800,color:"var(--muted2-b)",fontFamily:"var(--mono)",marginTop:3,textAlign:"right"}}>Team HCP: {fmtHcp(match.hcp2a||0)}</div>}
       </div>
     </div>
   );
