@@ -1,4 +1,4 @@
-export const GOLD = "#C4A44A";
+export const GOLD = "var(--accent)"; // Fairway accent (the old gold name is kept for imports)
 
 // Shamble: both players drive, the team picks the better drive, then each plays
 // their own ball in. Scored like a best ball (lower net of the pair wins the
@@ -89,6 +89,12 @@ export function netScore(gross, strokes) {
 
 // Holes with no score that come before the last scored hole, in play order
 // (hole numbers, 1-based): the gaps a "Missing Score" match needs filled.
+// Points as decimals: 16.5, -1.5; whole numbers stay whole ("18").
+export function fmtPts(n) {
+  const v = Number(n) || 0;
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
+}
+
 export function missingHoles(scores, startHole = 0, totalHoles = 18) {
   const order = Array.from({ length: totalHoles }, (_, k) => (startHole + k) % 18);
   let last = -1;
@@ -141,7 +147,7 @@ export function computeMatchStatus(scores, teamAShort = "TEAM A", teamBShort = "
   const leader = lead > 0 ? "A" : lead < 0 ? "B" : null;
   const lName  = leader === "A" ? teamAShort : leader === "B" ? teamBShort : null;
   const ptLabel = pointValue === 1 ? "1 point" : `${pointValue} point${pointValue === 1 ? "" : "s"}`;
-  const halvedLabel = pointValue === 1 ? "½ pt each" : `${pointValue / 2} pt each`;
+  const halvedLabel = `${fmtPts(pointValue / 2)} pt each`;
   if (holesPlayed === 0 && gapHole === null) return { shortLabel:"—", longLabel:"Not Started", sublabel:"", state:"pending", leader:null, up:0, holesPlayed, lead };
   if (gapHole !== null) { const missing = missingHoles(scores, startHole, totalHoles); return { shortLabel:"⚠", longLabel:"Missing Score", sublabel:formatMissing(missing), missing, state:"gap", leader, up:abs, holesPlayed, lead }; }
   if (closingLead !== null) {

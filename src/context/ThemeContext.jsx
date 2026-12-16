@@ -2,8 +2,8 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { StatusBar, Style } from "@capacitor/status-bar";
 
-const DARK  = { BG:"#060e1c", CARD:"#0c1830", CARD2:"#12213f", BORDER:"#2a4170", TEXT:"#ccd", MUTED:"#7d89a6", MUTED2:"#95a1bb" };
-const LIGHT = { BG:"#f4f6f9", CARD:"#ffffff", CARD2:"#eef1f7", BORDER:"#d8e0ed", TEXT:"#1a2a44", MUTED:"#5f6f86", MUTED2:"#4a5a70" };
+const DARK  = { BG:"#1D2B24", CARD:"#2A3B32", CARD2:"#3A4E43", BORDER:"#40544A", TEXT:"#F3F7F4", MUTED:"#B9C5BD", MUTED2:"#B9C5BD" };
+const LIGHT = { BG:"#EFF3EF", CARD:"#FFFFFF", CARD2:"#E4EAE5", BORDER:"#DDE4DE", TEXT:"#14211A", MUTED:"#566159", MUTED2:"#566159" };
 
 const ThemeContext = createContext(null);
 

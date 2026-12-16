@@ -90,7 +90,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
   const fmt = v => v < 0 ? `+${Math.abs(v)}` : `${v}`;
 
   const row = { display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", background: CARD2, border: `1px solid ${BORDER}`, borderRadius: radius, cursor: "pointer", marginBottom: 6, textAlign: "left", width: "100%", boxSizing: "border-box", color: TEXT };
-  const label = { fontSize: 12, color: MUTED, fontFamily: "var(--mono)", letterSpacing: 1, marginBottom: 6 };
+  const label = { fontSize: 12, color: MUTED, marginBottom: 6 };
 
   return (
     <div>
@@ -100,10 +100,10 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
           onChange={e => { onQueryChange(e.target.value); reset(); }}
           onKeyDown={e => { if (e.key === "Enter") search(); }}
           placeholder={placeholder}
-          style={{ flex: 1, minWidth: 0, padding: pad, background: CARD2, border: `1px solid ${course ? "#4caf50" : BORDER}`, borderRadius: radius, color: TEXT, fontSize: large ? 14 : 14, outline: "none", boxSizing: "border-box" }}
+          style={{ flex: 1, minWidth: 0, padding: pad, background: CARD2, border: `1px solid ${course ? "var(--live)" : BORDER}`, borderRadius: radius, color: TEXT, fontSize: large ? 14 : 14, outline: "none", boxSizing: "border-box" }}
         />
         <button onClick={search} disabled={!!busy || !q}
-          style={{ padding: large ? "14px 16px" : "9px 14px", background: GOLD, border: "none", borderRadius: radius, color: "#000", fontWeight: 900, fontSize: large ? 12 : 12, cursor: busy || !q ? "default" : "pointer", fontFamily: "var(--mono)", flexShrink: 0, opacity: busy || !q ? 0.5 : 1 }}>
+          style={{ padding: large ? "14px 16px" : "9px 14px", background: GOLD, border: "none", borderRadius: radius, color: "#000", fontWeight: 900, fontSize: large ? 12 : 12, cursor: busy || !q ? "default" : "pointer", flexShrink: 0, opacity: busy || !q ? 0.5 : 1 }}>
           {busy === "search" ? "…" : "🔍 Search"}
         </button>
       </div>
@@ -112,11 +112,11 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
       {busy === "estimate" && <div style={{ fontSize: 12, color: MUTED, marginTop: 8 }}>Estimating with AI…</div>}
 
       {notice && (
-        <div style={{ marginTop: 8, padding: "10px 12px", background: notice.kind === "none" ? "#e67e2214" : "#e74c3c14", border: `1px solid ${notice.kind === "none" ? "#e67e2255" : "#e74c3c55"}`, borderRadius: radius, fontSize: 12, color: notice.kind === "none" ? "#e67e22" : "#e74c3c" }}>
+        <div style={{ marginTop: 8, padding: "10px 12px", background: notice.kind === "none" ? "color-mix(in srgb, var(--warn) 8%, transparent)" : "color-mix(in srgb, var(--danger) 8%, transparent)", border: `1px solid ${notice.kind === "none" ? "color-mix(in srgb, var(--warn) 33%, transparent)" : "color-mix(in srgb, var(--danger) 33%, transparent)"}`, borderRadius: radius, fontSize: 12, color: notice.kind === "none" ? "var(--warn)" : "var(--danger)" }}>
           <div>{notice.text}</div>
           {q && (
             <button onClick={estimate} disabled={!!busy}
-              style={{ marginTop: 8, padding: "6px 10px", background: "none", border: `1px solid ${GOLD}`, borderRadius: 6, color: "var(--gold-text)", fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: "var(--mono)" }}>
+              style={{ marginTop: 8, padding: "6px 10px", background: "none", border: `1px solid ${GOLD}`, borderRadius: 6, color: "var(--gold-text)", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>
               ESTIMATE WITH AI
             </button>
           )}
@@ -146,7 +146,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
         <div style={{ marginTop: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: "var(--live)", minWidth: 0 }}>✓ {course.name}</div>
-            <div style={{ fontSize: 12, color: MUTED, fontFamily: "var(--mono)", flexShrink: 0 }}>{course.tees?.length || 0} tee{course.tees?.length === 1 ? "" : "s"}</div>
+            <div style={{ fontSize: 12, color: MUTED, flexShrink: 0 }}>{course.tees?.length || 0} tee{course.tees?.length === 1 ? "" : "s"}</div>
           </div>
           {course.source === "claude" && (
             <div style={{ fontSize: 12, color: "var(--warn)", marginBottom: 8 }}>AI estimate, not official scorecard data — check the slope and rating against the scorecard.</div>
@@ -158,17 +158,17 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
                 const sel = selectedTee === t.name;
                 return (
                   <button key={i} onClick={() => onTee?.(course, t)}
-                    style={{ ...row, background: sel ? `${GOLD}18` : CARD2, border: `1px solid ${sel ? GOLD : BORDER}` }}>
+                    style={{ ...row, background: sel ? `color-mix(in srgb, var(--accent) 9%, transparent)` : CARD2, border: `1px solid ${sel ? GOLD : BORDER}` }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 14, fontWeight: 700, color: sel ? GOLD : TEXT }}>{t.name}</div>
-                      <div style={{ fontSize: 12, color: MUTED, fontFamily: "var(--mono)", marginTop: 2 }}>
+                      <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>
                         Rating {t.rating} · Slope {t.slope}{t.yardage ? ` · ${t.yardage} yds` : ""}{t.par ? ` · Par ${teePar(t)}` : ""}
                       </div>
                     </div>
                     {players.length > 0 && (
                       <div style={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "flex-end", flexShrink: 0 }}>
                         {players.map(p => (
-                          <div key={p.name} style={{ fontSize: 12, fontFamily: "var(--mono)", color: sel ? p.color : MUTED, whiteSpace: "nowrap" }}>
+                          <div key={p.name} style={{ fontSize: 12, color: sel ? p.color : MUTED, whiteSpace: "nowrap" }}>
                             {p.name}: <span style={{ fontWeight: 800, color: sel ? GOLD : MUTED }}>{fmt(courseHcp(p.hi, t))}</span>
                           </div>
                         ))}

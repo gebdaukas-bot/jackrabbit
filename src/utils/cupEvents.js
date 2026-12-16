@@ -30,7 +30,7 @@ export function assembleDays(rawDays, rawMatches, rawScores) {
 
 const fmt = n => {
   const whole = Math.floor(n);
-  return n - whole === 0.5 ? (whole ? `${whole}½` : "½") : String(n);
+  return Number.isInteger(n) ? String(n) : n.toFixed(1); // decimals, never ½
 };
 // "Team Blue" reads well in a title, but a standings line is tighter without it.
 const bare = name => name.replace(/^team\s+/i, "");

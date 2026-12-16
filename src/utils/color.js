@@ -64,12 +64,12 @@ export function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-// Team colors are shown as they really are (black is black, not a lifted grey),
-// so a near-black team gets a thin light outline on the dark theme and a
-// near-white one a thin dark outline on the light theme. Returns a box-shadow.
+// Team colors are shown as they really are, so a white team gets a 1px grey
+// outline on the light theme and a black team one on the dark theme, where they
+// would otherwise vanish into the page. Returns a box-shadow.
 export function teamOutline(hex, theme) {
   const l = luminance(hex);
-  if (theme !== "light" && l < 0.02) return "inset 0 0 0 1px rgba(255,255,255,0.45)";
-  if (theme === "light" && l > 0.8) return "inset 0 0 0 1px rgba(13,25,41,0.45)";
+  if (theme !== "light" && l < 0.02) return "inset 0 0 0 1px #8A938D";
+  if (theme === "light" && l > 0.8) return "inset 0 0 0 1px #8A938D";
   return "none";
 }

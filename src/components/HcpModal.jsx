@@ -16,7 +16,7 @@ export default function HcpModal({ match, isSingles, teamAColor, teamBColor, onS
       <div style={{fontSize:14,fontWeight:700,color:teamInk(color)}}>{label}</div>
       <div style={{display:"flex",alignItems:"center"}}>
         <button onClick={()=>setVals(v=>({...v,[field]:Math.round(Math.max(-10,v[field]-0.1)*10)/10}))} style={{width:32,height:34,fontSize:20,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"6px 0 0 6px",color:"var(--muted2-b)",cursor:"pointer"}}>−</button>
-        <div style={{width:56,height:34,background:BG,border:`1px solid ${BORDER}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,fontWeight:900,color:"var(--gold-text)",fontFamily:"var(--mono)"}}>{vals[field]<0?`+${Math.abs(vals[field]).toFixed(1)}`:Number(vals[field]).toFixed(1)}</div>
+        <div style={{width:56,height:34,background:BG,border:`1px solid ${BORDER}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16,fontWeight:900,color:"var(--gold-text)"}}>{vals[field]<0?`+${Math.abs(vals[field]).toFixed(1)}`:Number(vals[field]).toFixed(1)}</div>
         <button onClick={()=>setVals(v=>({...v,[field]:Math.round(Math.min(36,v[field]+0.1)*10)/10}))} style={{width:32,height:34,fontSize:20,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"0 6px 6px 0",color:"var(--muted2-b)",cursor:"pointer"}}>+</button>
       </div>
     </div>
@@ -25,7 +25,7 @@ export default function HcpModal({ match, isSingles, teamAColor, teamBColor, onS
   return (
     <div style={{position:"fixed",inset:0,background:"#000000cc",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
       <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:16,padding:20,width:"100%",maxWidth:340}}>
-        <div style={{fontSize:14,fontWeight:900,color:"var(--gold-text)",marginBottom:4,letterSpacing:1,fontFamily:"var(--mono)"}}>SET HANDICAPS</div>
+        <div style={{fontSize:14,fontWeight:900,color:"var(--gold-text)",marginBottom:4}}>SET HANDICAPS</div>
         <div style={{fontSize:12,color:"var(--muted)",marginBottom:14}}>Strokes given on lowest handicap index holes first</div>
         <Row label={match.player1a} field="hcp1a" color={teamAColor}/>
         {!isSingles && <Row label={match.player1b} field="hcp1b" color={teamAColor}/>}

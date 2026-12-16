@@ -169,7 +169,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
       {showEndEarly && (
         <div style={{ position: "fixed", inset: 0, background: "#000000cc", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 24, maxWidth: 320, width: "100%", textAlign: "center" }}>
-            <div style={{ fontSize: 14, fontWeight: 900, color: "var(--gold-text)", marginBottom: 6, fontFamily: "var(--mono)" }}>END MATCH EARLY?</div>
+            <div style={{ fontSize: 14, fontWeight: 900, color: "var(--gold-text)", marginBottom: 6 }}>END MATCH EARLY?</div>
             <div style={{ fontSize: 12, color: TEXT, marginBottom: 6 }}>
               {cur.state === "pending" ? "Match is all square — result will be HALVED." :
                cur.leader ? `${cur.leader === "A" ? teamAShort : teamBShort} leads ${cur.up}UP after ${cur.holesPlayed} holes.` :
@@ -232,7 +232,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${playHoles.length}, 1fr)`, gap: 2, padding: "0 10px 8px" }}>
           {playHoles.map((i, k) => {
             const r = match.scores[i];
-            const bg = r === "A" ? teamAColor : r === "B" ? teamBColor : r === "H" ? "#7d8aa0" : CARD2;
+            const bg = r === "A" ? teamAColor : r === "B" ? teamBColor : r === "H" ? "var(--halved)" : CARD2;
             return <button key={i} onClick={() => goPos(k)} aria-label={`Hole ${i + 1}`} disabled={k > reach}
               style={{ height: 14, padding: 0, border: i === hole ? `2px solid ${d ? HI : GOLD}` : "none", borderRadius: d && !d.radius ? 0 : 3, background: bg, cursor: k > reach ? "default" : "pointer", opacity: k > reach ? 0.5 : 1 }} />;
           })}
@@ -242,14 +242,14 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
       {/* The hole itself: swipe left or right for the next or previous hole. */}
       <div {...swipe} style={{ flex: 1, overflowY: "auto", padding: d ? "8px 16px" : "4px 14px 12px", touchAction: "pan-y" }}>
         {isComplete && (
-          <div style={{ margin: "10px 0 2px", background: `${cur.leader === "A" ? teamAColor : cur.state === "halved" ? "#556677" : teamBColor}22`, border: `1px solid ${cur.leader === "A" ? teamAColor : cur.state === "halved" ? "#556677" : teamBColor}66`, borderRadius: 12, padding: "10px 14px", fontSize: 14, fontWeight: 700, color: TEXT }}>
+          <div style={{ margin: "10px 0 2px", background: `${cur.leader === "A" ? teamAColor : cur.state === "halved" ? "var(--halved)" : teamBColor}22`, border: `1px solid ${cur.leader === "A" ? teamAColor : cur.state === "halved" ? "var(--halved)" : teamBColor}66`, borderRadius: 12, padding: "10px 14px", fontSize: 14, fontWeight: 700, color: TEXT }}>
             🏆 {cur.longLabel}{cur.sublabel ? ` · ${cur.sublabel}` : ""} <span style={{ fontWeight: 400, color: MUTED }}>· you can still add scores</span>
           </div>
         )}
         {cur.state === "gap" && (
-          <div style={{ margin: "10px 0 2px", background: "#e67e2222", border: "1px solid #e67e2299", borderRadius: 12, padding: "8px 8px 8px 14px", display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ margin: "10px 0 2px", background: "color-mix(in srgb, var(--warn) 13%, transparent)", border: "1px solid color-mix(in srgb, var(--warn) 60%, transparent)", borderRadius: 12, padding: "8px 8px 8px 14px", display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ flex: 1, fontSize: 14, fontWeight: 700, color: "var(--warn)" }}>⚠ {cur.sublabel}</div>
-            <button onClick={() => setHole(nextNeededHole)} style={{ minHeight: 44, padding: "0 14px", background: "#e67e2233", border: "1px solid #e67e22", borderRadius: 10, color: "var(--warn)", fontSize: 14, cursor: "pointer", fontWeight: 800 }}>Hole {nextNeededHole + 1} →</button>
+            <button onClick={() => setHole(nextNeededHole)} style={{ minHeight: 44, padding: "0 14px", background: "color-mix(in srgb, var(--warn) 20%, transparent)", border: "1px solid var(--warn)", borderRadius: 10, color: "var(--warn)", fontSize: 14, cursor: "pointer", fontWeight: 800 }}>Hole {nextNeededHole + 1} →</button>
           </div>
         )}
       {cur.state === "extra" && (() => {
@@ -276,18 +276,18 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
           extraGrossB: (match.extraGrossB || []).slice(0, -1),
         });
         return (
-          <div style={{ margin: "10px 12px 0", background: `${GOLD}18`, border: `1px solid ${GOLD}55`, borderRadius: 12, padding: 14 }}>
-            <div style={{ fontSize: 12, fontWeight: 900, color: "var(--gold-text)", fontFamily: "var(--mono)", letterSpacing: 1, marginBottom: 4 }}>PLAYOFF — HOLE {extraNum}</div>
+          <div style={{ margin: "10px 12px 0", background: `color-mix(in srgb, var(--accent) 9%, transparent)`, border: `1px solid color-mix(in srgb, var(--accent) 33%, transparent)`, borderRadius: 12, padding: 14 }}>
+            <div style={{ fontSize: 12, fontWeight: 900, color: "var(--gold-text)", marginBottom: 4 }}>PLAYOFF — HOLE {extraNum}</div>
             <div style={{ fontSize: 12, color: MUTED, marginBottom: 10 }}>All square through {totalHoles} — sudden death, replaying Hole 1 (par {pPar})</div>
             <div style={{ display: "flex", justifyContent: "space-around", marginBottom: 10 }}>
               <ScoreInput label={match.player1a} hcp={hcpA} value={extraGross.a} onChange={v => setExtraGross(s => ({ ...s, a: v }))} color={teamAColorDisp} par={pPar} />
               <ScoreInput label={match.player2a} hcp={hcpB} value={extraGross.b} onChange={v => setExtraGross(s => ({ ...s, b: v }))} color={teamBColor} par={pPar} />
             </div>
-            <button onClick={confirmExtra} style={{ width: "100%", padding: "13px", background: `linear-gradient(135deg,${pwColor},${pwColor}aa)`, border: "none", borderRadius: 12, color: onFill(pwColor), fontWeight: 900, fontSize: 14, cursor: "pointer", fontFamily: "var(--mono)" }}>
+            <button onClick={confirmExtra} style={{ width: "100%", padding: "13px", background: `linear-gradient(135deg,${pwColor},${pwColor}aa)`, border: "none", borderRadius: 12, color: onFill(pwColor), fontWeight: 900, fontSize: 14, cursor: "pointer" }}>
               CONFIRM PLAYOFF HOLE {extraNum} →
             </button>
             {match.extra?.length > 0 && (
-              <button onClick={undoExtra} style={{ width: "100%", marginTop: 8, padding: "9px", background: "none", border: `1px solid ${BORDER}`, borderRadius: 10, color: "var(--muted)", fontSize: 12, cursor: "pointer", fontFamily: "var(--mono)" }}>
+              <button onClick={undoExtra} style={{ width: "100%", marginTop: 8, padding: "9px", background: "none", border: `1px solid ${BORDER}`, borderRadius: 10, color: "var(--muted)", fontSize: 12, cursor: "pointer" }}>
                 ↩ UNDO PLAYOFF HOLE {extraNum - 1}
               </button>
             )}
@@ -321,7 +321,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
             {(oneScorePerSide ? ["p1a", "p2a"] : ["p1a", "p1b", "p2a", "p2b"]).some(untouched) && <span style={{ fontSize: 12, color: MUTED, textAlign: "right" }}>Faded = par, not yet set</span>}
           </div>
           {cur.state === "gap" && hole !== nextNeededHole
-            ? <button onClick={() => setHole(nextNeededHole)} style={{ width: "100%", boxSizing: "border-box", minHeight: 56, background: "#e67e2222", border: "1px solid #e67e2266", borderRadius: 14, color: "var(--warn)", fontWeight: 800, fontSize: 16, cursor: "pointer" }}>⚠ Enter hole {nextNeededHole + 1} first</button>
+            ? <button onClick={() => setHole(nextNeededHole)} style={{ width: "100%", boxSizing: "border-box", minHeight: 56, background: "color-mix(in srgb, var(--warn) 13%, transparent)", border: "1px solid color-mix(in srgb, var(--warn) 40%, transparent)", borderRadius: 14, color: "var(--warn)", fontWeight: 800, fontSize: 16, cursor: "pointer" }}>⚠ Enter hole {nextNeededHole + 1} first</button>
             : <button onClick={handleConfirm} style={d ? { width: "100%", minHeight: 56, background: d.c.gold, border: "none", borderRadius: d.radius, color: d.c.onGold, fontWeight: 700, fontSize: Z.m, cursor: "pointer" } : { width: "100%", minHeight: 56, background: hwColor, border: "none", borderRadius: 14, color: onFill(hwColor), fontWeight: 800, fontSize: 16, cursor: "pointer", boxShadow: `0 4px 18px ${hwColor}44` }}>{allPars() ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`} →</button>}
         </div>
       )}

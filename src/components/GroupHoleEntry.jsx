@@ -193,7 +193,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
       {showEndEarly && (
         <div style={{ position: "fixed", inset: 0, background: "#000000cc", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 24, maxWidth: 320, width: "100%", textAlign: "center" }}>
-            <div style={{ fontSize: 14, fontWeight: 900, color: "var(--gold-text)", marginBottom: 6, fontFamily: "var(--mono)" }}>END BOTH MATCHES EARLY?</div>
+            <div style={{ fontSize: 14, fontWeight: 900, color: "var(--gold-text)", marginBottom: 6 }}>END BOTH MATCHES EARLY?</div>
             <div style={{ fontSize: 12, color: MUTED, marginBottom: 20 }}>Remaining holes will be halved for both matches.</div>
             <div style={{ display: "flex", gap: 10 }}>
               <button onClick={() => setShowEndEarly(false)} style={{ flex: 1, padding: "10px", background: "none", border: `1px solid ${BORDER}`, borderRadius: 10, color: MUTED, fontSize: 12, cursor: "pointer" }}>Cancel</button>
@@ -230,14 +230,14 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
           {groupPlayHoles.map((i, k) => {
             const done = matches.every(m => m.scores[i] != null), some = matches.some(m => m.scores[i] != null);
             return <button key={i} onClick={() => goPos(k)} aria-label={`Hole ${i + 1}`} disabled={k > reach}
-              style={{ height: 22, padding: 0, border: i === hole ? `2px solid ${GOLD}` : "none", borderRadius: 4, background: done ? "#7d8aa0" : some ? "#e67e22" : CARD2, cursor: k > reach ? "default" : "pointer", opacity: k > reach ? 0.5 : 1 }} />;
+              style={{ height: 22, padding: 0, border: i === hole ? `2px solid ${GOLD}` : "none", borderRadius: 4, background: done ? "var(--halved)" : some ? "var(--warn)" : CARD2, cursor: k > reach ? "default" : "pointer", opacity: k > reach ? 0.5 : 1 }} />;
           })}
         </div>
       </div>
 
       <div {...swipe} style={{ flex: 1, overflowY: "auto", padding: d ? "8px 16px" : "4px 14px 12px", touchAction: "pan-y" }}>
         {hasGap && (
-          <div style={{ margin: "10px 0 2px", background: "#e67e2222", border: "1px solid #e67e2299", borderRadius: 12, padding: "8px 14px", fontSize: 14, fontWeight: 700, color: "var(--warn)" }}>
+          <div style={{ margin: "10px 0 2px", background: "color-mix(in srgb, var(--warn) 13%, transparent)", border: "1px solid color-mix(in srgb, var(--warn) 60%, transparent)", borderRadius: 12, padding: "8px 14px", fontSize: 14, fontWeight: 700, color: "var(--warn)" }}>
             {statuses.map((st, mi) => st.state === "gap" && <div key={mi}>⚠ {matches[mi].player1a} v {matches[mi].player2a}: {st.sublabel}</div>)}
           </div>
         )}
@@ -254,8 +254,8 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
       <div style={{ flexShrink: 0, padding: d ? "8px 16px 16px" : "8px 14px 12px", background: d ? BG : CARD, borderTop: d && d.list !== "ruled" ? "none" : `1px solid ${BORDER}` }}>
         {[0, 1].some(mi => untouched(mi, "p1a") || untouched(mi, "p2a")) && <div style={{ fontSize: 12, color: MUTED, textAlign: "center", marginBottom: 6 }}>Faded = par, not yet set</div>}
         {firstGap != null && hole !== firstGap
-          ? <button onClick={() => setHole(firstGap)} style={{ width: "100%", boxSizing: "border-box", minHeight: 56, background: "#e67e2222", border: "1px solid #e67e2266", borderRadius: 14, color: "var(--warn)", fontWeight: 800, fontSize: 16, cursor: "pointer" }}>⚠ Enter hole {firstGap + 1} first</button>
-          : <button onClick={handleConfirm} style={{ width: "100%", minHeight: 56, background: d ? d.c.gold : GOLD, border: "none", borderRadius: d ? d.radius : 14, color: d ? d.c.onGold : "#1a1405", fontWeight: d ? 700 : 800, fontSize: Z ? Z.m : 16, cursor: "pointer", boxShadow: d ? "none" : `0 4px 18px ${GOLD}44` }}>{allPars ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`} →</button>}
+          ? <button onClick={() => setHole(firstGap)} style={{ width: "100%", boxSizing: "border-box", minHeight: 56, background: "color-mix(in srgb, var(--warn) 13%, transparent)", border: "1px solid color-mix(in srgb, var(--warn) 40%, transparent)", borderRadius: 14, color: "var(--warn)", fontWeight: 800, fontSize: 16, cursor: "pointer" }}>⚠ Enter hole {firstGap + 1} first</button>
+          : <button onClick={handleConfirm} style={{ width: "100%", minHeight: 56, background: d ? d.c.gold : GOLD, border: "none", borderRadius: d ? d.radius : 14, color: d ? d.c.onGold : "var(--on-accent)", fontWeight: d ? 700 : 800, fontSize: Z ? Z.m : 16, cursor: "pointer", boxShadow: d ? "none" : `0 4px 18px color-mix(in srgb, var(--accent) 27%, transparent)` }}>{allPars ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`} →</button>}
       </div>
     </div>
   );

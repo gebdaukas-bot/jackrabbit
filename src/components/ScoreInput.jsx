@@ -9,10 +9,10 @@ export default function ScoreInput({ label, hcp, value, onChange, color, labelCo
 
   // Same tiers as the scorecards: par plain, bogey a soft tint, double or worse a
   // solid red box, birdie a circle, eagle a double circle — shape as well as color.
-  const box = { width: 42, height: 42, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 900, fontFamily: "var(--mono)", fontVariantNumeric: "tabular-nums" };
+  const box = { width: 42, height: 42, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 900, fontVariantNumeric: "tabular-nums" };
   let scoreDisplay;
-  if (diff <= -2) scoreDisplay = <div style={{ ...box, borderRadius: "50%", border: "4px double #FFD700", color: "#FFD700" }}>{value}</div>;
-  else if (diff === -1) scoreDisplay = <div style={{ ...box, borderRadius: "50%", border: "2px solid #4caf50", color: "var(--live)" }}>{value}</div>;
+  if (diff <= -2) scoreDisplay = <div style={{ ...box, borderRadius: "50%", border: "4px double var(--accent)", color: "var(--accent)" }}>{value}</div>;
+  else if (diff === -1) scoreDisplay = <div style={{ ...box, borderRadius: "50%", border: "2px solid var(--live)", color: "var(--live)" }}>{value}</div>;
   else if (diff === 0) scoreDisplay = <div style={{ ...box, color: "var(--strong)" }}>{value}</div>;
   else if (diff === 1) scoreDisplay = <div style={{ ...box, borderRadius: 4, background: "var(--bogey-bg)", color: "var(--bogey-ink)" }}>{value}</div>;
   else scoreDisplay = <div style={{ ...box, borderRadius: 4, background: "var(--double-bg)", color: "#fff" }}>{value}</div>;
@@ -29,7 +29,7 @@ export default function ScoreInput({ label, hcp, value, onChange, color, labelCo
       {(() => {
         const total = Math.round(Number(hcp) || 0);
         return (
-          <div style={{fontSize:12,color:"var(--muted2)",fontFamily:"var(--mono)",height:12,lineHeight:"12px",whiteSpace:"nowrap"}}>
+          <div style={{fontSize:12,color:"var(--muted2)",height:12,lineHeight:"12px",whiteSpace:"nowrap"}}>
             {total === 0 ? "No strokes" : `${total} stroke${total === 1 ? "" : "s"}`}
             {labelColor && <span style={{color:"var(--gold-text)",fontWeight:800}}> · {strokes} here</span>}
           </div>

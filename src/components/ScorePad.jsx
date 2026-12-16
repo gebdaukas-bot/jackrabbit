@@ -42,7 +42,7 @@ export default function ScorePad({ label, sub, value, par, onChange, untouched =
                 border: on && untouched ? `2px dashed ${MUTED}` : "none",
                 background: on && !untouched ? fill || color : CARD2, boxShadow: on && !untouched ? teamOutline(fill || color, theme) : "none",
                 color: on && !untouched ? contrastText(fill || color) : on ? TEXT : MUTED, transition: "background .12s" } : {
-                minHeight: 52, borderRadius: 12, cursor: "pointer", fontVariantNumeric: "tabular-nums", fontFamily: "var(--mono)", fontSize: 24, fontWeight: 800,
+                minHeight: 52, borderRadius: 12, cursor: "pointer", fontVariantNumeric: "tabular-nums", fontSize: 24, fontWeight: 800,
                 // The par default, not yet chosen: a dashed outline, so it's clearly a suggestion.
                 border: on ? (untouched ? `2px dashed ${MUTED}` : `2px solid ${color}`) : `1px solid ${BORDER}`,
                 background: on && !untouched ? `${color}33` : CARD2,

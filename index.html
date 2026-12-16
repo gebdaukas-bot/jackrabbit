@@ -31,39 +31,34 @@
     <meta name="twitter:title" content="Dormie | Live Golf Scoring" />
     <meta name="twitter:description" content="Match play scoring for your crew" />
     <meta name="twitter:image" content="https://dormie-golf.vercel.app/og.png" />
-    <meta name="theme-color" content="#060e1c" />
+    <meta name="theme-color" content="#1D2B24" />
     <style>
       /* In the iOS app (and home-screen web app) the page runs under the status bar and home
          indicator; these insets are 0 in a normal browser tab. The ::before strip keeps
          scrolled content from showing through behind the clock. */
       /* Theme colors for the shades screens hard-code. Dark values are the app's original
          colors; [data-theme="light"] (set by ThemeContext) swaps in light equivalents. */
+      /* Fairway. Dark is the default; [data-theme="light"] (set by ThemeContext)
+         swaps in the light values. Older variable names map onto the same palette. */
       :root {
-        /* Three surface levels: page (--bg), card, and raised (headers, insets, controls). */
-        --bg: #060e1c; --bg-b: #060e1c; --glow: rgba(46,92,170,0.22);
-        --panel-a: #12213f; --panel-b: #12213f; --panel-c: #12213f; --panel-d: #12213f; --panel-e: #0c1830; --panel-f: #12213f;
-        --glass-80: rgba(12,24,48,0.88); --glass-85: rgba(12,24,48,0.9); --glass-90: rgba(12,24,48,0.94); --glass-95: rgba(12,24,48,0.97);
-        --text: #ccd; --text-b: #dde;
-        /* Secondary text meets WCAG AA (4.5:1) on the dark cards; --faint is for dots and dividers only. */
-        --muted: #7d89a6; --muted-b: #8792ad; --muted2: #95a1bb; --muted2-b: #a9b6c9;
-        --faint: #3a4660; --faint-b: #4a5670; --faint-c: #334455;
-        --grid: #fff; --gold-text: #C4A44A; --gold-dim: rgba(196,164,74,0.7); --on-gold: #1a1405; --name-dim: #7a8fa8; --strong: #fff; --strong-dim: #ffffffbb; --sep: #2b4373; --live: #4caf50; --warn: #e67e22;
-        --bogey-bg: rgba(232,136,136,0.16); --bogey-ink: #f0a8a8;
-        /* Double bogey+: a burnt brick, kept apart from the crimson many teams wear. */
-        --double-bg: #a8461f; --double-ink: #f08a5d;
-        --bg-grad: linear-gradient(135deg,#020c18 0%,#0a1f1a 25%,#071428 50%,#0d1f10 75%,#020c18 100%);
+        --bg: #1D2B24; --card: #2A3B32; --divider: #40544A; --text: #F3F7F4; --muted: #B9C5BD;
+        --accent: #97DAB4; --on-accent: #0E2318; --stepper: #3A4E43; --halved: #4A6054; --outline: #8A938D;
+        --danger: #FF9B8F; --on-danger: #2B0D09; --live: #97DAB4; --warn: #F2B872;
+        --bogey-bg: rgba(242,150,130,0.20); --bogey-ink: #F7BCAE; --double-bg: #A8461F; --double-ink: #F7A27C;
+        /* aliases */
+        --bg-b: var(--bg); --glow: transparent; --bg-grad: none;
+        --panel-a: var(--card); --panel-b: var(--card); --panel-c: var(--card); --panel-d: var(--card); --panel-e: var(--bg); --panel-f: var(--stepper);
+        --glass-80: var(--card); --glass-85: var(--card); --glass-90: var(--card); --glass-95: var(--card);
+        --text-b: var(--text); --strong: var(--text); --grid: var(--text);
+        --muted-b: var(--muted); --muted2: var(--muted); --muted2-b: var(--muted); --name-dim: var(--muted); --strong-dim: var(--muted);
+        --faint: var(--halved); --faint-b: var(--halved); --faint-c: var(--halved);
+        --gold-text: var(--accent); --gold-dim: var(--accent); --on-gold: var(--on-accent); --sep: var(--divider);
       }
       :root[data-theme="light"] {
-        --bg: #f4f6f9; --bg-b: #f4f6f9; --glow: rgba(196,164,74,0.12);
-        --panel-a: #eef1f7; --panel-b: #e8edf5; --panel-c: #e8edf5; --panel-d: #eef1f7; --panel-e: #e3e9f2; --panel-f: #e3e9f2;
-        --glass-80: rgba(255,255,255,0.85); --glass-85: rgba(255,255,255,0.88); --glass-90: rgba(255,255,255,0.92); --glass-95: rgba(255,255,255,0.96);
-        --text: #1a2a44; --text-b: #1a2a44;
-        --muted: #5f6f86; --muted-b: #5f6f86; --muted2: #4a5a70; --muted2-b: #4a5a70;
-        --faint: #8a96a8; --faint-b: #8a96a8; --faint-c: #b4c0d0;
-        --grid: #1a2a44; --gold-text: #8f6f12; --gold-dim: #8f6f12; --on-gold: #1a1405; --name-dim: #5f6f86; --strong: #0d1929; --strong-dim: #0d1929bb; --sep: #d8e0ed; --live: #2e7d32; --warn: #a85400;
-        --bogey-bg: rgba(192,57,43,0.10); --bogey-ink: #a5352a;
-        --double-bg: #a8461f; --double-ink: #9a3d17;
-        --bg-grad: linear-gradient(135deg,#f4f6f9 0%,#eaf3ee 25%,#eef2f9 50%,#edf4ea 75%,#f4f6f9 100%);
+        --bg: #EFF3EF; --card: #FFFFFF; --divider: #DDE4DE; --text: #14211A; --muted: #566159;
+        --accent: #12512F; --on-accent: #FFFFFF; --stepper: #E4EAE5; --halved: #D3DCD5;
+        --danger: #B3261E; --on-danger: #FFFFFF; --live: #12512F; --warn: #8A4B00;
+        --bogey-bg: rgba(179,38,30,0.10); --bogey-ink: #9C2F1C; --double-bg: #A8461F; --double-ink: #8C3512;
       }
       /* On a desktop the app reads as a page, not a stretched phone: content
          caps at 1200px and centers (full-screen panels cap in JS). */
@@ -85,20 +80,17 @@
         .standings-grid { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; gap: 20px; align-items: start; }
         .standings-left { position: sticky; top: calc(env(safe-area-inset-top) + 160px); }
       }
-      /* Two type families: the system sans for names and text, a monospace for
-         labels and numbers. Buttons and inputs don't inherit fonts by default. */
-      /* Monospace for numbers only: "DormieDigits" covers just digits and score
-         punctuation, from whichever monospace font the device has, so any text set
-         in --mono shows letters in the sans and figures in the mono. */
-      @font-face { font-family: "DormieDigits"; src: local("SFMono-Regular"), local("SF Mono"), local("Menlo-Regular"), local("Menlo"), local("Consolas"), local("RobotoMono-Regular"), local("DejaVu Sans Mono"); unicode-range: U+0030-0039, U+0025-0026, U+002B-002E, U+00BD, U+2212; }
-      :root { --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: "DormieDigits", var(--sans); }
-      body { font-variant-numeric: tabular-nums; }
+      /* One family, Figtree, self-hosted (SIL OFL, public/fonts), with tabular
+         figures so numbers line up. --mono is kept as an alias for older styles. */
+      @font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("/fonts/figtree-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      :root { --sans: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; --mono: var(--sans); }
+      body { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
       /* A changed score pops once. */
       @keyframes pop { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
       /* Shared animations: live dots, tab content, a changed score, loading placeholders. */
       @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
       @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-      @keyframes flash { 0% { box-shadow: 0 0 0 2px #C4A44Acc, 0 0 18px #C4A44A88; } 100% { box-shadow: 0 0 0 0 transparent; } }
+      @keyframes flash { 0% { box-shadow: 0 0 0 2px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
       @keyframes shimmer { 0%,100% { opacity: .45; } 50% { opacity: .85; } }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
       /* The page fills the screen exactly: no default body margin, and the safe-area padding

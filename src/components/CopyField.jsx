@@ -33,7 +33,7 @@ export default function CopyField({ value, title, share = true }) {
   return (
     <div>
       <div onClick={copy}
-        style={{ padding: "10px 12px", background: CARD2, border: `1px solid ${copied ? GOLD : BORDER}`, borderRadius: 8, fontFamily: "var(--mono)", fontSize: 14, color: TEXT, wordBreak: "break-all", userSelect: "text", WebkitUserSelect: "text", cursor: "pointer" }}>
+        style={{ padding: "10px 12px", background: CARD2, border: `1px solid ${copied ? GOLD : BORDER}`, borderRadius: 8, fontSize: 14, color: TEXT, wordBreak: "break-all", userSelect: "text", WebkitUserSelect: "text", cursor: "pointer" }}>
         {value}
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>

@@ -14,7 +14,7 @@ import {
   RecaptchaVerifier,
 } from "firebase/auth";
 
-const GOLD = "#C4A44A";
+const GOLD = "var(--accent)";
 
 export default function Login() {
   const [mode, setMode] = useState("google"); // "google" | "email" | "phone"
@@ -139,21 +139,21 @@ export default function Login() {
   const tabStyle = (t) => ({
     flex: 1, padding: "8px 4px", background: "none",
     border: "none", borderBottom: mode === t ? `2px solid ${GOLD}` : "2px solid transparent",
-    color: mode === t ? GOLD : "#4a6a5a", fontSize: 12, fontWeight: 800,
-    cursor: "pointer", fontFamily: "var(--mono)", letterSpacing: 1, transition: "color 0.2s",
+    color: mode === t ? GOLD : "var(--muted)", fontSize: 12, fontWeight: 800,
+    cursor: "pointer", transition: "color 0.2s",
   });
 
   const inputStyle = {
     width: "100%", padding: "12px 14px", background: "rgba(255,255,255,0.05)",
-    border: "1px solid #ffffff22", borderRadius: 10, color: "#dde",
+    border: "1px solid #ffffff22", borderRadius: 10, color: "var(--text)",
     fontSize: 14, outline: "none", boxSizing: "border-box", marginBottom: 10,
   };
 
   const btnStyle = (disabled) => ({
-    width: "100%", padding: "14px 16px", background: disabled ? "rgba(255,255,255,0.05)" : `linear-gradient(135deg,${GOLD},${GOLD}88)`,
+    width: "100%", padding: "14px 16px", background: disabled ? "rgba(255,255,255,0.05)" : `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 53%, transparent))`,
     border: "none", borderRadius: 14, color: disabled ? "#888" : "#000",
     fontWeight: 900, fontSize: 14, cursor: disabled ? "wait" : "pointer",
-    letterSpacing: 1, fontFamily: "var(--mono)",
+    
   });
 
   return (
@@ -163,9 +163,9 @@ export default function Login() {
     // never rubber-bands. The board and other pages scroll as usual.
     <div style={{ position:"fixed", inset:0, zIndex:2001, display:"flex", flexDirection:"column", boxSizing:"border-box",
       padding:"max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom))",
-      overflowX:"hidden", overflowY:"auto", overscrollBehavior:"none", background:"#060e1c" }}>
+      overflowX:"hidden", overflowY:"auto", overscrollBehavior:"none", background:"var(--bg)" }}>
       <style>{`
-        @keyframes titleGlow { 0%,100%{text-shadow:0 0 20px ${GOLD}44,0 0 40px ${GOLD}22} 50%{text-shadow:0 0 30px ${GOLD}88,0 0 60px ${GOLD}44,0 0 80px ${GOLD}22} }
+        @keyframes titleGlow { 0%,100%{text-shadow:0 0 20px color-mix(in srgb, var(--accent) 27%, transparent),0 0 40px color-mix(in srgb, var(--accent) 13%, transparent)} 50%{text-shadow:0 0 30px color-mix(in srgb, var(--accent) 53%, transparent),0 0 60px color-mix(in srgb, var(--accent) 27%, transparent),0 0 80px color-mix(in srgb, var(--accent) 13%, transparent)} }
         @keyframes cardFloat { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
         .login-card { animation: cardFloat 6s ease-in-out infinite; }
         .login-title { animation: titleGlow 3s ease-in-out infinite; }
@@ -173,16 +173,16 @@ export default function Login() {
       `}</style>
 
       {/* Same quiet backdrop as the rest of the app: flat navy, a soft glow up top. */}
-      <div style={{ position:"fixed", inset:0, zIndex:0, pointerEvents:"none", background:`radial-gradient(120% 60% at 50% -10%, rgba(46,92,170,0.22) 0%, transparent 60%), radial-gradient(60% 40% at 50% 30%, ${GOLD}14 0%, transparent 70%)` }}/>
+      <div style={{ position:"fixed", inset:0, zIndex:0, pointerEvents:"none", background:`radial-gradient(120% 60% at 50% -10%, rgba(46,92,170,0.22) 0%, transparent 60%), radial-gradient(60% 40% at 50% 30%, color-mix(in srgb, var(--accent) 8%, transparent) 0%, transparent 70%)` }}/>
 
       <div style={{ position:"relative", zIndex:10, width:"100%", maxWidth:400, margin:"auto" }}>
         <div style={{ textAlign:"center", marginBottom:40 }}>
           <div style={{ marginBottom:10, display:"flex", justifyContent:"center" }}><DormieMark size={72}/></div>
-          <div className="login-title" style={{ fontSize:42, fontWeight:900, color:GOLD, fontFamily:"var(--mono)", letterSpacing:6, lineHeight:1 }}>DORMIE</div>
-          <div style={{ fontSize:12, color:"#6a8a7a", marginTop:10, letterSpacing:1, fontFamily:"var(--mono)" }}>MATCH PLAY · LIVE SCORING</div>
+          <div className="login-title" style={{ fontSize:42, fontWeight:900, color:GOLD, lineHeight:1 }}>DORMIE</div>
+          <div style={{ fontSize:12, color:"var(--muted)", marginTop:10 }}>MATCH PLAY · LIVE SCORING</div>
         </div>
 
-        <div className="login-card" style={{ background:"rgba(8,18,36,0.75)", backdropFilter:"blur(20px)", WebkitBackdropFilter:"blur(20px)", border:`1px solid ${GOLD}33`, borderRadius:24, padding:"28px 28px 24px", boxShadow:`0 8px 40px rgba(0,0,0,0.6),0 0 0 1px ${GOLD}11 inset` }}>
+        <div className="login-card" style={{ background:"rgba(8,18,36,0.75)", backdropFilter:"blur(20px)", WebkitBackdropFilter:"blur(20px)", border:`1px solid color-mix(in srgb, var(--accent) 20%, transparent)`, borderRadius:24, padding:"28px 28px 24px", boxShadow:`0 8px 40px rgba(0,0,0,0.6),0 0 0 1px color-mix(in srgb, var(--accent) 7%, transparent) inset` }}>
 
           {/* Tabs */}
           <div style={{ display:"flex", borderBottom:"1px solid #ffffff11", marginBottom:20 }}>
@@ -193,14 +193,14 @@ export default function Login() {
           </div>
 
           {error && (
-            <div style={{ fontSize:12, color:"#e74c3c", marginBottom:14, padding:"8px 10px", background:"#e74c3c18", borderRadius:8, fontFamily:"var(--mono)", wordBreak:"break-all", border:"1px solid #e74c3c33" }}>
+            <div style={{ fontSize:12, color:"var(--danger)", marginBottom:14, padding:"8px 10px", background:"color-mix(in srgb, var(--danger) 9%, transparent)", borderRadius:8, wordBreak:"break-all", border:"1px solid color-mix(in srgb, var(--danger) 20%, transparent)" }}>
               {error}
             </div>
           )}
 
           {/* Google */}
           {mode === "google" && (
-            <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"center", gap:12, padding:"14px 16px", background:loading?"rgba(255,255,255,0.05)":"rgba(255,255,255,0.08)", border:`1px solid ${loading?"#ffffff22":"#ffffff33"}`, borderRadius:14, cursor:loading?"wait":"pointer", fontSize:14, fontWeight:600, color:"#dde", opacity:loading?0.7:1, transition:"background 0.2s", boxShadow:loading?"none":"0 2px 12px rgba(0,0,0,0.3)" }}>
+            <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"center", gap:12, padding:"14px 16px", background:loading?"rgba(255,255,255,0.05)":"rgba(255,255,255,0.08)", border:`1px solid ${loading?"#ffffff22":"#ffffff33"}`, borderRadius:14, cursor:loading?"wait":"pointer", fontSize:14, fontWeight:600, color:"var(--text)", opacity:loading?0.7:1, transition:"background 0.2s", boxShadow:loading?"none":"0 2px 12px rgba(0,0,0,0.3)" }}>
               {loading ? (
                 <div style={{ width:20, height:20, border:"2px solid #ffffff33", borderTop:`2px solid ${GOLD}`, borderRadius:"50%", animation:"cardFloat 0.8s linear infinite" }}/>
               ) : (
@@ -233,7 +233,7 @@ export default function Login() {
               <button onClick={handleEmail} disabled={loading} style={btnStyle(loading)}>
                 {loading ? "..." : isCreating ? "CREATE ACCOUNT" : "SIGN IN"}
               </button>
-              <button onClick={()=>{setIsCreating(c=>!c);setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"#4a6a5a", fontSize:12, cursor:"pointer", fontFamily:"var(--mono)" }}>
+              <button onClick={()=>{setIsCreating(c=>!c);setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"var(--muted)", fontSize:12, cursor:"pointer" }}>
                 {isCreating ? "Already have an account? Sign in" : "No account? Create one"}
               </button>
             </div>
@@ -246,7 +246,7 @@ export default function Login() {
                 <>
                   <input type="tel" placeholder="+1 234 567 8900" value={phone} onChange={e=>setPhone(e.target.value)} style={inputStyle}
                     onKeyDown={e=>e.key==="Enter"&&handleSendOtp()}/>
-                  <div style={{ fontSize:12, color:"#4a6a5a", marginBottom:12, fontFamily:"var(--mono)" }}>Include country code (e.g. +1 for US)</div>
+                  <div style={{ fontSize:12, color:"var(--muted)", marginBottom:12 }}>Include country code (e.g. +1 for US)</div>
                   <button onClick={handleSendOtp} disabled={loading} style={btnStyle(loading)}>
                     {loading ? "SENDING..." : "SEND CODE"}
                   </button>
@@ -254,13 +254,13 @@ export default function Login() {
                 </>
               ) : (
                 <>
-                  <div style={{ fontSize:12, color:"#6a8a7a", marginBottom:12, textAlign:"center" }}>Code sent to {phone}</div>
+                  <div style={{ fontSize:12, color:"var(--muted)", marginBottom:12, textAlign:"center" }}>Code sent to {phone}</div>
                   <input type="number" inputMode="numeric" placeholder="6-digit code" value={otp} onChange={e=>setOtp(e.target.value)} style={inputStyle}
                     onKeyDown={e=>e.key==="Enter"&&handleVerifyOtp()}/>
                   <button onClick={handleVerifyOtp} disabled={loading} style={btnStyle(loading)}>
                     {loading ? "VERIFYING..." : "VERIFY CODE"}
                   </button>
-                  <button onClick={()=>{setConfirmResult(null);setOtp("");setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"#4a6a5a", fontSize:12, cursor:"pointer", fontFamily:"var(--mono)" }}>
+                  <button onClick={()=>{setConfirmResult(null);setOtp("");setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"var(--muted)", fontSize:12, cursor:"pointer" }}>
                     ← Change number
                   </button>
                 </>
@@ -269,7 +269,7 @@ export default function Login() {
           )}
         </div>
 
-        <div style={{ textAlign:"center", marginTop:20, fontSize:12, color:"#3a5a4a", letterSpacing:1, fontFamily:"var(--mono)" }}>
+        <div style={{ textAlign:"center", marginTop:20, fontSize:12, color:"#3a5a4a" }}>
           NO ACCOUNT NEEDED · JUST SIGN IN
         </div>
       </div>

@@ -21,7 +21,7 @@ export function fmtStrokes(n) {
   return `(${n > 0 ? n : 0})`;
 }
 
-const fmtPts = n => (n % 1 ? `${Math.floor(n) || ""}½` : String(n));
+const fmtPts = n => (Number.isInteger(n) ? String(n) : Number(n).toFixed(1));
 
 // Width of a string in the app's sans at a size and weight, for fitting names.
 let measureCtx = null;
@@ -129,7 +129,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
           const stk = `(${Math.max(0, n)})`; // every golfer shows strokes, (0) included
           const stkW = stk ? textWidth(stk, 12, 500) + 4 : 0;
           const f = fitName(match[pk], sideW ? sideW - stkW : 0, base, weight === 700 ? 700 : 500);
-          const sk = stk && <span style={{ color: sub, fontSize: 12, fontFamily: "var(--mono)", whiteSpace: "nowrap" }}>{stk}</span>;
+          const sk = stk && <span style={{ color: sub, fontSize: 12, whiteSpace: "nowrap" }}>{stk}</span>;
           // Wrapped names flow as text, so the strokes stay right beside the name.
           if (f.wrap) return (
             <div key={pk} style={{ fontSize: f.size, lineHeight: "16px", fontWeight: weight, color: ink, overflowWrap: "normal", hyphens: "manual" }}>
@@ -168,7 +168,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
       <div style={{ width: center, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1.1 }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
           {leader === "A" && arrow}
-          <span key={c.big} style={{ fontSize: c.big.length > 5 ? (lg ? 16 : 14) : (lg ? 24 : 20), fontWeight: 800, color: TEXT, fontFamily: "var(--mono)", whiteSpace: "nowrap", animation: live || final ? "pop .45s ease-out" : "none" }}>{c.big}</span>
+          <span key={c.big} style={{ fontSize: c.big.length > 5 ? (lg ? 16 : 14) : (lg ? 24 : 20), fontWeight: 800, color: TEXT, whiteSpace: "nowrap", animation: live || final ? "pop .45s ease-out" : "none" }}>{c.big}</span>
           {leader === "B" && arrow}
         </span>
         {c.small && <span style={{ fontSize: 12, color: c.smallColor || MUTED, fontWeight: 600, marginTop: 2, textAlign: "center", lineHeight: 1.15 }}>{c.small}</span>}
