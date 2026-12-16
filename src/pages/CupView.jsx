@@ -19,6 +19,7 @@ import ContestPrompt, { ContestHeadsUp } from "../components/ContestPrompt";
 import { CONTEST_LABEL, contestKey, contestsOnHole, fmtFeet } from "../utils/contests";
 import Icon, { DormieMark } from "../components/Icon";
 import CopyField from "../components/CopyField";
+import ReportProblem from "../components/ReportProblem";
 import { courseLabel, BUILT_IN_COURSES } from "../utils/courses";
 import confetti from "canvas-confetti";
 
@@ -50,6 +51,61 @@ function findPlayerMatch(days, playerName, preferDayIdx = null) {
 function fmt(n) {
   if (n===undefined||n===null) return "0";
   return n%1===0?String(n):n.toFixed(1);
+}
+
+// What an organiser still has to do before the cup is ready to play, at the
+// top of Admin. Each row opens the section that fixes it.
+function SetupChecklist({ days, teams, cupPlayers, meta, onOpen }) {
+  const { CARD, CARD2, BORDER, MUTED, TEXT } = useTheme();
+  const [open, setOpen] = useState(false);
+  const rounds = days.flatMap(d => (d.rounds || []).filter(r => !isWarmup(r)));
+  const matches = days.flatMap(d => d.matches);
+  const named = teams.every((t, i) => t.name && t.name !== DEFAULT_TEAM_NAMES[i]);
+  const perTeam = teams.map(t => cupPlayers.filter(p => p.team === t.id).length);
+  const withCourse = rounds.filter(r => (r.course?.par || []).length >= 9 && r.course?.name).length;
+  const paired = matches.filter(m => m.player1a && m.player2a && (!("player1b" in m) || m.player1b !== "" ) && (!("player2b" in m) || m.player2b !== "")).length;
+  const timed = matches.filter(m => m.teeTime).length;
+  const pts = [...new Set(rounds.map(r => `${r.format || "Match"} ${fmt(r.pointValue ?? 1)} pt${(r.pointValue ?? 1) === 1 ? "" : "s"}`))].join(" · ");
+  const items = [
+    { done: named, label: "Name the teams", detail: named ? teams.map(t => t.name).join(" vs ") : "Still using the default names, below" },
+    { done: perTeam.every(n => n > 0), label: "Add players & handicaps", detail: `${cupPlayers.length} player${cupPlayers.length === 1 ? "" : "s"}`, key: "players" },
+    { done: rounds.length > 0 && withCourse === rounds.length, label: "Pick courses & tees", detail: `${withCourse} of ${rounds.length} rounds have a course`, key: "courses" },
+    { done: true, label: "Check point values", detail: pts || "Set per round", key: "rounds" },
+    { done: matches.length > 0 && paired === matches.length, label: "Set the matchups", detail: matches.length ? `${paired} of ${matches.length} matches have players` : "No matches yet", key: "matchups" },
+    { done: matches.length > 0 && timed === matches.length, label: "Add tee times", detail: `${timed} of ${matches.length} matches`, key: "matchups" },
+    { done: !!meta.startDate, label: "Set the first round date", detail: meta.startDate || "So the right day shows automatically, below" },
+  ];
+  const doneCount = items.filter(i => i.done).length;
+  const allDone = doneCount === items.length;
+  if (allDone && !open) return (
+    <button onClick={() => setOpen(true)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: "12px 16px", marginBottom: 12, cursor: "pointer", color: TEXT, fontSize: 12, fontWeight: 700 }}>
+      <span style={{ color: "#4caf50", fontSize: 15 }}>✓</span> Setup complete <span style={{ marginLeft: "auto", color: MUTED, fontWeight: 400 }}>Review</span>
+    </button>
+  );
+  return (
+    <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 16, marginBottom: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
+        <div style={{ fontSize: 11, color: MUTED, fontFamily: "var(--mono)", letterSpacing: 1, flex: 1 }}>SETUP CHECKLIST</div>
+        <div style={{ fontSize: 11, color: allDone ? "#4caf50" : "var(--gold-text)", fontWeight: 800, fontFamily: "var(--mono)" }}>{doneCount}/{items.length}</div>
+        {allDone && <button onClick={() => setOpen(false)} style={{ marginLeft: 10, background: "none", border: "none", color: MUTED, fontSize: 11, cursor: "pointer" }}>Hide</button>}
+      </div>
+      <div style={{ height: 4, background: CARD2, borderRadius: 2, marginBottom: 10, overflow: "hidden" }}>
+        <div style={{ width: `${(doneCount / items.length) * 100}%`, height: "100%", background: allDone ? "#4caf50" : GOLD }} />
+      </div>
+      {items.map((it, i) => (
+        <div key={i} onClick={it.key ? () => onOpen(it.key) : undefined}
+          style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? `1px solid ${BORDER}` : "none", cursor: it.key ? "pointer" : "default" }}>
+          <div style={{ width: 20, height: 20, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 900,
+            background: it.done ? "#4caf5022" : "none", border: `1.5px solid ${it.done ? "#4caf50" : MUTED}`, color: "#4caf50" }}>{it.done ? "✓" : ""}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: it.done ? MUTED : TEXT }}>{it.label}</div>
+            <div style={{ fontSize: 11, color: MUTED, marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.detail}</div>
+          </div>
+          {it.key && <div style={{ color: MUTED, fontSize: 16 }}>›</div>}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 // ── TV Match Row (matches original CBS style) ─────────────────────────────────
@@ -1704,10 +1760,10 @@ export default function CupView({ user }) {
         {/* Tabs: a segmented control, inside the pinned header so it stays reachable while you scroll. */}
         <div style={{display:"flex",gap:4,padding:"6px 8px",background:CARD,borderBottom:`1px solid ${BORDER}`}}>
           {[
-            ["scoreboard","BOARD","board"],
+            ["scoreboard","STANDINGS","board"],
           ["matches","MY MATCH","flag"],
           ...(isAdmin?[["admin","ADMIN","sliders"]]:[]),
-          ...(meta.eventType!=="live_match"?[["leaderboard","SCORES","card"]]:[]),
+          ...(meta.eventType!=="live_match"?[["leaderboard","SCORECARDS","card"]]:[]),
         ].map(([key,label,icon])=>(
             <button key={key} onClick={()=>setTab(key)} style={{flex:1,padding:"10px 2px",minHeight:40,background:tab===key?`${GOLD}26`:"none",border:"none",borderRadius:8,boxShadow:tab===key?`inset 0 -2px 0 ${GOLD}`:"none",color:tab===key?"var(--gold-text)":MUTED,fontWeight:tab===key?900:700,fontSize:9,letterSpacing:0.5,cursor:"pointer",fontFamily:"var(--mono)",transition:"background .15s, color .15s",display:"flex",alignItems:"center",justifyContent:"center",gap:5}}><Icon name={icon} size={14} strokeWidth={tab===key?2.4:2}/>{label}</button>
           ))}
@@ -1719,6 +1775,33 @@ export default function CupView({ user }) {
         {/* SCOREBOARD TAB */}
         {tab==="scoreboard"&&(
           <div>
+            {/* The way into scoring for anyone playing today: one obvious button
+                instead of knowing to tap your own match card. */}
+            {playerMatch&&playerMatch.dayIdx===autoDayIdx&&canEdit(playerMatch.dayIdx,playerMatch.matchId)&&(()=>{
+              const d=days[playerMatch.dayIdx];
+              const m=d?.matches.find(x=>x.id===playerMatch.matchId);
+              if (!m) return null;
+              const round=d.rounds?.[m.roundIdx??0];
+              const sides=cupSidesOf(m);
+              const st=computeMatchStatus(m.scores,sides.teamAShort,sides.teamBShort,m.startHole||0,round?.totalHoles||18);
+              const companion=m.companionId?d.matches.find(x=>x.id===m.companionId):null;
+              const cst=companion?computeMatchStatus(companion.scores,undefined,undefined,companion.startHole||0,round?.totalHoles||18):null;
+              const final=["complete","halved"].includes(st.state)&&(!cst||["complete","halved"].includes(cst.state));
+              const opp=[m.player1a,m.player1b].includes(currentPlayer)?[m.player2a,m.player2b]:[m.player1a,m.player1b];
+              const sub=st.state==="pending"?`${m.teeTime?`Tee ${m.teeTime} · `:""}vs ${opp.filter(Boolean).join(" & ")}`
+                :final?"Your match is final. You can still add scores."
+                :`Thru ${st.holesPlayed} · ${st.leader?`${st.up} up`:"all square"} · tap to enter the next hole`;
+              return (
+                <button onClick={()=>openForScoring(playerMatch.dayIdx,playerMatch.matchId)}
+                  style={{width:"100%",marginBottom:12,padding:final?"10px 14px":"14px",background:final?CARD:`linear-gradient(135deg,${GOLD},${GOLD}cc)`,border:final?`1px solid ${BORDER}`:"none",borderRadius:14,cursor:"pointer",textAlign:"left",display:"flex",alignItems:"center",gap:10,boxShadow:final?"none":`0 4px 18px ${GOLD}44`}}>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontSize:final?12:15,fontWeight:900,color:final?"var(--gold-text)":"var(--on-gold)",fontFamily:"var(--mono)",letterSpacing:1}}>{final?"OPEN YOUR SCORECARD":st.state==="pending"?"START SCORING YOUR MATCH":"SCORE YOUR MATCH"}</div>
+                    <div style={{fontSize:11,color:final?MUTED:"var(--on-gold)",opacity:final?1:0.8,marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sub}</div>
+                  </div>
+                  <div style={{fontSize:20,fontWeight:900,color:final?"var(--gold-text)":"var(--on-gold)"}}>→</div>
+                </button>
+              );
+            })()}
             {days.length>1&&<div style={{display:"flex",gap:6,marginBottom:12}}>
               {days.map((d,i)=>(
                 <button key={i} onClick={()=>setBoardDayOverride(i)}
@@ -1820,6 +1903,7 @@ export default function CupView({ user }) {
         {tab==="admin"&&isAdmin&&(
           <div>
             {adminSection===null&&(<>
+              <SetupChecklist days={days} teams={teams} cupPlayers={cupPlayers} meta={meta} onOpen={setAdminSection}/>
               {/* Logo */}
               <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:14,padding:16,marginBottom:12}}>
                 <div style={{fontSize:11,color:MUTED,fontFamily:"var(--mono)",letterSpacing:1,marginBottom:10}}>CUP LOGO</div>
@@ -2140,6 +2224,8 @@ export default function CupView({ user }) {
             </div>
           );
         })()}
+
+        <ReportProblem cupId={cupId} cupName={meta.name} player={currentPlayer} tab={tab}/>
       </div>
     </div>
   );

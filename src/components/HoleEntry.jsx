@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 import { netScore, strokesOnHole, computeMatchStatus, GOLD } from "../utils/scoring";
 import { contrastText } from "../utils/color";
@@ -9,6 +9,8 @@ import ScoreInput from "./ScoreInput";
 import { confirmTap } from "../utils/haptics";
 import TeamChip from "./TeamChip";
 import HcpModal from "./HcpModal";
+import HoleToast from "./HoleToast";
+import { holeSummary } from "../utils/holeSummary";
 
 export default function HoleEntry({ match, isSingles, course, cup, onSave, onClose, onHoleConfirmed }) {
   const { BG, CARD, CARD2, BORDER, TEXT, MUTED } = useTheme();
@@ -37,6 +39,15 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
       };
     })
   );
+
+  // Which scores on this hole someone has actually set. A score still at the
+  // par default is faded so nobody confirms a hole without entering it.
+  const [touched, setTouched] = useState(() => new Set());
+  useEffect(() => { setTouched(new Set()); }, [hole]);
+  const GROSS = { p1a: "grossP1a", p1b: "grossP1b", p2a: "grossP2a", p2b: "grossP2b" };
+  const untouched = k => !touched.has(k) && !(Array.isArray(match[GROSS[k]]) && match[GROSS[k]][hole] != null);
+  const touch = k => setTouched(t => (t.has(k) ? t : new Set(t).add(k)));
+  const [toast, setToast] = useState(null);
 
   const sc = grossScores[hole];
   const setSc = (updater) => setGrossScores(prev => {
@@ -90,6 +101,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
       grossP2a: toArr(match.grossP2a, sc.p2a),
       grossP2b: isSingles ? match.grossP2b : toArr(match.grossP2b, sc.p2b),
     });
+    setToast([{ ...holeSummary(match, ns, hole, startHole, totalHoles), color: hwColor }]);
     const posInRotation = (hole - startHole + 18) % 18;
     if (posInRotation < totalHoles - 1) {
       const nextHole = (hole + 1) % 18;
@@ -135,6 +147,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
 
   return (
     <div style={{ position: "fixed", inset: 0, top: "env(safe-area-inset-top)", bottom: "env(safe-area-inset-bottom)", background: BG, zIndex: 200, display: "flex", flexDirection: "column", overflowY: "auto" }}>
+      <HoleToast items={toast} onDone={() => setToast(null)} />
       {showHcp && (
         <HcpModal match={match} isSingles={isSingles} teamAColor={teamAColor} teamBColor={teamBColor}
           onSave={v => { onSave({ ...match, ...v }); setShowHcp(false); }} onClose={() => setShowHcp(false)} />
@@ -287,16 +300,16 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
         <div style={{ background: `${teamAColor}18`, border: `1px solid ${teamAColor}44`, borderRadius: 12, padding: "8px 10px 10px", marginBottom: 8 }}>
           <div style={{ fontSize: 10, color: teamAColorDisp, fontWeight: 800, letterSpacing:1, fontFamily: "var(--mono)", marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}><TeamChip color={teamAColor} />{teamAShort}{!oneScorePerSide && <span style={{ marginLeft: "auto", fontSize: 10, color: "var(--muted)", fontWeight: 600, letterSpacing: 0, fontFamily: "var(--sans)" }}>best net <span style={{ color: "var(--strong)", fontWeight: 800 }}>{teamANet}</span></span>}</div>
           <div style={{ display: "flex", justifyContent: oneScorePerSide ? "center" : "space-around" }}>
-            <ScoreInput label={isScramble && match.player1b ? `${match.player1a} / ${match.player1b}` : match.player1a} hcp={hcpA} value={sc.p1a} onChange={v => setSc(s => ({ ...s, p1a: v }))} color={teamAColorDisp} labelColor={strokeEntries.find(e => e.name?.startsWith(match.player1a))?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name?.startsWith(match.player1a))?.strokes || 1} par={holePar} />
-            {!oneScorePerSide && <ScoreInput label={match.player1b} hcp={hcp1b} value={sc.p1b} onChange={v => setSc(s => ({ ...s, p1b: v }))} color={teamAColorDisp} labelColor={strokeEntries.find(e => e.name === match.player1b)?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name === match.player1b)?.strokes || 1} par={holePar} />}
+            <ScoreInput label={isScramble && match.player1b ? `${match.player1a} / ${match.player1b}` : match.player1a} hcp={hcpA} value={sc.p1a} onChange={v => { touch("p1a"); setSc(s => ({ ...s, p1a: v })); }} untouched={untouched("p1a")} color={teamAColorDisp} labelColor={strokeEntries.find(e => e.name?.startsWith(match.player1a))?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name?.startsWith(match.player1a))?.strokes || 1} par={holePar} />
+            {!oneScorePerSide && <ScoreInput label={match.player1b} hcp={hcp1b} value={sc.p1b} onChange={v => { touch("p1b"); setSc(s => ({ ...s, p1b: v })); }} untouched={untouched("p1b")} color={teamAColorDisp} labelColor={strokeEntries.find(e => e.name === match.player1b)?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name === match.player1b)?.strokes || 1} par={holePar} />}
           </div>
         </div>
 
         <div style={{ background: `${teamBColor}33`, border: `1px solid ${teamBColor}66`, borderRadius: 12, padding: "8px 10px 10px", marginBottom: 8 }}>
           <div style={{ fontSize: 10, color: teamBColorDisp, fontWeight: 800, letterSpacing:1, fontFamily: "var(--mono)", marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}><TeamChip color={teamBColor} />{teamBShort}{!oneScorePerSide && <span style={{ marginLeft: "auto", fontSize: 10, color: "var(--muted)", fontWeight: 600, letterSpacing: 0, fontFamily: "var(--sans)" }}>best net <span style={{ color: "var(--strong)", fontWeight: 800 }}>{teamBNet}</span></span>}</div>
           <div style={{ display: "flex", justifyContent: oneScorePerSide ? "center" : "space-around" }}>
-            <ScoreInput label={isScramble && match.player2b ? `${match.player2a} / ${match.player2b}` : match.player2a} hcp={hcpB} value={sc.p2a} onChange={v => setSc(s => ({ ...s, p2a: v }))} color={teamBColorDisp} labelColor={strokeEntries.find(e => e.name?.startsWith(match.player2a))?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name?.startsWith(match.player2a))?.strokes || 1} par={holePar} />
-            {!oneScorePerSide && <ScoreInput label={match.player2b} hcp={hcp2b} value={sc.p2b} onChange={v => setSc(s => ({ ...s, p2b: v }))} color={teamBColorDisp} labelColor={strokeEntries.find(e => e.name === match.player2b)?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name === match.player2b)?.strokes || 1} par={holePar} />}
+            <ScoreInput label={isScramble && match.player2b ? `${match.player2a} / ${match.player2b}` : match.player2a} hcp={hcpB} value={sc.p2a} onChange={v => { touch("p2a"); setSc(s => ({ ...s, p2a: v })); }} untouched={untouched("p2a")} color={teamBColorDisp} labelColor={strokeEntries.find(e => e.name?.startsWith(match.player2a))?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name?.startsWith(match.player2a))?.strokes || 1} par={holePar} />
+            {!oneScorePerSide && <ScoreInput label={match.player2b} hcp={hcp2b} value={sc.p2b} onChange={v => { touch("p2b"); setSc(s => ({ ...s, p2b: v })); }} untouched={untouched("p2b")} color={teamBColorDisp} labelColor={strokeEntries.find(e => e.name === match.player2b)?.strokes > 0 ? GOLD : null} strokes={strokeEntries.find(e => e.name === match.player2b)?.strokes || 1} par={holePar} />}
           </div>
         </div>
 
@@ -304,6 +317,9 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
           <span style={{ fontSize: 9, color: "var(--muted)", fontFamily: "var(--mono)", fontWeight: 700, marginRight: 8 }}>HOLE RESULT</span>{hwLabel}
         </div>
 
+        {(oneScorePerSide ? ["p1a", "p2a"] : ["p1a", "p1b", "p2a", "p2b"]).some(untouched) && (
+          <div style={{ fontSize: 11, color: "var(--muted)", textAlign: "center", margin: "6px 0 0" }}>Faded scores are still the par default. Tap − or + to set them.</div>
+        )}
         {/* Confirm stays pinned to the bottom of the screen until you scroll down to it,
             so it's never hidden below the fold on a short phone. */}
         <div style={{ position: "sticky", bottom: 0, zIndex: 5, padding: "12px 0 4px", margin: "0 -4px", paddingLeft: 4, paddingRight: 4, background: `linear-gradient(to bottom, transparent, ${BG} 18px)` }}>

@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 import { netScore, strokesOnHole, computeMatchStatus, GOLD } from "../utils/scoring";
 import { contrastText } from "../utils/color";
 import ScoreInput from "./ScoreInput";
 import { confirmTap } from "../utils/haptics";
+import HoleToast from "./HoleToast";
+import { holeSummary } from "../utils/holeSummary";
 
 export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSave, onClose, onHoleConfirmed }) {
   // The group plays one set of holes, so both matches count from the first
@@ -43,6 +45,15 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
     )
   );
 
+  // Scores someone has actually set on this hole; the rest are the par default
+  // and show faded (see HoleEntry).
+  const [touched, setTouched] = useState(() => new Set());
+  useEffect(() => { setTouched(new Set()); }, [hole]);
+  const GROSS = { p1a: "grossP1a", p2a: "grossP2a" };
+  const untouched = (mi, k) => !touched.has(`${mi}${k}`) && !(Array.isArray(matches[mi][GROSS[k]]) && matches[mi][GROSS[k]][hole] != null);
+  const touch = (mi, k) => setTouched(t => (t.has(`${mi}${k}`) ? t : new Set(t).add(`${mi}${k}`)));
+  const [toast, setToast] = useState(null);
+
   const holeHcp = course.hcp[hole], holePar = course.par[hole];
   // Strokes on this hole, allocated over the holes the match actually plays.
   // Each singles match plays off its low man: whatever the match stores, the
@@ -74,6 +85,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
     // Lets the cup ask about a longest-drive / closest-to-the-pin hole once it's scored.
     const confirmedHole = hole;
     setTimeout(() => onHoleConfirmed?.(confirmedHole), 0);
+    const notes = [];
     matches.forEach((m, mi) => {
       const hw = holeWinner(mi);
       const ns = [...m.scores]; ns[hole] = hw;
@@ -83,7 +95,9 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
         return arr;
       };
       save(mi, { ...m, scores: ns, grossP1a: toArr(m.grossP1a, grossScores[mi][hole].p1a), grossP2a: toArr(m.grossP2a, grossScores[mi][hole].p2a) });
+      notes.push({ ...holeSummary(m, ns, hole, m.startHole || 0, m.totalHoles || 18), color: hwColorOf(mi, hw) });
     });
+    setToast(notes);
     const startHole = matches[0].startHole || 0;
     const totalHoles = matches[0].totalHoles || 18;
     const posInRotation = (hole - startHole + 18) % 18;
@@ -177,6 +191,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
 
   return (
     <div style={{ position: "fixed", inset: 0, top: "env(safe-area-inset-top)", bottom: "env(safe-area-inset-bottom)", background: BG, zIndex: 200, display: "flex", flexDirection: "column", overflowY: "auto" }}>
+      <HoleToast items={toast} onDone={() => setToast(null)} />
       {showEndEarly && (
         <div style={{ position: "fixed", inset: 0, background: "#000000cc", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 24, maxWidth: 320, width: "100%", textAlign: "center" }}>
@@ -241,12 +256,12 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
             <div key={mi} style={{ flex: 1, borderRadius: 14, overflow: "hidden", border: `1px solid ${BORDER}`, display: "flex", flexDirection: "column" }}>
               <div style={{ background: `${sideOf(mi).teamAColor}22`, padding: "10px 6px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 120 }}>
                 <div style={{ fontSize: 7, fontWeight: 800, color: sideOf(mi).teamAColorDisp, letterSpacing: 1, fontFamily: "var(--mono)", marginBottom: 4 }}>{sideOf(mi).teamAShort}</div>
-                <ScoreInput label={m.player1a} hcp={rel(m, "a")} value={sc.p1a} onChange={v => setSc(mi, s => ({ ...s, p1a: v }))} color={sideOf(mi).teamAColorDisp} labelColor={strOf(m, rel(m, "a")) > 0 ? GOLD : null} strokes={strOf(m, rel(m, "a")) || 1} par={holePar} />
+                <ScoreInput label={m.player1a} hcp={rel(m, "a")} value={sc.p1a} onChange={v => { touch(mi, "p1a"); setSc(mi, s => ({ ...s, p1a: v })); }} untouched={untouched(mi, "p1a")} color={sideOf(mi).teamAColorDisp} labelColor={strOf(m, rel(m, "a")) > 0 ? GOLD : null} strokes={strOf(m, rel(m, "a")) || 1} par={holePar} />
               </div>
               <div style={{ background: CARD2, padding: "5px 0", textAlign: "center", fontSize: 12, fontWeight: 900, color: MUTED, fontFamily: "var(--mono)", letterSpacing:1, borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}` }}>VS</div>
               <div style={{ background: `${sideOf(mi).teamBColor}33`, padding: "10px 6px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 120 }}>
                 <div style={{ fontSize: 7, fontWeight: 800, color: sideOf(mi).teamBColorDisp, letterSpacing: 1, fontFamily: "var(--mono)", marginBottom: 4 }}>{sideOf(mi).teamBShort}</div>
-                <ScoreInput label={m.player2a} hcp={rel(m, "b")} value={sc.p2a} onChange={v => setSc(mi, s => ({ ...s, p2a: v }))} color={sideOf(mi).teamBColorDisp} labelColor={strOf(m, rel(m, "b")) > 0 ? GOLD : null} strokes={strOf(m, rel(m, "b")) || 1} par={holePar} />
+                <ScoreInput label={m.player2a} hcp={rel(m, "b")} value={sc.p2a} onChange={v => { touch(mi, "p2a"); setSc(mi, s => ({ ...s, p2a: v })); }} untouched={untouched(mi, "p2a")} color={sideOf(mi).teamBColorDisp} labelColor={strOf(m, rel(m, "b")) > 0 ? GOLD : null} strokes={strOf(m, rel(m, "b")) || 1} par={holePar} />
               </div>
               <div style={{ background: hwColor, padding: "8px 4px", textAlign: "center" }}>
                 <div style={{ fontSize: 11, fontWeight: 900, color: "#fff", fontFamily: "var(--mono)", letterSpacing: 1 }}>
@@ -260,6 +275,9 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
           ))}
         </div>
 
+        {[0, 1].some(mi => untouched(mi, "p1a") || untouched(mi, "p2a")) && (
+          <div style={{ fontSize: 11, color: "var(--muted)", textAlign: "center", margin: "0 0 4px" }}>Faded scores are still the par default. Tap − or + to set them.</div>
+        )}
         {/* Pinned to the bottom of the screen until scrolled to (see HoleEntry).
             Stays after both matches are decided, so the group can keep entering
             gross scores for the holes it plays out. */}

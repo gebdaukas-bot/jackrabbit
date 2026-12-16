@@ -1,7 +1,9 @@
 import { useTheme } from "../context/ThemeContext";
 import { GOLD } from "../utils/scoring";
 
-export default function ScoreInput({ label, hcp, value, onChange, color, labelColor, par, strokes = 1 }) {
+// `untouched`: the value is still the par default nobody has changed, so it's
+// shown faded until someone taps − or +.
+export default function ScoreInput({ label, hcp, value, onChange, color, labelColor, par, strokes = 1, untouched = false }) {
   const { BG, CARD2, BORDER } = useTheme();
   const diff = value - (par || 4);
 
@@ -36,7 +38,7 @@ export default function ScoreInput({ label, hcp, value, onChange, color, labelCo
       <div style={{display:"flex",alignItems:"center",gap:0}}>
         <button onClick={()=>onChange(Math.max(1,value-1))} style={{width:48,height:52,fontSize:22,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"7px 0 0 7px",color:"var(--muted2-b)",cursor:"pointer"}}>−</button>
         <div style={{width:52,height:52,background:BG,border:`1px solid ${BORDER}`,borderTop:`3px solid ${color}`,display:"flex",alignItems:"center",justifyContent:"center"}}>
-          {scoreDisplay}
+          <div style={{opacity:untouched?0.3:1,transition:"opacity .15s"}}>{scoreDisplay}</div>
         </div>
         <button onClick={()=>onChange(Math.min(12,value+1))} style={{width:48,height:52,fontSize:22,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"0 7px 7px 0",color:"var(--muted2-b)",cursor:"pointer"}}>+</button>
       </div>
