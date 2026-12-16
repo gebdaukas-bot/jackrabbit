@@ -124,7 +124,7 @@ export default function Home({ user }) {
           <FeaturedCup cup={featured} sum={summaries[featured.id]} onOpen={() => nav(`/cup/${featured.id}`)} />
         ) : (
           <div style={{ marginBottom: 20 }}>
-            <div style={{ fontSize: 13, color: MUTED2 }}>Welcome back,</div>
+            <div style={{ fontSize: 14, color: MUTED2 }}>Welcome back,</div>
             <div style={{ fontSize: 20, fontWeight: 800, color: TEXT }}>{user.displayName?.split(" ")[0] || "friend"}</div>
           </div>
         )}
@@ -141,7 +141,7 @@ export default function Home({ user }) {
               maxLength={8}
               style={{ flex: 1, padding: "10px 12px", background: CARD2, border: `1px solid ${BORDER}`, borderRadius: 8, color: TEXT, fontSize: 14, fontFamily: "var(--mono)", letterSpacing:1, outline: "none" }}
             />
-            <button onClick={handleJoin} disabled={joining} style={{ padding: "10px 16px", background: CARD2, border: `1px solid ${BORDER}`, borderRadius: 8, color: TEXT, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+            <button onClick={handleJoin} disabled={joining} style={{ padding: "10px 16px", background: CARD2, border: `1px solid ${BORDER}`, borderRadius: 8, color: TEXT, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
               {joining ? "..." : "Join"}
             </button>
           </div>
@@ -184,11 +184,11 @@ export default function Home({ user }) {
                         {cup.eventType === "live_match" && (
                           <span style={{ fontSize:12, fontWeight:800, color:"#4A90D9", fontFamily:"var(--mono)", letterSpacing:1, background:"#4A90D922", border:"1px solid #4A90D944", borderRadius:4, padding:"1px 5px" }}>⚡ MATCH</span>
                         )}
-                        <div style={{ fontSize: 15, fontWeight: 800, color: TEXT, paddingRight: 30 }}>{cup.name}</div>
+                        <div style={{ fontSize: 16, fontWeight: 800, color: TEXT, paddingRight: 30 }}>{cup.name}</div>
                       </div>
                       <CupCardBody cup={cup} sum={summaries[cup.id]} />
                     </button>
-                    <button onClick={e => { e.stopPropagation(); setConfirmDelete(cup.id); }} aria-label={`Remove ${cup.name}`} style={{ position: "absolute", top: 4, right: 4, width: 44, height: 44, background: "none", border: "none", color: MUTED2, fontSize: 18, cursor: "pointer", lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>×</button>
+                    <button onClick={e => { e.stopPropagation(); setConfirmDelete(cup.id); }} aria-label={`Remove ${cup.name}`} style={{ position: "absolute", top: 4, right: 4, width: 44, height: 44, background: "none", border: "none", color: MUTED2, fontSize: 20, cursor: "pointer", lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>×</button>
                   </>
                 )}
               </div>
@@ -201,10 +201,10 @@ export default function Home({ user }) {
 
         <div style={{ marginTop: 8 }} />
         {/* Create: a cup is the main thing; a one-off match is the secondary option. */}
-        <button onClick={() => nav("/create")} style={{ width:"100%", padding:"16px", background:`linear-gradient(135deg,${GOLD},${GOLD}cc)`, border:"none", borderRadius:14, color:"#000", fontWeight:900, fontSize:15, cursor:"pointer", letterSpacing:1, fontFamily:"var(--mono)", marginBottom:10, boxShadow:`0 4px 18px ${GOLD}33` }}>
+        <button onClick={() => nav("/create")} style={{ width:"100%", padding:"16px", background:`linear-gradient(135deg,${GOLD},${GOLD}cc)`, border:"none", borderRadius:14, color:"#000", fontWeight:900, fontSize:16, cursor:"pointer", letterSpacing:1, fontFamily:"var(--mono)", marginBottom:10, boxShadow:`0 4px 18px ${GOLD}33` }}>
           + CREATE NEW CUP
         </button>
-        <button onClick={() => nav("/match")} style={{ width:"100%", padding:"14px", background:"transparent", border:`1.5px solid ${GOLD}99`, borderRadius:14, color:"var(--gold-text)", fontWeight:800, fontSize:13, cursor:"pointer", letterSpacing:1, fontFamily:"var(--mono)", marginBottom:24 }}>
+        <button onClick={() => nav("/match")} style={{ width:"100%", padding:"14px", background:"transparent", border:`1.5px solid ${GOLD}99`, borderRadius:14, color:"var(--gold-text)", fontWeight:800, fontSize:14, cursor:"pointer", letterSpacing:1, fontFamily:"var(--mono)", marginBottom:24 }}>
           CREATE NEW MATCH
         </button>
 
@@ -268,7 +268,7 @@ function CupCardBody({ cup, sum }) {
   return (
     <>
       <div style={{ fontSize: 12, color: sum.live ? "#4caf50" : MUTED2, fontFamily: "var(--mono)", marginBottom: 6, fontWeight: 700 }}>
-        {sum.live > 0 && !sum.past && <LiveDot />}{sum.live > 0 && !sum.past ? `${sum.live} LIVE · ` : ""}{sum.unfinished ? <span style={{ color: "#e67e22" }}>Unfinished</span> : sum.status}
+        {sum.live > 0 && !sum.past && <LiveDot />}{sum.live > 0 && !sum.past ? `${sum.live} LIVE · ` : ""}{sum.unfinished ? <span style={{ color: "var(--warn)" }}>Unfinished</span> : sum.status}
       </div>
       {cup.eventType !== "live_match" && <ScoreLine sum={sum} />}
       {sum.place && <div style={{ fontSize: 12, color: MUTED, marginTop: 6 }}>{sum.place}</div>}

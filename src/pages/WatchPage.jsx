@@ -53,7 +53,7 @@ export default function WatchPage() {
         <LiveBackground/>
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: 32, marginBottom: 12 }}>⚠️</div>
-          <div style={{ fontSize: 13, color: MUTED }}>This match link isn't valid, or the match was removed.</div>
+          <div style={{ fontSize: 14, color: MUTED }}>This match link isn't valid, or the match was removed.</div>
         </div>
       </div>
     );
@@ -63,7 +63,7 @@ export default function WatchPage() {
     return (
       <div style={{ minHeight: "var(--page-h)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", color: TEXT }}>
         <LiveBackground/>
-        <div style={{ fontSize: 13, color: MUTED }}>Loading match…</div>
+        <div style={{ fontSize: 14, color: MUTED }}>Loading match…</div>
       </div>
     );
   }
@@ -89,11 +89,11 @@ export default function WatchPage() {
           </div>
           <div style={{ background: "var(--panel-c)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 14px", flexShrink: 0, minWidth: 100 }}>
             {st.state === "pending" && <div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)" }}>NOT STARTED</div>}
-            {st.state === "live" && <><div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)" }}>THRU {st.holesPlayed}</div><div style={{ fontSize: 22, fontWeight: 900, fontFamily: "var(--mono)" }}>{!st.leader ? "AS" : `${st.up}UP`}</div></>}
+            {st.state === "live" && <><div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)" }}>THRU {st.holesPlayed}</div><div style={{ fontSize: 24, fontWeight: 900, fontFamily: "var(--mono)" }}>{!st.leader ? "AS" : `${st.up}UP`}</div></>}
             {st.state === "extra" && <><div style={{ fontSize: 12, color: "var(--gold-text)", fontFamily: "var(--mono)" }}>PLAYOFF</div><div style={{ fontSize: 14, fontWeight: 900, fontFamily: "var(--mono)" }}>{st.sublabel}</div></>}
             {st.state === "halved" && <div style={{ fontSize: 12, fontWeight: 900, color: "var(--muted-b)", fontFamily: "var(--mono)" }}>HALVED</div>}
             {st.state === "complete" && <><div style={{ fontSize: 12, color: "var(--gold-text)", fontFamily: "var(--mono)", fontWeight: 700 }}>FINAL</div><div style={{ fontSize: 16, fontWeight: 900, fontFamily: "var(--mono)" }}>{st.sublabel}</div></>}
-            {st.state === "gap" && <div style={{ fontSize: 12, color: "#e67e22", fontFamily: "var(--mono)" }}>⚠ MISSING</div>}
+            {st.state === "gap" && <div style={{ fontSize: 12, color: "var(--warn)", fontFamily: "var(--mono)" }}>⚠ MISSING</div>}
           </div>
           <div style={{ flex: 1, background: sides.teamBColor, padding: "12px 14px", minWidth: 0, textAlign: "right" }}>
             <div style={{ fontSize: 12, fontWeight: 900, color: `${contrastText(sides.teamBColor)}cc`, letterSpacing: 1, fontFamily: "var(--mono)" }}>{sides.teamBName}</div>

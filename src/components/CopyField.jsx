@@ -29,11 +29,11 @@ export default function CopyField({ value, title, share = true }) {
     timer.current = setTimeout(() => setCopied(false), 1800);
   };
 
-  const btn = { padding: "10px 14px", background: CARD2, border: `1px solid ${BORDER}`, borderRadius: 8, color: "var(--gold-text)", fontSize: 13, fontWeight: 700, cursor: "pointer", flexShrink: 0 };
+  const btn = { padding: "10px 14px", background: CARD2, border: `1px solid ${BORDER}`, borderRadius: 8, color: "var(--gold-text)", fontSize: 14, fontWeight: 700, cursor: "pointer", flexShrink: 0 };
   return (
     <div>
       <div onClick={copy}
-        style={{ padding: "10px 12px", background: CARD2, border: `1px solid ${copied ? GOLD : BORDER}`, borderRadius: 8, fontFamily: "var(--mono)", fontSize: 13, color: TEXT, wordBreak: "break-all", userSelect: "text", WebkitUserSelect: "text", cursor: "pointer" }}>
+        style={{ padding: "10px 12px", background: CARD2, border: `1px solid ${copied ? GOLD : BORDER}`, borderRadius: 8, fontFamily: "var(--mono)", fontSize: 14, color: TEXT, wordBreak: "break-all", userSelect: "text", WebkitUserSelect: "text", cursor: "pointer" }}>
         {value}
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>

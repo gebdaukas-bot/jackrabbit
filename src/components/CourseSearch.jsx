@@ -100,7 +100,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
           onChange={e => { onQueryChange(e.target.value); reset(); }}
           onKeyDown={e => { if (e.key === "Enter") search(); }}
           placeholder={placeholder}
-          style={{ flex: 1, minWidth: 0, padding: pad, background: CARD2, border: `1px solid ${course ? "#4caf50" : BORDER}`, borderRadius: radius, color: TEXT, fontSize: large ? 14 : 13, outline: "none", boxSizing: "border-box" }}
+          style={{ flex: 1, minWidth: 0, padding: pad, background: CARD2, border: `1px solid ${course ? "#4caf50" : BORDER}`, borderRadius: radius, color: TEXT, fontSize: large ? 14 : 14, outline: "none", boxSizing: "border-box" }}
         />
         <button onClick={search} disabled={!!busy || !q}
           style={{ padding: large ? "14px 16px" : "9px 14px", background: GOLD, border: "none", borderRadius: radius, color: "#000", fontWeight: 900, fontSize: large ? 12 : 12, cursor: busy || !q ? "default" : "pointer", fontFamily: "var(--mono)", flexShrink: 0, opacity: busy || !q ? 0.5 : 1 }}>
@@ -129,7 +129,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
           {results.map(r => (
             <button key={r.id} onClick={() => r.teeCount === 0 ? setNotice(noTeesNotice(r.name)) : openCourse(r.id, r.name)} disabled={!!busy} style={row}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>{r.name}</div>
+                <div style={{ fontSize: 14, fontWeight: 700 }}>{r.name}</div>
                 {(r.location || r.teeCount != null) && (
                   <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>
                     {[r.location, r.teeCount ? `${r.teeCount} tee${r.teeCount === 1 ? "" : "s"}` : r.teeCount === 0 ? "no tee data" : null].filter(Boolean).join(" · ")}
@@ -145,11 +145,11 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
       {course && (
         <div style={{ marginTop: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#4caf50", minWidth: 0 }}>✓ {course.name}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "var(--live)", minWidth: 0 }}>✓ {course.name}</div>
             <div style={{ fontSize: 12, color: MUTED, fontFamily: "var(--mono)", flexShrink: 0 }}>{course.tees?.length || 0} tee{course.tees?.length === 1 ? "" : "s"}</div>
           </div>
           {course.source === "claude" && (
-            <div style={{ fontSize: 12, color: "#e67e22", marginBottom: 8 }}>AI estimate, not official scorecard data — check the slope and rating against the scorecard.</div>
+            <div style={{ fontSize: 12, color: "var(--warn)", marginBottom: 8 }}>AI estimate, not official scorecard data — check the slope and rating against the scorecard.</div>
           )}
           {pickTee && course.tees?.length > 0 && (
             <>
@@ -160,7 +160,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
                   <button key={i} onClick={() => onTee?.(course, t)}
                     style={{ ...row, background: sel ? `${GOLD}18` : CARD2, border: `1px solid ${sel ? GOLD : BORDER}` }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: sel ? GOLD : TEXT }}>{t.name}</div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: sel ? GOLD : TEXT }}>{t.name}</div>
                       <div style={{ fontSize: 12, color: MUTED, fontFamily: "var(--mono)", marginTop: 2 }}>
                         Rating {t.rating} · Slope {t.slope}{t.yardage ? ` · ${t.yardage} yds` : ""}{t.par ? ` · Par ${teePar(t)}` : ""}
                       </div>

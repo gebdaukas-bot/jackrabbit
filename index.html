@@ -47,7 +47,7 @@
         /* Secondary text meets WCAG AA (4.5:1) on the dark cards; --faint is for dots and dividers only. */
         --muted: #7d89a6; --muted-b: #8792ad; --muted2: #95a1bb; --muted2-b: #a9b6c9;
         --faint: #3a4660; --faint-b: #4a5670; --faint-c: #334455;
-        --grid: #fff; --gold-text: #C4A44A; --gold-dim: rgba(196,164,74,0.7); --on-gold: #1a1405; --name-dim: #7a8fa8; --strong: #fff; --strong-dim: #ffffffbb; --sep: #2b4373;
+        --grid: #fff; --gold-text: #C4A44A; --gold-dim: rgba(196,164,74,0.7); --on-gold: #1a1405; --name-dim: #7a8fa8; --strong: #fff; --strong-dim: #ffffffbb; --sep: #2b4373; --live: #4caf50; --warn: #e67e22;
         --bogey-bg: rgba(232,136,136,0.16); --bogey-ink: #f0a8a8;
         /* Double bogey+: a burnt brick, kept apart from the crimson many teams wear. */
         --double-bg: #a8461f; --double-ink: #f08a5d;
@@ -60,7 +60,7 @@
         --text: #1a2a44; --text-b: #1a2a44;
         --muted: #5f6f86; --muted-b: #5f6f86; --muted2: #4a5a70; --muted2-b: #4a5a70;
         --faint: #8a96a8; --faint-b: #8a96a8; --faint-c: #b4c0d0;
-        --grid: #1a2a44; --gold-text: #8f6f12; --gold-dim: #8f6f12; --on-gold: #1a1405; --name-dim: #5f6f86; --strong: #0d1929; --strong-dim: #0d1929bb; --sep: #d8e0ed;
+        --grid: #1a2a44; --gold-text: #8f6f12; --gold-dim: #8f6f12; --on-gold: #1a1405; --name-dim: #5f6f86; --strong: #0d1929; --strong-dim: #0d1929bb; --sep: #d8e0ed; --live: #2e7d32; --warn: #a85400;
         --bogey-bg: rgba(192,57,43,0.10); --bogey-ink: #a5352a;
         --double-bg: #a8461f; --double-ink: #9a3d17;
         --bg-grad: linear-gradient(135deg,#f4f6f9 0%,#eaf3ee 25%,#eef2f9 50%,#edf4ea 75%,#f4f6f9 100%);
@@ -85,7 +85,14 @@
       }
       /* Two type families: the system sans for names and text, a monospace for
          labels and numbers. Buttons and inputs don't inherit fonts by default. */
-      :root { --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }
+      /* Monospace for numbers only: "DormieDigits" covers just digits and score
+         punctuation, from whichever monospace font the device has, so any text set
+         in --mono shows letters in the sans and figures in the mono. */
+      @font-face { font-family: "DormieDigits"; src: local("SFMono-Regular"), local("SF Mono"), local("Menlo-Regular"), local("Menlo"), local("Consolas"), local("RobotoMono-Regular"), local("DejaVu Sans Mono"); unicode-range: U+0030-0039, U+0025-0026, U+002B-002E, U+00BD, U+2212; }
+      :root { --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: "DormieDigits", var(--sans); }
+      body { font-variant-numeric: tabular-nums; }
+      /* A changed score pops once. */
+      @keyframes pop { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
       /* Shared animations: live dots, tab content, a changed score, loading placeholders. */
       @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
       @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

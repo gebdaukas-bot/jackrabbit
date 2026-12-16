@@ -39,8 +39,8 @@ export default function SeedPage({ user }) {
         <div style={{fontSize:12,color:MUTED,marginBottom:24}}>Creates CBS Ryder Cup 2027 (Sea Pines) from src/seed/cbsCup2027.json. Re-run after the draft to load the new rosters and groups; it refuses once scores exist.</div>
 
         <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:14,padding:20,marginBottom:16}}>
-          <div style={{fontSize:11,color:MUTED,marginBottom:12}}>This will:</div>
-          <ul style={{fontSize:11,color:TEXT,paddingLeft:18,lineHeight:2}}>
+          <div style={{fontSize:12,color:MUTED,marginBottom:12}}>This will:</div>
+          <ul style={{fontSize:12,color:TEXT,paddingLeft:18,lineHeight:2}}>
             <li>Create <code style={{color:"var(--gold-text)"}}>cups/{CBS_2027_CUP_ID}/</code> with 4 teams and all 48 players</li>
             <li>Write Friday, Saturday (36 holes) and Sunday with every tee time and matchup</li>
             <li>Set invite code <code style={{color:"var(--gold-text)"}}>{CBS_2027_INVITE_CODE}</code></li>
@@ -50,7 +50,7 @@ export default function SeedPage({ user }) {
         </div>
 
         {log.length>0&&(
-          <div style={{background:"var(--bg-b)",border:`1px solid ${BORDER}`,borderRadius:10,padding:14,marginBottom:16,fontFamily:"var(--mono)",fontSize:11,color:"#4caf50",maxHeight:200,overflowY:"auto"}}>
+          <div style={{background:"var(--bg-b)",border:`1px solid ${BORDER}`,borderRadius:10,padding:14,marginBottom:16,fontFamily:"var(--mono)",fontSize:12,color:"var(--live)",maxHeight:200,overflowY:"auto"}}>
             {log.map((l,i)=><div key={i}>{l}</div>)}
           </div>
         )}

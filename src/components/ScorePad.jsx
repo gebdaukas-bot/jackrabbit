@@ -23,15 +23,15 @@ export default function ScorePad({ label, sub, value, par, onChange, untouched =
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 8, minWidth: 0 }}>
         <span style={{ width: 10, height: 10, borderRadius: 3, background: color, flexShrink: 0, alignSelf: "center" }} />
         <span style={{ fontSize: 16, fontWeight: 700, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{label}</span>
-        {sub && <span style={{ fontSize: 13, color: accent ? "var(--gold-text)" : MUTED, fontWeight: accent ? 700 : 500, whiteSpace: "nowrap", flexShrink: 0 }}>{sub}</span>}
-        <span style={{ marginLeft: "auto", fontSize: 13, color: untouched ? MUTED : TEXT, flexShrink: 0 }}>{untouched ? "par?" : scoreName(value, par)}</span>
+        {sub && <span style={{ fontSize: 14, color: accent ? "var(--gold-text)" : MUTED, fontWeight: accent ? 700 : 500, whiteSpace: "nowrap", flexShrink: 0 }}>{sub}</span>}
+        <span style={{ marginLeft: "auto", fontSize: 14, color: untouched ? MUTED : TEXT, flexShrink: 0 }}>{untouched ? "par?" : scoreName(value, par)}</span>
       </div>
       <div role="radiogroup" aria-label={`${label} score`} style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6 }}>
         {slots.map((v, i) => {
           const on = v === value;
           return (
             <button key={i} role="radio" aria-checked={on} onClick={() => tap(v)}
-              style={{ minHeight: 56, borderRadius: 12, cursor: "pointer", fontVariantNumeric: "tabular-nums", fontFamily: "var(--mono)", fontSize: 22, fontWeight: 800,
+              style={{ minHeight: 56, borderRadius: 12, cursor: "pointer", fontVariantNumeric: "tabular-nums", fontFamily: "var(--mono)", fontSize: 24, fontWeight: 800,
                 // The par default, not yet chosen: a dashed outline, so it's clearly a suggestion.
                 border: on ? (untouched ? `2px dashed ${MUTED}` : `2px solid ${color}`) : `1px solid ${BORDER}`,
                 background: on && !untouched ? `${color}33` : CARD2,

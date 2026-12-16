@@ -12,7 +12,7 @@ export default function ScoreInput({ label, hcp, value, onChange, color, labelCo
   const box = { width: 42, height: 42, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 900, fontFamily: "var(--mono)", fontVariantNumeric: "tabular-nums" };
   let scoreDisplay;
   if (diff <= -2) scoreDisplay = <div style={{ ...box, borderRadius: "50%", border: "4px double #FFD700", color: "#FFD700" }}>{value}</div>;
-  else if (diff === -1) scoreDisplay = <div style={{ ...box, borderRadius: "50%", border: "2px solid #4caf50", color: "#4caf50" }}>{value}</div>;
+  else if (diff === -1) scoreDisplay = <div style={{ ...box, borderRadius: "50%", border: "2px solid #4caf50", color: "var(--live)" }}>{value}</div>;
   else if (diff === 0) scoreDisplay = <div style={{ ...box, color: "var(--strong)" }}>{value}</div>;
   else if (diff === 1) scoreDisplay = <div style={{ ...box, borderRadius: 4, background: "var(--bogey-bg)", color: "var(--bogey-ink)" }}>{value}</div>;
   else scoreDisplay = <div style={{ ...box, borderRadius: 4, background: "var(--double-bg)", color: "#fff" }}>{value}</div>;
@@ -21,7 +21,7 @@ export default function ScoreInput({ label, hcp, value, onChange, color, labelCo
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:5}}>
       {/* Names get a fixed two-line slot and the handicap line is always reserved, so
           the steppers side by side line up even when only one name wraps. */}
-      <div style={{fontSize:13,fontWeight:700,color:labelColor||color,textAlign:"center",maxWidth:130,lineHeight:"13px",height:26,display:"flex",alignItems:"flex-end",justifyContent:"center",overflow:"hidden"}}>
+      <div style={{fontSize:14,fontWeight:700,color:labelColor||color,textAlign:"center",maxWidth:130,lineHeight:"13px",height:26,display:"flex",alignItems:"flex-end",justifyContent:"center",overflow:"hidden"}}>
         <span style={{display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{labelColor ? `${"★".repeat(strokes)} ${label}` : label}</span>
       </div>
       {/* Strokes in this match (the course-handicap difference to the low man, which
@@ -36,11 +36,11 @@ export default function ScoreInput({ label, hcp, value, onChange, color, labelCo
         );
       })()}
       <div style={{display:"flex",alignItems:"center",gap:0}}>
-        <button onClick={()=>onChange(Math.max(1,value-1))} style={{width:48,height:52,fontSize:22,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"7px 0 0 7px",color:"var(--muted2-b)",cursor:"pointer"}}>−</button>
+        <button onClick={()=>onChange(Math.max(1,value-1))} style={{width:48,height:52,fontSize:24,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"7px 0 0 7px",color:"var(--muted2-b)",cursor:"pointer"}}>−</button>
         <div style={{width:52,height:52,background:BG,border:`1px solid ${BORDER}`,borderTop:`3px solid ${color}`,display:"flex",alignItems:"center",justifyContent:"center"}}>
           <div style={{opacity:untouched?0.3:1,transition:"opacity .15s"}}>{scoreDisplay}</div>
         </div>
-        <button onClick={()=>onChange(Math.min(12,value+1))} style={{width:48,height:52,fontSize:22,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"0 7px 7px 0",color:"var(--muted2-b)",cursor:"pointer"}}>+</button>
+        <button onClick={()=>onChange(Math.min(12,value+1))} style={{width:48,height:52,fontSize:24,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"0 7px 7px 0",color:"var(--muted2-b)",cursor:"pointer"}}>+</button>
       </div>
     </div>
   );

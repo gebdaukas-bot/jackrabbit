@@ -104,7 +104,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
   const stat = (label, value, color = "var(--text)") => (
     <div style={{ textAlign: "center" }}>
       <div style={{ fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)", letterSpacing:1 }}>{label}</div>
-      <div style={{ fontSize: 28, fontWeight: 900, color, fontFamily: "var(--mono)", lineHeight: 1 }}>{value}</div>
+      <div style={{ fontSize: 32, fontWeight: 900, color, fontFamily: "var(--mono)", lineHeight: 1 }}>{value}</div>
     </div>
   );
   const divider = <div style={{ width: 1, background: BORDER }} />;
@@ -153,7 +153,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
         </div>
 
         <button onClick={save} disabled={saving}
-          style={{ width: "100%", padding: "15px", background: `linear-gradient(135deg,${GOLD},${GOLD}aa)`, border: "none", borderRadius: 14, color: "#000", fontWeight: 900, fontSize: 15, cursor: "pointer", letterSpacing: 1, fontFamily: "var(--mono)", marginBottom: 20, opacity: saving ? 0.6 : 1 }}>
+          style={{ width: "100%", padding: "15px", background: `linear-gradient(135deg,${GOLD},${GOLD}aa)`, border: "none", borderRadius: 14, color: "#000", fontWeight: 900, fontSize: 16, cursor: "pointer", letterSpacing: 1, fontFamily: "var(--mono)", marginBottom: 20, opacity: saving ? 0.6 : 1 }}>
           {saving ? "SAVING…" : hole < 17 ? `SAVE HOLE ${hole + 1} →` : "SAVE HOLE 18 ✓"}
         </button>
       </div>

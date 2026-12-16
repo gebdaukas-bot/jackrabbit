@@ -39,8 +39,8 @@ export default function PushSetup({ uid, onDone }) {
       backgroundImage: "radial-gradient(120% 60% at 50% -10%, rgba(46,92,170,0.22) 0%, transparent 60%)", animation: "fadeIn .25s ease-out" }}>
       <div style={{ width: "100%", maxWidth: 400, margin: "auto", textAlign: "center" }}>
         <div style={{ display: "flex", justifyContent: "center" }}><DormieMark size={56} /></div>
-        <div style={{ fontSize: 26, fontWeight: 900, color: "#fff", marginTop: 18, lineHeight: 1.2 }}>Don't miss a point</div>
-        <div style={{ fontSize: 15, color: "#95a1bb", marginTop: 8, lineHeight: 1.45 }}>
+        <div style={{ fontSize: 24, fontWeight: 900, color: "#fff", marginTop: 18, lineHeight: 1.2 }}>Don't miss a point</div>
+        <div style={{ fontSize: 16, color: "#95a1bb", marginTop: 8, lineHeight: 1.45 }}>
           Get a notification the moment something happens in your cups, even when you're on another hole.
         </div>
 
@@ -49,8 +49,8 @@ export default function PushSetup({ uid, onDone }) {
             <div key={n.title} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 12px", borderRadius: 16, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
               <DormieMark size={30} />
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.title}</div>
-                <div style={{ fontSize: 13, color: "#c4ccdb", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.body}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.title}</div>
+                <div style={{ fontSize: 14, color: "#c4ccdb", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.body}</div>
               </div>
             </div>
           ))}

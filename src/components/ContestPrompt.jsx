@@ -38,9 +38,9 @@ export default function ContestPrompt({ hole, types, players, current, onSubmit,
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
       <div style={{ fontSize: 12, color: MUTED, fontFamily: "var(--mono)", letterSpacing: 1 }}>{label}</div>
       <div style={{ display: "flex", alignItems: "center" }}>
-        <button onClick={() => set(Math.max(0, value - 1))} style={{ width: 48, height: 48, fontSize: 22, background: CARD2, border: `1px solid ${BORDER}`, borderRadius: "8px 0 0 8px", color: TEXT, cursor: "pointer" }}>−</button>
+        <button onClick={() => set(Math.max(0, value - 1))} style={{ width: 48, height: 48, fontSize: 24, background: CARD2, border: `1px solid ${BORDER}`, borderRadius: "8px 0 0 8px", color: TEXT, cursor: "pointer" }}>−</button>
         <div style={{ width: 60, height: 48, display: "flex", alignItems: "center", justifyContent: "center", background: BG, borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}`, fontSize: 24, fontWeight: 900, fontFamily: "var(--mono)", color: "var(--strong)", fontVariantNumeric: "tabular-nums" }}>{value}</div>
-        <button onClick={() => set(Math.min(max, value + 1))} style={{ width: 48, height: 48, fontSize: 22, background: CARD2, border: `1px solid ${BORDER}`, borderRadius: "0 8px 8px 0", color: TEXT, cursor: "pointer" }}>+</button>
+        <button onClick={() => set(Math.min(max, value + 1))} style={{ width: 48, height: 48, fontSize: 24, background: CARD2, border: `1px solid ${BORDER}`, borderRadius: "0 8px 8px 0", color: TEXT, cursor: "pointer" }}>+</button>
       </div>
     </div>
   );
@@ -49,10 +49,10 @@ export default function ContestPrompt({ hole, types, players, current, onSubmit,
     <div style={{ position: "fixed", inset: 0, zIndex: 400, background: "#000b", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       <div style={{ width: "100%", maxWidth: 480, background: CARD, borderTop: `2px solid ${GOLD}`, borderRadius: "18px 18px 0 0", padding: "18px 16px calc(18px + env(safe-area-inset-bottom))", animation: "fadeIn .2s ease-out" }}>
         <div style={{ fontSize: 12, fontWeight: 800, color: "var(--gold-text)", fontFamily: "var(--mono)", letterSpacing: 1 }}>HOLE {hole + 1} · {CONTEST_LABEL[type].toUpperCase()}</div>
-        <div style={{ fontSize: 13, color: MUTED, marginTop: 6 }}>
+        <div style={{ fontSize: 14, color: MUTED, marginTop: 6 }}>
           {lead ? <>Current: <span style={{ color: TEXT, fontWeight: 700 }}>{lead.name}</span>{isCtp ? <span style={{ color: "var(--gold-text)", fontWeight: 800, fontFamily: "var(--mono)" }}> {fmtFeet(lead.inches)}</span> : null}</> : "No one has it yet."}
         </div>
-        <div style={{ fontSize: 18, fontWeight: 800, color: TEXT, margin: "10px 0 14px" }}>
+        <div style={{ fontSize: 20, fontWeight: 800, color: TEXT, margin: "10px 0 14px" }}>
           {picked ? `How close was ${picked.name.split(" ")[0]}?`
             : lead ? (isCtp ? `Did you beat ${fmtFeet(lead.inches)}?` : "Did you outdrive it?")
             : `Who in your group ${isCtp ? "was closest" : "hit the longest drive"}?`}
@@ -84,7 +84,7 @@ export default function ContestPrompt({ hole, types, players, current, onSubmit,
         )}
 
         <button onClick={picked ? () => setPicked(null) : next}
-          style={{ width: "100%", marginTop: 10, padding: 12, background: "none", border: `1px solid ${BORDER}`, borderRadius: 12, color: MUTED, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>
+          style={{ width: "100%", marginTop: 10, padding: 12, background: "none", border: `1px solid ${BORDER}`, borderRadius: 12, color: MUTED, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
           {picked ? "← Back" : lead ? "No, nobody in our group did" : isCtp ? "Skip (nobody on the green)" : "Skip"}
         </button>
       </div>
@@ -105,14 +105,14 @@ export function ContestHeadsUp({ hole, types, current, teams, onDone }) {
           const team = lead && teams.find(x => x.id === lead.team);
           return (
             <div key={t} style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${BORDER}` }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: TEXT }}>{t === "ld" ? "🏌️ Longest drive" : "🎯 Closest to the pin"}</div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: TEXT }}>{t === "ld" ? "🏌️ Longest drive" : "🎯 Closest to the pin"}</div>
               {lead ? (
                 <>
-                  {t === "ctp" && <div style={{ fontSize: 38, fontWeight: 900, color: "var(--gold-text)", fontFamily: "var(--mono)", lineHeight: 1.1, marginTop: 6 }}>{fmtFeet(lead.inches)}</div>}
+                  {t === "ctp" && <div style={{ fontSize: 32, fontWeight: 900, color: "var(--gold-text)", fontFamily: "var(--mono)", lineHeight: 1.1, marginTop: 6 }}>{fmtFeet(lead.inches)}</div>}
                   <div style={{ fontSize: 14, color: MUTED, marginTop: 6, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
                     {t === "ctp" ? "by" : "Held by"} {team && <TeamChip color={team.color} />}<span style={{ color: TEXT, fontWeight: 700 }}>{lead.name}</span>{team ? ` (${team.name.replace(/^team\s+/i, "")})` : ""}
                   </div>
-                  <div style={{ fontSize: 15, fontWeight: 800, color: TEXT, marginTop: 8 }}>{t === "ctp" ? "Try to beat it." : "Try to outdrive it."}</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: TEXT, marginTop: 8 }}>{t === "ctp" ? "Try to beat it." : "Try to outdrive it."}</div>
                 </>
               ) : (
                 <div style={{ fontSize: 14, color: MUTED, marginTop: 6 }}>Nobody's on the board yet. {t === "ctp" ? "Get it close." : "Let it rip."}</div>

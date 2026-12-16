@@ -189,7 +189,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
       {showEndEarly && (
         <div style={{ position: "fixed", inset: 0, background: "#000000cc", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 24, maxWidth: 320, width: "100%", textAlign: "center" }}>
-            <div style={{ fontSize: 13, fontWeight: 900, color: "var(--gold-text)", marginBottom: 6, fontFamily: "var(--mono)" }}>END BOTH MATCHES EARLY?</div>
+            <div style={{ fontSize: 14, fontWeight: 900, color: "var(--gold-text)", marginBottom: 6, fontFamily: "var(--mono)" }}>END BOTH MATCHES EARLY?</div>
             <div style={{ fontSize: 12, color: MUTED, marginBottom: 20 }}>Remaining holes will be halved for both matches.</div>
             <div style={{ display: "flex", gap: 10 }}>
               <button onClick={() => setShowEndEarly(false)} style={{ flex: 1, padding: "10px", background: "none", border: `1px solid ${BORDER}`, borderRadius: 10, color: MUTED, fontSize: 12, cursor: "pointer" }}>Cancel</button>
@@ -204,20 +204,20 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
 
       <div style={{ background: CARD, borderBottom: `1px solid ${BORDER}`, padding: "6px 8px 8px", flexShrink: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <button onClick={onClose} aria-label="Back" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: "var(--muted2)", fontSize: 26, cursor: "pointer" }}>‹</button>
-          <button onClick={() => goPos(posOf(hole) - 1)} disabled={posOf(hole) === 0} aria-label="Previous hole" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: posOf(hole) === 0 ? "var(--faint)" : TEXT, fontSize: 22, cursor: "pointer" }}>◀</button>
+          <button onClick={onClose} aria-label="Back" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: "var(--muted2)", fontSize: 24, cursor: "pointer" }}>‹</button>
+          <button onClick={() => goPos(posOf(hole) - 1)} disabled={posOf(hole) === 0} aria-label="Previous hole" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: posOf(hole) === 0 ? "var(--faint)" : TEXT, fontSize: 24, cursor: "pointer" }}>◀</button>
           <div style={{ flex: 1, textAlign: "center", minWidth: 0 }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color: TEXT, lineHeight: 1.1 }}>Hole {hole + 1}</div>
-            <div style={{ fontSize: 13, color: MUTED, whiteSpace: "nowrap" }}>Par {holePar} · SI {holeHcp}{m0.teeTime ? ` · group ${m0.teeTime}` : ""}</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: TEXT, lineHeight: 1.1 }}>Hole {hole + 1}</div>
+            <div style={{ fontSize: 14, color: MUTED, whiteSpace: "nowrap" }}>Par {holePar} · SI {holeHcp}{m0.teeTime ? ` · group ${m0.teeTime}` : ""}</div>
           </div>
-          <button onClick={() => goPos(posOf(hole) + 1)} disabled={posOf(hole) >= reach} aria-label="Next hole" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: posOf(hole) >= reach ? "var(--faint)" : TEXT, fontSize: 22, cursor: "pointer" }}>▶</button>
+          <button onClick={() => goPos(posOf(hole) + 1)} disabled={posOf(hole) >= reach} aria-label="Next hole" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: posOf(hole) >= reach ? "var(--faint)" : TEXT, fontSize: 24, cursor: "pointer" }}>▶</button>
           <OverflowMenu items={[
             groupPosInRotation > 0 && { label: `↩ Undo hole ${((hole - 1 + 18) % 18) + 1}`, onSelect: handleUndo, confirm: { title: `UNDO HOLE ${((hole - 1 + 18) % 18) + 1}?`, body: "Its scores are cleared for both matches and you go back to that hole.", cta: "Undo" } },
             !isComplete && { label: "End both matches early", danger: true, onSelect: () => setShowEndEarly(true) },
           ]} />
         </div>
         {[0, 1].map(mi => { const l = leadText(mi, mi ? runLead1 : runLead0, statuses[mi]); return (
-          <div key={mi} style={{ display: "flex", justifyContent: "space-between", gap: 8, margin: "2px 4px", fontSize: 13 }}>
+          <div key={mi} style={{ display: "flex", justifyContent: "space-between", gap: 8, margin: "2px 4px", fontSize: 14 }}>
             <span style={{ color: MUTED, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{matches[mi].player1a} v {matches[mi].player2a}</span>
             <span style={{ color: l.c, fontWeight: 700, whiteSpace: "nowrap" }}>{l.t}</span>
           </div>
@@ -233,7 +233,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
 
       <div {...swipe} style={{ flex: 1, overflowY: "auto", padding: "4px 14px 12px", touchAction: "pan-y" }}>
         {hasGap && (
-          <div style={{ margin: "10px 0 2px", background: "#e67e2222", border: "1px solid #e67e2299", borderRadius: 12, padding: "8px 14px", fontSize: 14, fontWeight: 700, color: "#e67e22" }}>
+          <div style={{ margin: "10px 0 2px", background: "#e67e2222", border: "1px solid #e67e2299", borderRadius: 12, padding: "8px 14px", fontSize: 14, fontWeight: 700, color: "var(--warn)" }}>
             {statuses.map((st, mi) => st.state === "gap" && <div key={mi}>⚠ {matches[mi].player1a} v {matches[mi].player2a}: {st.sublabel}</div>)}
           </div>
         )}
@@ -242,7 +242,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
           <div key={mi} style={{ marginTop: mi ? 6 : 0, paddingTop: mi ? 8 : 0, borderTop: mi ? `1px solid ${BORDER}` : "none" }}>
             {pad(mi, "p1a")}
             {pad(mi, "p2a")}
-            <div style={{ fontSize: 13, fontWeight: 700, color: h.c, textAlign: "right" }}>{h.t}</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: h.c, textAlign: "right" }}>{h.t}</div>
           </div>
         ); })}
       </div>
@@ -250,7 +250,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
       <div style={{ flexShrink: 0, padding: "8px 14px 12px", background: CARD, borderTop: `1px solid ${BORDER}` }}>
         {[0, 1].some(mi => untouched(mi, "p1a") || untouched(mi, "p2a")) && <div style={{ fontSize: 12, color: MUTED, textAlign: "center", marginBottom: 6 }}>Faded = par, not yet set</div>}
         {firstGap != null && hole !== firstGap
-          ? <button onClick={() => setHole(firstGap)} style={{ width: "100%", boxSizing: "border-box", minHeight: 56, background: "#e67e2222", border: "1px solid #e67e2266", borderRadius: 14, color: "#e67e22", fontWeight: 800, fontSize: 15, cursor: "pointer" }}>⚠ Enter hole {firstGap + 1} first</button>
+          ? <button onClick={() => setHole(firstGap)} style={{ width: "100%", boxSizing: "border-box", minHeight: 56, background: "#e67e2222", border: "1px solid #e67e2266", borderRadius: 14, color: "var(--warn)", fontWeight: 800, fontSize: 16, cursor: "pointer" }}>⚠ Enter hole {firstGap + 1} first</button>
           : <button onClick={handleConfirm} style={{ width: "100%", minHeight: 56, background: GOLD, border: "none", borderRadius: 14, color: "#1a1405", fontWeight: 800, fontSize: 16, cursor: "pointer", boxShadow: `0 4px 18px ${GOLD}44` }}>{allPars ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`} →</button>}
       </div>
     </div>

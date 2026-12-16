@@ -85,7 +85,7 @@ function SetupChecklist({ days, teams, cupPlayers, meta, onOpen }) {
   const allDone = doneCount === items.length;
   if (allDone && !open) return (
     <button onClick={() => setOpen(true)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: "12px 16px", marginBottom: 12, cursor: "pointer", color: TEXT, fontSize: 12, fontWeight: 700 }}>
-      <span style={{ color: "#4caf50", fontSize: 15 }}>✓</span> Setup complete <span style={{ marginLeft: "auto", color: MUTED, fontWeight: 400 }}>Review</span>
+      <span style={{ color: "var(--live)", fontSize: 16 }}>✓</span> Setup complete <span style={{ marginLeft: "auto", color: MUTED, fontWeight: 400 }}>Review</span>
     </button>
   );
   return (
@@ -102,9 +102,9 @@ function SetupChecklist({ days, teams, cupPlayers, meta, onOpen }) {
         <div key={i} onClick={it.key ? () => onOpen(it.key) : undefined}
           style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? `1px solid ${BORDER}` : "none", cursor: it.key ? "pointer" : "default" }}>
           <div style={{ width: 20, height: 20, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 900,
-            background: it.done ? "#4caf5022" : "none", border: `1.5px solid ${it.done ? "#4caf50" : MUTED}`, color: "#4caf50" }}>{it.done ? "✓" : ""}</div>
+            background: it.done ? "#4caf5022" : "none", border: `1.5px solid ${it.done ? "#4caf50" : MUTED}`, color: "var(--live)" }}>{it.done ? "✓" : ""}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: it.done ? MUTED : TEXT }}>{it.label}</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: it.done ? MUTED : TEXT }}>{it.label}</div>
             <div style={{ fontSize: 12, color: MUTED, marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{it.detail}</div>
           </div>
           {it.key && <div style={{ color: MUTED, fontSize: 16 }}>›</div>}
@@ -174,8 +174,8 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels }) {
 
   const status = st.state === "pending"
     ? { label: "UPCOMING", color: MUTED, extra: match.teeTime ? clockTime(match.teeTime) : "" }
-    : st.state === "gap" ? { label: "MISSING", color: "#e67e22", extra: st.sublabel }
-    : live ? { label: "LIVE", color: "#4caf50", extra: `thru ${st.holesPlayed}`, dot: true }
+    : st.state === "gap" ? { label: "MISSING", color: "var(--warn)", extra: st.sublabel }
+    : live ? { label: "LIVE", color: "var(--live)", extra: `thru ${st.holesPlayed}`, dot: true }
     : { label: "FINAL", color: "var(--gold-text)", extra: st.state === "halved" ? "Halved" : "" };
   // The score, shown on the side it belongs to: "2 UP" / "3&2"; all square sits in the middle.
   const scoreFor = side => {
@@ -196,12 +196,12 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels }) {
           {showTeamLabels && <div style={{ fontSize: 12, fontWeight: 700, color: c, letterSpacing: 0.5 }}>{short}</div>}
           {names(side).map(([pk, hk]) => (
             <div key={pk} style={{ display: "flex", alignItems: "baseline", gap: 5, minWidth: 0 }}>
-              <span style={{ fontSize: 15, fontWeight: lead ? 700 : 500, color: lead || st.state === "pending" ? TEXT : "var(--muted2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{shortName(match[pk]) || "TBD"}</span>
+              <span style={{ fontSize: 16, fontWeight: lead ? 700 : 500, color: lead || st.state === "pending" ? TEXT : "var(--muted2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{shortName(match[pk]) || "TBD"}</span>
               <span title="strokes received" style={{ fontSize: 12, color: MUTED, fontFamily: "var(--mono)", flexShrink: 0 }}>{fmtStrokes(sideStrokes(hk, side))}</span>
             </div>
           ))}
         </div>
-        {sc && <div style={{ fontSize: 22, fontWeight: 800, color: c, fontFamily: "var(--mono)", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{sc}</div>}
+        {sc && <div key={sc} style={{ fontSize: 24, fontWeight: 800, color: c, fontFamily: "var(--mono)", flexShrink: 0, animation: "pop .45s ease-out" }}>{sc}</div>}
       </div>
     );
   };
@@ -228,7 +228,7 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels }) {
         </span>
       </div>
       {row("A")}
-      {evenLabel ? <div style={{ fontSize: 13, fontWeight: 800, color: MUTED, textAlign: "right", fontFamily: "var(--mono)", margin: "-2px 0" }}>{evenLabel}</div> : <div style={{ height: 4 }} />}
+      {evenLabel ? <div style={{ fontSize: 14, fontWeight: 800, color: MUTED, textAlign: "right", fontFamily: "var(--mono)", margin: "-2px 0" }}>{evenLabel}</div> : <div style={{ height: 4 }} />}
       {row("B")}
       {strip}
     </div>
@@ -352,9 +352,9 @@ function AdminPlayers({ initPlayers, teams, onSave, onBack }) {
             {teamOf(p.team).short}
           </button>
           <div style={{display:"flex",flexShrink:0}}>
-            <button onClick={()=>adj(i,-0.1)} style={{width:24,height:28,background:"none",border:`1px solid ${BORDER}`,borderRadius:"4px 0 0 4px",color:MUTED,cursor:"pointer",fontSize:13,lineHeight:1}}>−</button>
+            <button onClick={()=>adj(i,-0.1)} style={{width:24,height:28,background:"none",border:`1px solid ${BORDER}`,borderRadius:"4px 0 0 4px",color:MUTED,cursor:"pointer",fontSize:14,lineHeight:1}}>−</button>
             <div style={{width:48,height:28,background:CARD2,border:`1px solid ${BORDER}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:"var(--gold-text)",fontFamily:"var(--mono)"}}>{fmtH(p.hcp)}</div>
-            <button onClick={()=>adj(i,0.1)} style={{width:24,height:28,background:"none",border:`1px solid ${BORDER}`,borderRadius:"0 4px 4px 0",color:MUTED,cursor:"pointer",fontSize:13,lineHeight:1}}>+</button>
+            <button onClick={()=>adj(i,0.1)} style={{width:24,height:28,background:"none",border:`1px solid ${BORDER}`,borderRadius:"0 4px 4px 0",color:MUTED,cursor:"pointer",fontSize:14,lineHeight:1}}>+</button>
           </div>
           <button onClick={()=>setPlayers(ps=>ps.filter((_,j)=>j!==i))} style={{background:"none",border:"none",color:"#e74c3c",cursor:"pointer",fontSize:16,padding:"0 2px",flexShrink:0}}>×</button>
         </div>
@@ -404,7 +404,7 @@ function AdminCourses({ initDays, onSave, onBack }) {
         <CourseSearch key={`${selDay}-${selRound}`} query={course.name||""} onQueryChange={name=>updateCourse({name})}
           onTee={applyTee} selectedTee={course.teeName}/>
         <select value="" onChange={e=>{const c=BUILT_IN_COURSES.find(x=>x.name===e.target.value); if(!c) return; if(c.tees?.length) applyTee(c,c.tees[0]); else updateCourse({...courseFromTee(c),slope:null,rating:null,teeName:null});}}
-          style={{width:"100%",marginTop:8,padding:"9px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:MUTED,fontSize:13,outline:"none",cursor:"pointer"}}>
+          style={{width:"100%",marginTop:8,padding:"9px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:MUTED,fontSize:14,outline:"none",cursor:"pointer"}}>
           <option value="">…or load a saved course</option>
           {[...BUILT_IN_COURSES].sort((a,b)=>a.name.localeCompare(b.name)).map(c=><option key={c.name} value={c.name}>{c.name}</option>)}
         </select>
@@ -417,7 +417,7 @@ function AdminCourses({ initDays, onSave, onBack }) {
           <div key={t} style={{flex:1,minWidth:0}}>
             <div style={{fontSize:12,color:MUTED,fontFamily:"var(--mono)",letterSpacing:1,marginBottom:4}}>{label}</div>
             <select value={round.contests?.[t]??""} onChange={e=>updateRoundField("contests",{...(round.contests||{}),[t]:e.target.value===""?null:Number(e.target.value)})}
-              style={{width:"100%",padding:"9px 8px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:13,outline:"none",cursor:"pointer"}}>
+              style={{width:"100%",padding:"9px 8px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:14,outline:"none",cursor:"pointer"}}>
               <option value="">None</option>
               {(course.par||[]).map((p,i)=>(t==="ctp"?p===3:p!==3)&&<option key={i} value={i}>Hole {i+1} · par {p}</option>)}
             </select>
@@ -430,7 +430,7 @@ function AdminCourses({ initDays, onSave, onBack }) {
           <div style={{display:"flex",gap:6}}>
             {[18,9].map(n=>(
               <button key={n} onClick={()=>updateRoundField("totalHoles",n===18?undefined:n)}
-                style={{flex:1,padding:"8px 0",background:(round.totalHoles||18)===n?GOLD:CARD2,border:`1px solid ${(round.totalHoles||18)===n?GOLD:BORDER}`,borderRadius:8,color:(round.totalHoles||18)===n?"#000":TEXT,fontSize:13,fontWeight:700,cursor:"pointer",fontFamily:"var(--mono)"}}>{n}</button>
+                style={{flex:1,padding:"8px 0",background:(round.totalHoles||18)===n?GOLD:CARD2,border:`1px solid ${(round.totalHoles||18)===n?GOLD:BORDER}`,borderRadius:8,color:(round.totalHoles||18)===n?"#000":TEXT,fontSize:14,fontWeight:700,cursor:"pointer",fontFamily:"var(--mono)"}}>{n}</button>
             ))}
           </div>
         </div>
@@ -439,7 +439,7 @@ function AdminCourses({ initDays, onSave, onBack }) {
           <input type="number" step={0.5} min={0.5} max={5}
             value={round.pointValue??1}
             onChange={e=>{const v=parseFloat(e.target.value); if(!isNaN(v)) updateRoundField("pointValue",v===1?undefined:v);}}
-            style={{width:"100%",padding:"8px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:13,outline:"none",boxSizing:"border-box",fontWeight:700,fontFamily:"var(--mono)"}}/>
+            style={{width:"100%",padding:"8px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:14,outline:"none",boxSizing:"border-box",fontWeight:700,fontFamily:"var(--mono)"}}/>
         </div>
       </div>
       {(round.totalHoles||18)===9&&<div style={{fontSize:12,color:MUTED,marginBottom:12,fontFamily:"var(--mono)"}}>Set which 9 holes each match plays via its "start hole" field in the Matchups editor (hole 1 = front 9, hole 10 = back 9).</div>}
@@ -453,12 +453,12 @@ function AdminCourses({ initDays, onSave, onBack }) {
                 const v=parseFloat(e.target.value); if(isNaN(v)) return;
                 setDays(ds=>ds.map((d,di)=>di!==selDay?d:{...d,rounds:d.rounds.map((r,ri)=>ri!==selRound?r:{...r,course:{...r.course,[field]:v}})}));
               }}
-              style={{width:"100%",padding:"8px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:13,outline:"none",boxSizing:"border-box",fontWeight:700,fontFamily:"var(--mono)"}}/>
+              style={{width:"100%",padding:"8px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:14,outline:"none",boxSizing:"border-box",fontWeight:700,fontFamily:"var(--mono)"}}/>
           </div>
         ))}
         <div style={{textAlign:"center",paddingTop:18}}>
           <div style={{fontSize:12,color:MUTED,fontFamily:"var(--mono)"}}>PAR</div>
-          <div style={{fontSize:15,fontWeight:900,color:TEXT,fontFamily:"var(--mono)"}}>{course.par?.reduce((a,b)=>a+b,0)||"—"}</div>
+          <div style={{fontSize:16,fontWeight:900,color:TEXT,fontFamily:"var(--mono)"}}>{course.par?.reduce((a,b)=>a+b,0)||"—"}</div>
         </div>
       </div>
       {["par","hcp","yardage"].map(field=>(
@@ -865,7 +865,7 @@ function AdminAdmins({ allPlayers, initAdminPlayers, onSave, onBack }) {
         const isOn = adminPlayers.includes(name);
         return (
           <div key={name} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:`1px solid ${BORDER}`}}>
-            <div style={{fontSize:13,color:TEXT,fontWeight:600}}>{name}</div>
+            <div style={{fontSize:14,color:TEXT,fontWeight:600}}>{name}</div>
             <button onClick={()=>toggle(name)}
               style={{padding:"5px 16px",background:isOn?GOLD:"none",border:`1px solid ${isOn?GOLD:BORDER}`,borderRadius:8,color:isOn?"#000":MUTED,fontSize:12,fontWeight:800,cursor:"pointer",fontFamily:"var(--mono)"}}>
               {isOn?"ADMIN":"player"}
@@ -893,7 +893,7 @@ function AdminScores({ days, onOpenMatch, onBack }) {
                 <div style={{fontWeight:700}}>{m.player1a||"—"}{m.player1b?` & ${m.player1b}`:""}</div>
                 <div style={{color:MUTED,fontSize:12}}>vs {m.player2a||"—"}{m.player2b?` & ${m.player2b}`:""}</div>
               </div>
-              <div style={{fontSize:13}}>✏️</div>
+              <div style={{fontSize:14}}>✏️</div>
             </button>
           ))}
         </div>
@@ -1444,7 +1444,7 @@ export default function CupView({ user }) {
             style={{width:"100%",padding:"12px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,color:TEXT,fontSize:16,fontFamily:"var(--mono)",letterSpacing:1.5,textAlign:"center",outline:"none",boxSizing:"border-box"}}/>
           {joinError&&<div style={{fontSize:12,color:"#e74c3c",marginTop:8}}>{joinError}</div>}
           <button onClick={submitJoin} disabled={joining||!joinCode.trim()}
-            style={{width:"100%",marginTop:12,padding:"12px",background:GOLD,border:"none",borderRadius:10,color:"#000",fontWeight:900,fontSize:13,cursor:"pointer",fontFamily:"var(--mono)",opacity:joining||!joinCode.trim()?0.5:1}}>
+            style={{width:"100%",marginTop:12,padding:"12px",background:GOLD,border:"none",borderRadius:10,color:"#000",fontWeight:900,fontSize:14,cursor:"pointer",fontFamily:"var(--mono)",opacity:joining||!joinCode.trim()?0.5:1}}>
             {joining?"JOINING…":"JOIN CUP"}
           </button>
           <button onClick={()=>nav("/")} style={{width:"100%",marginTop:10,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"}}>← Back to home</button>
@@ -1511,7 +1511,7 @@ export default function CupView({ user }) {
             {meta.logoUrl
               ? <img src={meta.logoUrl} alt="logo" style={{height:60,objectFit:"contain",marginBottom:8}}/>
               : <div style={{marginBottom:8,display:"flex",justifyContent:"center"}}><DormieMark size={44}/></div>}
-            <div style={{fontSize:22,fontWeight:900,color:"var(--gold-text)",fontFamily:"var(--mono)",letterSpacing:1}}>{meta.name}</div>
+            <div style={{fontSize:24,fontWeight:900,color:"var(--gold-text)",fontFamily:"var(--mono)",letterSpacing:1}}>{meta.name}</div>
             <div style={{fontSize:12,color:MUTED,marginTop:6,display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:4}}>
               {teams.map((t,i)=>(
                 <span key={t.id}>
@@ -1670,41 +1670,39 @@ export default function CupView({ user }) {
 
   // The big score / leaderboard. `desk`: the desktop left column, which never collapses.
   const scorePanel = desk => (<>
-        {/* Collapsed score: one line per cup while scrolled down. */}
+        {/* Collapsed score: one line while scrolled down. Team colors as accents. */}
         {meta.eventType!=="live_match"&&(!desk&&compactScore)&&(
-          <div style={{display:"flex",alignItems:"stretch",borderBottom:`1px solid ${BORDER}`}}>
-            {(twoTeam?teams.map(t=>({...ptsOf(t.id),team:t})):teamRows).map((r,i)=>(
-              <Fragment key={r.team.id}>
-              {twoTeam&&i===1&&!winner&&<div style={{background:"var(--panel-c)",padding:"0 8px",display:"flex",alignItems:"center",fontSize:12,fontWeight:800,color:"var(--gold-text)",fontFamily:"var(--mono)",whiteSpace:"nowrap"}}>WIN {fmt(winTarget)}</div>}
-              <div style={{flex:1,minWidth:0,background:r.team.color,padding:"6px 8px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:6}}>
-                <span style={{fontSize:12,fontWeight:900,color:contrastText(r.team.color),fontFamily:"var(--mono)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.team.short}</span>
-                <span style={{fontSize:18,fontWeight:900,color:contrastText(r.team.color),fontFamily:"var(--mono)"}}>{fmt(r.actual)}</span>
-              </div>
-              </Fragment>
+          <div style={{display:"flex",alignItems:"center",gap:12,background:CARD,borderBottom:`1px solid ${BORDER}`,padding:"6px 12px",overflowX:"auto"}}>
+            {(twoTeam?teams.map(t=>({...ptsOf(t.id),team:t})):teamRows).map(r=>(
+              <span key={r.team.id} style={{display:"inline-flex",alignItems:"center",gap:6,flexShrink:0}}>
+                <span style={{width:4,height:18,borderRadius:2,background:r.team.colorDisp}}/>
+                <span style={{fontSize:12,fontWeight:700,color:MUTED}}>{r.team.short}</span>
+                <span key={r.actual} style={{fontSize:20,fontWeight:800,color:TEXT,fontFamily:"var(--mono)",display:"inline-block",animation:"pop .45s ease-out"}}>{fmt(r.actual)}</span>
+              </span>
             ))}
+            {twoTeam&&!winner&&<span style={{marginLeft:"auto",fontSize:12,fontWeight:800,color:"var(--gold-text)",whiteSpace:"nowrap"}}>WIN {fmt(winTarget)}</span>}
           </div>
         )}
         {meta.eventType!=="live_match"&&twoTeam&&!(!desk&&compactScore)&&(()=>{
           const [a,b]=teams, pa=ptsOf(a.id), pb=ptsOf(b.id);
+          // One side of the head-to-head: its color as a top accent, the score large.
+          const side=(t,p,right)=>(
+            <div style={{flex:1,minWidth:0,padding:"10px 12px",borderTop:`4px solid ${t.colorDisp}`,textAlign:right?"right":"left"}}>
+              <div style={{fontSize:14,fontWeight:700,color:t.colorDisp,lineHeight:1.2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.name}</div>
+              <div key={p.actual} style={{fontSize:32,fontWeight:800,color:TEXT,fontFamily:"var(--mono)",lineHeight:1.1,marginTop:2,display:"inline-block",animation:"pop .45s ease-out"}}>{fmt(p.actual)}</div>
+              {/* The most it can still finish on: win every unfinished match. */}
+              {!winner&&p.ceiling>p.actual&&<div style={{fontSize:12,color:MUTED,marginTop:2}}>max {fmt(p.ceiling)}</div>}
+            </div>
+          );
           return (
-            <div style={{display:"flex",alignItems:"stretch"}}>
-              <div style={{flex:1,background:a.color,padding:"8px 10px",display:"flex",flexDirection:"column",justifyContent:"center",minWidth:0}}>
-                <div style={{fontSize:12,fontWeight:900,color:`${contrastText(a.color)}cc`,letterSpacing:1,fontFamily:"var(--mono)",lineHeight:1.2,wordBreak:"break-word"}}>{a.name}</div>
-                <div style={{fontSize:36,fontWeight:900,color:contrastText(a.color),fontFamily:"var(--mono)",lineHeight:1,marginTop:2}}>{fmt(pa.actual)}</div>
-                {/* The most it can still finish on: win every unfinished match. */}
-                {!winner&&pa.ceiling>pa.actual&&<div style={{fontSize:12,fontWeight:800,color:`${contrastText(a.color)}aa`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:3}}>MAX {fmt(pa.ceiling)}</div>}
+            <div style={{display:"flex",alignItems:"stretch",background:CARD,borderBottom:`1px solid ${BORDER}`}}>
+              {side(a,pa,false)}
+              <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"8px 10px",flexShrink:0,minWidth:96,borderTop:`4px solid transparent`}}>
+                <div style={{fontSize:12,color:MUTED}}>projected</div>
+                <div style={{fontSize:16,fontWeight:800,fontFamily:"var(--mono)",color:pa.proj>pb.proj?a.colorDisp:pb.proj>pa.proj?b.colorDisp:TEXT,whiteSpace:"nowrap"}}>{fmt(pa.proj)}–{fmt(pb.proj)}</div>
+                {!winner&&<div style={{fontSize:12,color:"var(--gold-text)",marginTop:4,whiteSpace:"nowrap",fontWeight:800,background:`${GOLD}1f`,borderRadius:6,padding:"2px 8px"}}>{fmt(winTarget)} to win</div>}
               </div>
-              <div style={{background:"var(--panel-c)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 8px",borderLeft:`1px solid ${BORDER}`,borderRight:`1px solid ${BORDER}`,flexShrink:0,minWidth:96}}>
-                <div style={{fontSize:12,color:"var(--muted2)",fontFamily:"var(--mono)",letterSpacing:0.5,marginBottom:2,fontWeight:700}}>PROJECTED</div>
-                <div style={{fontSize:16,fontWeight:900,fontFamily:"var(--mono)",color:pa.proj>pb.proj?a.colorDisp:pb.proj>pa.proj?b.colorDisp:"var(--text)",whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}}>{fmt(pa.proj)}–{fmt(pb.proj)}</div>
-                {projWinner&&<div style={{fontSize:12,color:"var(--gold-text)",fontFamily:"var(--mono)",marginTop:1,whiteSpace:"nowrap",fontWeight:700}}>→ {projWinner}</div>}
-                <div style={{fontSize:12,color:"var(--gold-text)",marginTop:4,fontFamily:"var(--mono)",whiteSpace:"nowrap",fontWeight:800,background:`${GOLD}1f`,borderRadius:4,padding:"1px 6px"}}>WIN: {fmt(winTarget)}</div>
-              </div>
-              <div style={{flex:1,background:b.color,padding:"8px 10px",display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"flex-end",minWidth:0}}>
-                <div style={{fontSize:12,fontWeight:900,color:`${contrastText(b.color)}cc`,letterSpacing:1,fontFamily:"var(--mono)",lineHeight:1.2,wordBreak:"break-word",textAlign:"right"}}>{b.name}</div>
-                <div style={{fontSize:36,fontWeight:900,color:contrastText(b.color),fontFamily:"var(--mono)",lineHeight:1,marginTop:2}}>{fmt(pb.actual)}</div>
-                {!winner&&pb.ceiling>pb.actual&&<div style={{fontSize:12,fontWeight:800,color:`${contrastText(b.color)}aa`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:3}}>MAX {fmt(pb.ceiling)}</div>}
-              </div>
+              {side(b,pb,true)}
             </div>
           );
         })()}
@@ -1724,15 +1722,15 @@ export default function CupView({ user }) {
               const tag=g?.clinched?{t:"CLINCHED",c:"var(--gold-text)"}:g?.out?{t:"OUT",c:MUTED}:null;
               return (
                 <div key={r.team.id} style={{display:"grid",gridTemplateColumns:"20px 1fr 52px 64px",alignItems:"center",columnGap:8,minHeight:40,borderTop:`1px solid ${BORDER}`}}>
-                  <span style={{fontSize:13,fontWeight:700,color:MUTED,fontFamily:"var(--mono)"}}>{anyScore?rank:"–"}</span>
+                  <span style={{fontSize:14,fontWeight:700,color:MUTED,fontFamily:"var(--mono)"}}>{anyScore?rank:"–"}</span>
                   <span style={{display:"flex",alignItems:"center",gap:8,minWidth:0}}>
                     <span style={{width:4,height:22,borderRadius:2,background:r.team.colorDisp,flexShrink:0}}/>
-                    <span style={{fontSize:15,fontWeight:700,color:g?.out?MUTED:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{r.team.name}</span>
+                    <span style={{fontSize:16,fontWeight:700,color:g?.out?MUTED:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{r.team.name}</span>
                     {tag&&<span style={{fontSize:12,fontWeight:800,color:tag.c,letterSpacing:0.5,flexShrink:0}}>{tag.t}</span>}
                     {!winner&&r.ceiling>r.actual&&<span style={{fontSize:12,color:MUTED,whiteSpace:"nowrap",flexShrink:0,marginLeft:"auto"}}>max {fmt(r.ceiling)}</span>}
                   </span>
-                  <span style={{fontSize:20,fontWeight:800,color:TEXT,fontFamily:"var(--mono)",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{fmt(r.actual)}</span>
-                  <span style={{fontSize:13,fontWeight:700,color:MUTED,fontFamily:"var(--mono)",textAlign:"right"}}>{!g?"":g.behind>0?`−${fmt(g.behind)}`:g.tiedLead?"tied":"lead"}</span>
+                  <span key={r.actual} style={{fontSize:20,fontWeight:800,color:TEXT,fontFamily:"var(--mono)",textAlign:"right",animation:"pop .45s ease-out"}}>{fmt(r.actual)}</span>
+                  <span style={{fontSize:14,fontWeight:700,color:MUTED,fontFamily:"var(--mono)",textAlign:"right"}}>{!g?"":g.behind>0?`−${fmt(g.behind)}`:g.tiedLead?"tied":"lead"}</span>
                 </div>
               );
             })}
@@ -1760,7 +1758,7 @@ export default function CupView({ user }) {
       {matchCelebration&&(
         <div style={{position:"fixed",inset:0,zIndex:1000,background:matchCelebration.color,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",animation:"celebFade 0.3s ease 1.2s forwards",pointerEvents:"none"}}>
           <div style={{fontSize:42,fontWeight:900,color:"#fff",fontFamily:"var(--mono)",letterSpacing:1.5,textAlign:"center",padding:"0 20px"}}>{matchCelebration.label}</div>
-          <div style={{fontSize:22,color:"rgba(255,255,255,0.85)",fontFamily:"var(--mono)",marginTop:10}}>{matchCelebration.sublabel}</div>
+          <div style={{fontSize:24,color:"rgba(255,255,255,0.85)",fontFamily:"var(--mono)",marginTop:10}}>{matchCelebration.sublabel}</div>
         </div>
       )}
 
@@ -1770,22 +1768,22 @@ export default function CupView({ user }) {
             live status + who you are. */}
         <div style={{display:"flex",alignItems:"center",gap:6,padding:"0 6px 0 2px"}}>
           {/* The iOS app has no browser back button, so give a way out to the cup list. */}
-          <button onClick={()=>nav("/")} aria-label="All cups" style={{background:"none",border:"none",color:MUTED,fontSize:26,lineHeight:1,cursor:"pointer",padding:0,display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}>‹</button>
+          <button onClick={()=>nav("/")} aria-label="All cups" style={{background:"none",border:"none",color:MUTED,fontSize:24,lineHeight:1,cursor:"pointer",padding:0,display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}>‹</button>
           {meta.logoUrl
             ? <img src={meta.logoUrl} alt="logo" style={{height:32,width:32,objectFit:"contain",borderRadius:4,flexShrink:0}}/>
             : <DormieMark size={34}/>}
           <div style={{flex:1,minWidth:0,fontSize:14,fontWeight:900,letterSpacing:1,color:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{meta.name}</div>
           {offlineQueue.length>0&&<div style={{fontSize:12,color:"#f39c12",fontFamily:"var(--mono)",fontWeight:700}}>⚡{offlineQueue.length}</div>}
-          {syncStatus==="synced"&&<div style={{fontSize:12,color:"#4caf50",fontFamily:"var(--mono)"}}>✓</div>}
+          {syncStatus==="synced"&&<div style={{fontSize:12,color:"var(--live)",fontFamily:"var(--mono)"}}>✓</div>}
           {pushSupported&&<button onClick={()=>togglePush(pushState!=="on")} aria-label={pushState==="on"?"Turn off notifications":"Turn on notifications"}
-            style={{fontSize:17,background:"none",border:"none",cursor:"pointer",padding:0,lineHeight:1,opacity:pushState==="on"?1:0.45,display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}>{pushState==="on"?"🔔":"🔕"}</button>}
-          <button onClick={toggle} aria-label={theme==="dark"?"Light mode":"Dark mode"} style={{fontSize:17,background:"none",border:"none",cursor:"pointer",padding:0,lineHeight:1,display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}>{theme==="dark"?"☀️":"🌙"}</button>
+            style={{fontSize:16,background:"none",border:"none",cursor:"pointer",padding:0,lineHeight:1,opacity:pushState==="on"?1:0.45,display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}>{pushState==="on"?"🔔":"🔕"}</button>}
+          <button onClick={toggle} aria-label={theme==="dark"?"Light mode":"Dark mode"} style={{fontSize:16,background:"none",border:"none",cursor:"pointer",padding:0,lineHeight:1,display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}>{theme==="dark"?"☀️":"🌙"}</button>
           {/* Admin lives behind a gear rather than a tab: tap again to go back to Standings. */}
           {isAdmin&&<button onClick={()=>{setTab(tab==="admin"?"scoreboard":"admin");setAdminSection(null);}} aria-label="Cup settings (admin)"
             style={{background:tab==="admin"?`${GOLD}26`:"none",border:"none",borderRadius:8,cursor:"pointer",padding:0,lineHeight:0,color:tab==="admin"?GOLD:"var(--muted2)",display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}><Icon name="gear" size={20}/></button>}
         </div>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"0 10px 6px 12px",minHeight:44}}>
-          <div style={{minWidth:0}}>{liveCount>0&&<div style={{fontSize:12,color:"#4caf50",fontWeight:700,letterSpacing:1,display:"flex",alignItems:"center",gap:6}}><span style={{animation:"pulse 2s infinite"}}>● {liveCount} LIVE</span>{lastUpdate&&<span style={{color:MUTED,fontWeight:600,letterSpacing:0}}>· updated {(()=>{const sec=Math.round((Date.now()-lastUpdate)/1000);return sec<45?"just now":sec<3600?`${Math.round(sec/60)}m ago`:`${Math.round(sec/3600)}h ago`;})()}</span>}</div>}</div>
+          <div style={{minWidth:0}}>{liveCount>0&&<div style={{fontSize:12,color:"var(--live)",fontWeight:700,letterSpacing:1,display:"flex",alignItems:"center",gap:6}}><span style={{animation:"pulse 2s infinite"}}>● {liveCount} LIVE</span>{lastUpdate&&<span style={{color:MUTED,fontWeight:600,letterSpacing:0}}>· updated {(()=>{const sec=Math.round((Date.now()-lastUpdate)/1000);return sec<45?"just now":sec<3600?`${Math.round(sec/60)}m ago`:`${Math.round(sec/3600)}h ago`;})()}</span>}</div>}</div>
           <button onClick={()=>setCurrentPlayer("")} aria-label="Switch player" style={{fontSize:12,minHeight:44,padding:"0 12px",background:`${playerTeamColor}22`,border:`1px solid ${playerTeamColor}55`,borderRadius:8,color:TEXT,cursor:"pointer",fontFamily:"var(--mono)",whiteSpace:"nowrap",flexShrink:0,maxWidth:"60%",overflow:"hidden",textOverflow:"ellipsis"}}>
             👤 {currentPlayer} ✕
           </button>
@@ -1820,7 +1818,7 @@ export default function CupView({ user }) {
               </div>
               <div style={{background:"var(--panel-c)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 10px",borderLeft:`1px solid ${BORDER}`,borderRight:`1px solid ${BORDER}`,flexShrink:0,minWidth:80}}>
                 {!st||st.state==="pending"?<div style={{fontSize:12,color:"var(--muted)",fontFamily:"var(--mono)",letterSpacing:1}}>NOT STARTED</div>:null}
-                {st?.state==="live"&&<><div style={{fontSize:12,color:"var(--muted)",fontFamily:"var(--mono)"}}>THRU {st.holesPlayed}</div><div style={{fontSize:18,fontWeight:900,color:"#fff",fontFamily:"var(--mono)",lineHeight:1}}>{!st.leader?"AS":`${st.up}UP`}</div><div style={{width:5,height:5,borderRadius:"50%",background:"#4caf50",marginTop:3,animation:"pulse 1.5s infinite"}}/></>}
+                {st?.state==="live"&&<><div style={{fontSize:12,color:"var(--muted)",fontFamily:"var(--mono)"}}>THRU {st.holesPlayed}</div><div style={{fontSize:20,fontWeight:900,color:"#fff",fontFamily:"var(--mono)",lineHeight:1}}>{!st.leader?"AS":`${st.up}UP`}</div><div style={{width:5,height:5,borderRadius:"50%",background:"#4caf50",marginTop:3,animation:"pulse 1.5s infinite"}}/></>}
                 {st?.state==="complete"&&<><div style={{fontSize:12,color:"var(--gold-text)",fontFamily:"var(--mono)",fontWeight:700}}>WIN</div><div style={{fontSize:14,fontWeight:900,color:"#fff",fontFamily:"var(--mono)"}}>{st.sublabel}</div></>}
                 {st?.state==="halved"&&<div style={{fontSize:12,fontWeight:900,color:"var(--muted-b)",fontFamily:"var(--mono)"}}>HALVED</div>}
                 {st?.state==="extra"&&<><div style={{fontSize:12,color:"var(--gold-text)",fontFamily:"var(--mono)",fontWeight:700}}>PLAYOFF</div><div style={{fontSize:12,fontWeight:900,color:"#fff",fontFamily:"var(--mono)"}}>{st.sublabel}</div></>}
@@ -1931,7 +1929,7 @@ export default function CupView({ user }) {
               <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:14,padding:"10px 12px",marginBottom:12}}>
                 <div style={{fontSize:12,color:MUTED,fontFamily:"var(--mono)",letterSpacing:1,marginBottom:6}}>ADMIN · CHOOSE A MATCH TO SCORE</div>
                 <select value={pickedMatch?adminPick:""} onChange={e=>setAdminPick(e.target.value||null)}
-                  style={{width:"100%",padding:"10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:13,outline:"none"}}>
+                  style={{width:"100%",padding:"10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:14,outline:"none"}}>
                   <option value="">{playerMatch?"My match":"Choose a match…"}</option>
                   {days.map((d,di)=>d.matches.length>0&&(
                     <optgroup key={di} label={d.label||`Day ${di+1}`}>
@@ -2006,7 +2004,7 @@ export default function CupView({ user }) {
                 <div style={{fontSize:12,color:MUTED,fontFamily:"var(--mono)",letterSpacing:1,marginBottom:10}}>CUP LOGO</div>
                 <div style={{display:"flex",gap:10,alignItems:"center",marginBottom:10}}>
                   <div style={{width:56,height:56,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0}}>
-                    {meta.logoUrl?<img src={meta.logoUrl} alt="logo" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:<div style={{fontSize:28}}>⛳</div>}
+                    {meta.logoUrl?<img src={meta.logoUrl} alt="logo" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:<div style={{fontSize:32}}>⛳</div>}
                   </div>
                   <div style={{flex:1,minWidth:0}}>
                     <label style={{display:"block",width:"100%",padding:"8px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:MUTED,fontSize:12,cursor:"pointer",textAlign:"center",marginBottom:6}}>
@@ -2034,7 +2032,7 @@ export default function CupView({ user }) {
                     <div style={{fontSize:12,color:MUTED,fontFamily:"var(--mono)",letterSpacing:1,marginBottom:8}}>INVITE</div>
                     {/* Code display */}
                     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
-                      <div style={{flex:1,padding:"12px 14px",background:CARD2,borderRadius:8,fontFamily:"var(--mono)",fontSize:26,fontWeight:900,color:"var(--gold-text)",letterSpacing:4,textAlign:"center"}}>{meta.inviteCode}</div>
+                      <div style={{flex:1,padding:"12px 14px",background:CARD2,borderRadius:8,fontFamily:"var(--mono)",fontSize:24,fontWeight:900,color:"var(--gold-text)",letterSpacing:4,textAlign:"center"}}>{meta.inviteCode}</div>
                       <button onClick={()=>navigator.clipboard?.writeText(meta.inviteCode)} style={{padding:"12px 14px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:"var(--gold-text)",fontSize:12,cursor:"pointer",fontWeight:700}}>Code</button>
                     </div>
                     {/* Share link */}
@@ -2060,7 +2058,7 @@ export default function CupView({ user }) {
                       <div style={{fontSize:12,color:MUTED,fontFamily:"var(--mono)",letterSpacing:1,flex:1}}>TEAM {ti+1}</div>
                       {teams.length>2&&(
                         <button onClick={()=>removeTeam(t)} title="Remove this team"
-                          style={{background:"none",border:"none",color:"#e74c3c",cursor:"pointer",fontSize:15,lineHeight:1,padding:0}}>×</button>
+                          style={{background:"none",border:"none",color:"#e74c3c",cursor:"pointer",fontSize:16,lineHeight:1,padding:0}}>×</button>
                       )}
                     </div>
                     <div style={{display:"flex",gap:8,marginBottom:10}}>
@@ -2068,13 +2066,13 @@ export default function CupView({ user }) {
                         <div style={{fontSize:12,color:MUTED,marginBottom:4,fontWeight:700}}>FULL NAME</div>
                         <input defaultValue={t.name}
                           onBlur={e=>saveTeam(ti,{name:e.target.value.trim()||t.name})}
-                          style={{width:"100%",padding:"7px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:13,outline:"none",boxSizing:"border-box"}}/>
+                          style={{width:"100%",padding:"7px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:14,outline:"none",boxSizing:"border-box"}}/>
                       </div>
                       <div style={{flex:1}}>
                         <div style={{fontSize:12,color:MUTED,marginBottom:4,fontWeight:700}}>NICKNAME</div>
                         <input defaultValue={t.short} maxLength={8} placeholder="auto"
                           onBlur={e=>saveTeam(ti,{short:e.target.value.trim()||autoShort(t.name,t.id)})}
-                          style={{width:"100%",padding:"7px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:13,outline:"none",boxSizing:"border-box",fontFamily:"var(--mono)",fontWeight:700}}/>
+                          style={{width:"100%",padding:"7px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:14,outline:"none",boxSizing:"border-box",fontFamily:"var(--mono)",fontWeight:700}}/>
                       </div>
                     </div>
                     <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
@@ -2100,7 +2098,7 @@ export default function CupView({ user }) {
                   <div style={{fontSize:12,color:MUTED,marginBottom:6,fontWeight:700}}>FIRST ROUND DATE</div>
                   <div style={{fontSize:12,color:MUTED,marginBottom:8,lineHeight:1.4}}>Day 1 of the cup. The app uses this to show the right day's scoreboard automatically.</div>
                   <input type="date" value={meta.startDate||""} onChange={async e=>await update(ref(db,`cups/${cupId}/meta`),{startDate:e.target.value||null})}
-                    style={{padding:"8px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:13,outline:"none",width:"100%",boxSizing:"border-box"}}/>
+                    style={{padding:"8px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:8,color:TEXT,fontSize:14,outline:"none",width:"100%",boxSizing:"border-box"}}/>
                 </div>
               </div>
 
@@ -2118,7 +2116,7 @@ export default function CupView({ user }) {
                   ].map(({label,icon,key})=>(
                     <button key={key} onClick={()=>setAdminSection(key)}
                       style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,padding:"14px 10px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:12,color:TEXT,fontSize:12,fontWeight:600,cursor:"pointer",textAlign:"center"}}>
-                      <span style={{fontSize:22}}>{icon}</span>
+                      <span style={{fontSize:24}}>{icon}</span>
                       <span style={{fontSize:12,color:MUTED,lineHeight:1.2}}>{label}</span>
                     </button>
                   ))}
@@ -2222,7 +2220,7 @@ export default function CupView({ user }) {
             if(gross===null) return <div style={{...box,fontSize:12,color:"var(--faint-b)"}}>·</div>;
             const d=gross-par;
             if(d<=-2) return <div style={{...box,borderRadius:"50%",border:"3px double #FFD700",fontWeight:900,color:"#FFD700"}}>{gross}</div>;
-            if(d===-1) return <div style={{...box,borderRadius:"50%",border:"1.5px solid #4caf50",fontWeight:900,color:"#4caf50"}}>{gross}</div>;
+            if(d===-1) return <div style={{...box,borderRadius:"50%",border:"1.5px solid #4caf50",fontWeight:900,color:"var(--live)"}}>{gross}</div>;
             if(d===0) return <div style={{...box,fontWeight:700,color:"var(--text)"}}>{gross}</div>;
             if(d===1) return <div style={{...box,borderRadius:3,background:"var(--bogey-bg)",fontWeight:700,color:"var(--bogey-ink)"}}>{gross}</div>;
             return <div style={{...box,borderRadius:3,background:"var(--double-bg)",fontWeight:900,color:"#fff"}}>{gross}</div>;

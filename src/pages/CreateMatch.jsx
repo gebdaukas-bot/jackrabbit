@@ -275,7 +275,7 @@ export default function CreateMatch({ user }) {
           style={{ background:"none", border:`1px solid ${BORDER}`, borderRadius:8, padding:"5px 10px", color:MUTED, fontSize:12, cursor:"pointer" }}>
           ← Back
         </button>
-        <div style={{ flex:1, textAlign:"center", fontSize:13, fontWeight:900, color:"var(--gold-text)", fontFamily:"var(--mono)", letterSpacing:1 }}>
+        <div style={{ flex:1, textAlign:"center", fontSize:14, fontWeight:900, color:"var(--gold-text)", fontFamily:"var(--mono)", letterSpacing:1 }}>
           {STEPS[step - 1].toUpperCase()}
         </div>
         <div style={{ display:"flex", gap:5 }}>
@@ -305,7 +305,7 @@ export default function CreateMatch({ user }) {
               <label style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 14px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:12, cursor:"pointer" }}>
                 <input type="checkbox" checked={allowExtraHoles} onChange={e => setAllowExtraHoles(e.target.checked)} style={{ width:18, height:18, accentColor:GOLD }}/>
                 <div>
-                  <div style={{ fontSize:13, fontWeight:700, color:TEXT }}>Play extra holes if tied</div>
+                  <div style={{ fontSize:14, fontWeight:700, color:TEXT }}>Play extra holes if tied</div>
                   <div style={{ fontSize:12, color:MUTED, marginTop:2 }}>If all square through 18, go to sudden death instead of halving the match</div>
                 </div>
               </label>
@@ -325,7 +325,7 @@ export default function CreateMatch({ user }) {
               </div>
             </div>
             <button onClick={() => setStep(2)} disabled={!namesOk}
-              style={{ padding:"16px", background:namesOk?`linear-gradient(135deg,${GOLD},${GOLD}88)`:"none", border:`1px solid ${namesOk?GOLD:BORDER}`, borderRadius:14, color:namesOk?"#000":MUTED, fontWeight:900, fontSize:15, cursor:namesOk?"pointer":"default", fontFamily:"var(--mono)", letterSpacing:1, opacity:namesOk?1:0.4 }}>
+              style={{ padding:"16px", background:namesOk?`linear-gradient(135deg,${GOLD},${GOLD}88)`:"none", border:`1px solid ${namesOk?GOLD:BORDER}`, borderRadius:14, color:namesOk?"#000":MUTED, fontWeight:900, fontSize:16, cursor:namesOk?"pointer":"default", fontFamily:"var(--mono)", letterSpacing:1, opacity:namesOk?1:0.4 }}>
               NEXT →
             </button>
           </div>
@@ -358,7 +358,7 @@ export default function CreateMatch({ user }) {
               </div>
             </div>
             <button onClick={() => setStep(3)}
-              style={{ marginTop:8, padding:"16px", background:`linear-gradient(135deg,${GOLD},${GOLD}88)`, border:"none", borderRadius:14, color:"#000", fontWeight:900, fontSize:15, cursor:"pointer", fontFamily:"var(--mono)", letterSpacing:1 }}>
+              style={{ marginTop:8, padding:"16px", background:`linear-gradient(135deg,${GOLD},${GOLD}88)`, border:"none", borderRadius:14, color:"#000", fontWeight:900, fontSize:16, cursor:"pointer", fontFamily:"var(--mono)", letterSpacing:1 }}>
               NEXT →
             </button>
           </div>
@@ -408,7 +408,7 @@ export default function CreateMatch({ user }) {
                     <div key={i} onClick={() => selectTee(i)}
                       style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 14px", background:sel?`${GOLD}18`:CARD2, border:`1px solid ${sel?GOLD:BORDER}`, borderRadius:10, cursor:"pointer", marginBottom:6 }}>
                       <div style={{ flex:1 }}>
-                        <div style={{ fontSize:13, fontWeight:700, color:sel?GOLD:TEXT }}>{tee.name}</div>
+                        <div style={{ fontSize:14, fontWeight:700, color:sel?GOLD:TEXT }}>{tee.name}</div>
                         <div style={{ fontSize:12, color:MUTED, fontFamily:"var(--mono)", marginTop:2 }}>
                           Rating {tee.rating} · Slope {tee.slope}{tee.yardage ? ` · ${tee.yardage} yds` : ""}
                         </div>
@@ -444,7 +444,7 @@ export default function CreateMatch({ user }) {
             )}
 
             {/* Scan button */}
-            <label style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"14px", background:scanned?"#0d2b0d":CARD2, border:`1px solid ${scanned?"#4caf50":BORDER}`, borderRadius:12, cursor:scanned||scanning?"default":"pointer", color:scanned?"#4caf50":scanning?MUTED:TEXT, fontWeight:700, fontSize:13 }}>
+            <label style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"14px", background:scanned?"#0d2b0d":CARD2, border:`1px solid ${scanned?"#4caf50":BORDER}`, borderRadius:12, cursor:scanned||scanning?"default":"pointer", color:scanned?"#4caf50":scanning?MUTED:TEXT, fontWeight:700, fontSize:14 }}>
               {scanning ? "SCANNING…" : scanned ? "✓ Course Imported" : "📷 Scan Scorecard"}
               <input type="file" accept="image/*" style={{ display:"none" }} disabled={scanning||scanned}
                 onChange={e => handleScan(e.target.files?.[0])}/>
@@ -481,7 +481,7 @@ export default function CreateMatch({ user }) {
             ))}
 
             {!step3Ok && (
-              <div style={{ fontSize:12, color:"#e67e22", fontFamily:"var(--mono)", textAlign:"center" }}>
+              <div style={{ fontSize:12, color:"var(--warn)", fontFamily:"var(--mono)", textAlign:"center" }}>
                 {!courseNameOk
                   ? (!courseName.trim() ? "Enter a course name to continue"
                     : courseName.trim().toLowerCase() === "unknown course" ? "Please enter the real course name"
@@ -490,7 +490,7 @@ export default function CreateMatch({ user }) {
               </div>
             )}
             <button onClick={handleCreate} disabled={creating || !step3Ok}
-              style={{ padding:"16px", background:step3Ok?`linear-gradient(135deg,${GOLD},${GOLD}88)`:"none", border:`1px solid ${step3Ok?GOLD:BORDER}`, borderRadius:14, color:step3Ok?"#000":MUTED, fontWeight:900, fontSize:15, cursor:(creating||!step3Ok)?"default":"pointer", letterSpacing:1, fontFamily:"var(--mono)", boxShadow:step3Ok?`0 4px 18px ${GOLD}33`:"none", marginTop:4, opacity:step3Ok?1:0.4 }}>
+              style={{ padding:"16px", background:step3Ok?`linear-gradient(135deg,${GOLD},${GOLD}88)`:"none", border:`1px solid ${step3Ok?GOLD:BORDER}`, borderRadius:14, color:step3Ok?"#000":MUTED, fontWeight:900, fontSize:16, cursor:(creating||!step3Ok)?"default":"pointer", letterSpacing:1, fontFamily:"var(--mono)", boxShadow:step3Ok?`0 4px 18px ${GOLD}33`:"none", marginTop:4, opacity:step3Ok?1:0.4 }}>
               {creating ? "CREATING..." : "START MATCH →"}
             </button>
           </div>
