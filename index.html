@@ -73,6 +73,7 @@
       .tabs-bottom { display: flex; }
       .tab-body { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
       .desk-only { display: none; }
+      @media (max-width: 359px) { .hide-narrow { display: none; } }
       @media (min-width: 900px) {
         .tabs-top { display: flex; }
         .tabs-bottom { display: none; }

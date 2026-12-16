@@ -207,7 +207,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
           <button onClick={onClose} aria-label="Back" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: "var(--muted2)", fontSize: 24, cursor: "pointer" }}>‹</button>
           <button onClick={() => goPos(posOf(hole) - 1)} disabled={posOf(hole) === 0} aria-label="Previous hole" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: posOf(hole) === 0 ? "var(--faint)" : TEXT, fontSize: 24, cursor: "pointer" }}>◀</button>
           <div style={{ flex: 1, textAlign: "center", minWidth: 0 }}>
-            <div style={{ fontSize: 24, fontWeight: 800, color: TEXT, lineHeight: 1.1 }}>Hole {hole + 1}</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: TEXT, lineHeight: 1.1, whiteSpace: "nowrap" }}>Hole {hole + 1}</div>
             <div style={{ fontSize: 14, color: MUTED, whiteSpace: "nowrap" }}>Par {holePar} · SI {holeHcp}{m0.teeTime ? ` · group ${m0.teeTime}` : ""}</div>
           </div>
           <button onClick={() => goPos(posOf(hole) + 1)} disabled={posOf(hole) >= reach} aria-label="Next hole" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: posOf(hole) >= reach ? "var(--faint)" : TEXT, fontSize: 24, cursor: "pointer" }}>▶</button>

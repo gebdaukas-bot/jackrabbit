@@ -190,12 +190,12 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
           <button onClick={onClose} aria-label="Back" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: "var(--muted2)", fontSize: 24, cursor: "pointer" }}>‹</button>
           <button onClick={() => goPos(posOf(hole) - 1)} disabled={posOf(hole) === 0} aria-label="Previous hole" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: posOf(hole) === 0 ? "var(--faint)" : TEXT, fontSize: 24, cursor: "pointer" }}>◀</button>
           <div style={{ flex: 1, textAlign: "center", minWidth: 0 }}>
-            <div style={{ fontSize: 24, fontWeight: 800, color: TEXT, lineHeight: 1.1 }}>Hole {hole + 1}{disputed && <span title="Flagged as disputed"> 🚩</span>}</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: TEXT, lineHeight: 1.1, whiteSpace: "nowrap" }}>Hole {hole + 1}{disputed && <span title="Flagged as disputed"> 🚩</span>}</div>
             <div style={{ fontSize: 14, color: MUTED, whiteSpace: "nowrap" }}>Par {holePar} · SI {holeHcp}{holeYardage ? ` · ${holeYardage} yd` : ""}</div>
           </div>
           <button onClick={() => goPos(posOf(hole) + 1)} disabled={posOf(hole) >= reach} aria-label="Next hole" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: posOf(hole) >= reach ? "var(--faint)" : TEXT, fontSize: 24, cursor: "pointer" }}>▶</button>
-          <button onClick={() => setShowHcp(true)} style={{ minHeight: 44, padding: "0 10px", background: "none", border: `1px solid ${BORDER}`, borderRadius: 8, color: "var(--gold-text)", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>HCP</button>
           <OverflowMenu items={[
+            { label: "Edit handicaps", onSelect: () => setShowHcp(true) },
             posInRotation > 0 && { label: `↩ Undo hole ${prevHole + 1}`, onSelect: handleUndo, confirm: { title: `UNDO HOLE ${prevHole + 1}?`, body: "Its scores are cleared and you go back to that hole.", cta: "Undo" } },
             match.scores[hole] != null && { label: disputed ? `Remove the 🚩 on hole ${hole + 1}` : `🚩 Flag hole ${hole + 1} as disputed`, onSelect: () => { const d = match.disputes || []; onSave({ ...match, disputes: disputed ? d.filter(h => h !== hole) : [...d, hole] }); } },
             !isComplete && { label: "End match early", danger: true, onSelect: () => setShowEndEarly(true) },

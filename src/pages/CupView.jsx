@@ -1723,11 +1723,15 @@ export default function CupView({ user }) {
               return (
                 <div key={r.team.id} style={{display:"grid",gridTemplateColumns:"20px 1fr 52px 64px",alignItems:"center",columnGap:8,minHeight:40,borderTop:`1px solid ${BORDER}`}}>
                   <span style={{fontSize:14,fontWeight:700,color:MUTED,fontFamily:"var(--mono)"}}>{anyScore?rank:"–"}</span>
-                  <span style={{display:"flex",alignItems:"center",gap:8,minWidth:0}}>
-                    <span style={{width:4,height:22,borderRadius:2,background:r.team.colorDisp,flexShrink:0}}/>
-                    <span style={{fontSize:16,fontWeight:700,color:g?.out?MUTED:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{r.team.name}</span>
-                    {tag&&<span style={{fontSize:12,fontWeight:800,color:tag.c,letterSpacing:0.5,flexShrink:0}}>{tag.t}</span>}
-                    {!winner&&r.ceiling>r.actual&&<span style={{fontSize:12,color:MUTED,whiteSpace:"nowrap",flexShrink:0,marginLeft:"auto"}}>max {fmt(r.ceiling)}</span>}
+                  <span style={{display:"flex",alignItems:"center",gap:8,minWidth:0,padding:"4px 0"}}>
+                    <span style={{width:4,alignSelf:"stretch",borderRadius:2,background:r.team.colorDisp,flexShrink:0}}/>
+                    <span style={{minWidth:0}}>
+                      <span style={{display:"block",fontSize:16,fontWeight:700,color:g?.out?MUTED:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.team.name}</span>
+                      {(tag||(!winner&&r.ceiling>r.actual))&&<span style={{display:"block",fontSize:12,color:MUTED,whiteSpace:"nowrap"}}>
+                        {tag&&<span style={{fontWeight:800,color:tag.c,letterSpacing:0.5,marginRight:6}}>{tag.t}</span>}
+                        {!winner&&r.ceiling>r.actual&&`max ${fmt(r.ceiling)}`}
+                      </span>}
+                    </span>
                   </span>
                   <span key={r.actual} style={{fontSize:20,fontWeight:800,color:TEXT,fontFamily:"var(--mono)",textAlign:"right",animation:"pop .45s ease-out"}}>{fmt(r.actual)}</span>
                   <span style={{fontSize:14,fontWeight:700,color:MUTED,fontFamily:"var(--mono)",textAlign:"right"}}>{!g?"":g.behind>0?`−${fmt(g.behind)}`:g.tiedLead?"tied":"lead"}</span>
@@ -1783,7 +1787,7 @@ export default function CupView({ user }) {
             style={{background:tab==="admin"?`${GOLD}26`:"none",border:"none",borderRadius:8,cursor:"pointer",padding:0,lineHeight:0,color:tab==="admin"?GOLD:"var(--muted2)",display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}><Icon name="gear" size={20}/></button>}
         </div>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"0 10px 6px 12px",minHeight:44}}>
-          <div style={{minWidth:0}}>{liveCount>0&&<div style={{fontSize:12,color:"var(--live)",fontWeight:700,letterSpacing:1,display:"flex",alignItems:"center",gap:6}}><span style={{animation:"pulse 2s infinite"}}>● {liveCount} LIVE</span>{lastUpdate&&<span style={{color:MUTED,fontWeight:600,letterSpacing:0}}>· updated {(()=>{const sec=Math.round((Date.now()-lastUpdate)/1000);return sec<45?"just now":sec<3600?`${Math.round(sec/60)}m ago`:`${Math.round(sec/3600)}h ago`;})()}</span>}</div>}</div>
+          <div style={{minWidth:0}}>{liveCount>0&&<div style={{fontSize:12,color:"var(--live)",fontWeight:700,letterSpacing:1,display:"flex",alignItems:"center",gap:6}}><span style={{animation:"pulse 2s infinite",whiteSpace:"nowrap"}}>● {liveCount} LIVE</span>{lastUpdate&&<span className="hide-narrow" style={{color:MUTED,fontWeight:600,letterSpacing:0}}>· updated {(()=>{const sec=Math.round((Date.now()-lastUpdate)/1000);return sec<45?"just now":sec<3600?`${Math.round(sec/60)}m ago`:`${Math.round(sec/3600)}h ago`;})()}</span>}</div>}</div>
           <button onClick={()=>setCurrentPlayer("")} aria-label="Switch player" style={{fontSize:12,minHeight:44,padding:"0 12px",background:`${playerTeamColor}22`,border:`1px solid ${playerTeamColor}55`,borderRadius:8,color:TEXT,cursor:"pointer",fontFamily:"var(--mono)",whiteSpace:"nowrap",flexShrink:0,maxWidth:"60%",overflow:"hidden",textOverflow:"ellipsis"}}>
             👤 {currentPlayer} ✕
           </button>
