@@ -1834,33 +1834,6 @@ export default function CupView({ user }) {
         {/* SCOREBOARD TAB */}
         {tab==="scoreboard"&&(
           <div>
-            {/* The way into scoring for anyone playing today: one obvious button
-                instead of knowing to tap your own match card. */}
-            {playerMatch&&playerMatch.dayIdx===autoDayIdx&&canEdit(playerMatch.dayIdx,playerMatch.matchId)&&(()=>{
-              const d=days[playerMatch.dayIdx];
-              const m=d?.matches.find(x=>x.id===playerMatch.matchId);
-              if (!m) return null;
-              const round=d.rounds?.[m.roundIdx??0];
-              const sides=cupSidesOf(m);
-              const st=computeMatchStatus(m.scores,sides.teamAShort,sides.teamBShort,m.startHole||0,round?.totalHoles||18);
-              const companion=m.companionId?d.matches.find(x=>x.id===m.companionId):null;
-              const cst=companion?computeMatchStatus(companion.scores,undefined,undefined,companion.startHole||0,round?.totalHoles||18):null;
-              const final=["complete","halved"].includes(st.state)&&(!cst||["complete","halved"].includes(cst.state));
-              const opp=[m.player1a,m.player1b].includes(currentPlayer)?[m.player2a,m.player2b]:[m.player1a,m.player1b];
-              const sub=st.state==="pending"?`${m.teeTime?`Tee ${m.teeTime} · `:""}vs ${opp.filter(Boolean).join(" & ")}`
-                :final?"Your match is final. You can still add scores."
-                :`Thru ${st.holesPlayed} · ${st.leader?`${st.up} up`:"all square"} · tap to enter the next hole`;
-              return (
-                <button onClick={()=>openForScoring(playerMatch.dayIdx,playerMatch.matchId)}
-                  style={{width:"100%",marginBottom:12,padding:final?"10px 14px":"14px",background:final?CARD:`linear-gradient(135deg,${GOLD},${GOLD}cc)`,border:final?`1px solid ${BORDER}`:"none",borderRadius:14,cursor:"pointer",textAlign:"left",display:"flex",alignItems:"center",gap:10,boxShadow:final?"none":`0 4px 18px ${GOLD}44`}}>
-                  <div style={{flex:1,minWidth:0}}>
-                    <div style={{fontSize:final?12:15,fontWeight:900,color:final?"var(--gold-text)":"var(--on-gold)",fontFamily:"var(--mono)",letterSpacing:1}}>{final?"OPEN YOUR SCORECARD":st.state==="pending"?"START SCORING YOUR MATCH":"SCORE YOUR MATCH"}</div>
-                    <div style={{fontSize:11,color:final?MUTED:"var(--on-gold)",opacity:final?1:0.8,marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sub}</div>
-                  </div>
-                  <div style={{fontSize:20,fontWeight:900,color:final?"var(--gold-text)":"var(--on-gold)"}}>→</div>
-                </button>
-              );
-            })()}
             {days.length>1&&<div style={{display:"flex",gap:6,marginBottom:12}}>
               {days.map((d,i)=>(
                 <button key={i} onClick={()=>setBoardDayOverride(i)}
