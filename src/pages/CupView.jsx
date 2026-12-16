@@ -124,8 +124,9 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
   const hcpKeys = isSingles ? ["hcp1a","hcp2a"] : ["hcp1a","hcp1b","hcp2a","hcp2b"];
   const lowHcp = Math.min(...hcpKeys.map(k => Math.round(Number(match[k]) || 0)));
   const strokesOf = k => Math.round(Number(match[k]) || 0) - lowHcp;
-  // A scramble side plays one ball off its team strokes (hcp1a / hcp2a), shown
-  // like anyone else's strokes: in brackets after the side's last name.
+  // Every player shows their strokes in brackets, (0) included. A scramble side
+  // plays one ball off its team strokes (hcp1a / hcp2a), so both its players
+  // show that number.
   const scr = side => { const a = Math.round(Number(match.hcp1a) || 0), b = Math.round(Number(match.hcp2a) || 0); return (side === "A" ? a : b) - Math.min(a, b); };
   const sideStrokes = (k, side) => isScramble ? scr(side) : strokesOf(k);
   const format = match.format || round?.format;
@@ -190,11 +191,11 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
           {sideLabel(teamAShort, aWin||aLeading ? aNameColor : teamAColorDisp, "left")}
           <div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
             <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{match.player1a}</div>
-            {!isScramble&&strokesOf("hcp1a")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({strokesOf("hcp1a")})</span>}
+            <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1a","A")})</span>
           </div>
           {!isSingles&&<div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
             <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{match.player1b}</div>
-            {sideStrokes("hcp1b","A")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1b","A")})</span>}
+            <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1b","A")})</span>
           </div>}
         </div>
         <div style={{ background:badgeBg, width:64, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"4px", flexShrink:0, position:"relative" }}>
@@ -205,11 +206,11 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
         <div style={{ flex:1, background:bBg, padding:"10px 10px", display:"flex", flexDirection:"column", alignItems:"flex-end", minWidth:0 }}>
           {sideLabel(teamBShort, bWin||bLeading ? bNameColor : teamBColorDisp, "right")}
           <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden"}}>
-            {!isScramble&&strokesOf("hcp2a")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({strokesOf("hcp2a")})</span>}
+            <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2a","B")})</span>
             <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{match.player2a}</div>
           </div>
           {!isSingles&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden"}}>
-            {sideStrokes("hcp2b","B")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2b","B")})</span>}
+            <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2b","B")})</span>
             <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{match.player2b}</div>
           </div>}
         </div>
@@ -225,22 +226,22 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
         {sideLabel(teamAShort, aWin||aLeading ? aNameColor : teamAColorDisp, "left")}
         <div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
           <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{match.player1a}</div>
-          {!isScramble&&strokesOf("hcp1a")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({strokesOf("hcp1a")})</span>}
+          <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1a","A")})</span>
         </div>
         {!isSingles&&<div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
           <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{match.player1b}</div>
-          {sideStrokes("hcp1b","A")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1b","A")})</span>}
+          <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1b","A")})</span>
         </div>}
       </div>
       {liveBadge}
       <div style={{ flex:1, background:bBg, padding:"10px 10px", display:"flex", flexDirection:"column", alignItems:"flex-end", minWidth:0 }}>
         {sideLabel(teamBShort, bWin||bLeading ? bNameColor : teamBColorDisp, "right")}
         <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden"}}>
-          {!isScramble&&strokesOf("hcp2a")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({strokesOf("hcp2a")})</span>}
+          <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2a","B")})</span>
           <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{match.player2a}</div>
         </div>
         {!isSingles&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden"}}>
-          {sideStrokes("hcp2b","B")>0&&<span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2b","B")})</span>}
+          <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2b","B")})</span>
           <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{match.player2b}</div>
         </div>}
       </div>
