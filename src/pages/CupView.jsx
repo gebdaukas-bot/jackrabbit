@@ -1478,7 +1478,11 @@ export default function CupView({ user }) {
   // cupSidesOf(match) instead, so each match shows its own pairing's colors.
   const cup = cupSidesOf(null);
 
-  const isAdmin = user?.uid===meta.createdBy || (meta.adminPlayers||[]).includes(currentPlayer);
+  // Admin goes with the player you're signed in as: the cup's admin list (the
+  // creator's own player is added to it when the cup is made). Only a cup with
+  // no list falls back to whoever created it.
+  const adminList = meta.adminPlayers || [];
+  const isAdmin = adminList.length ? adminList.includes(currentPlayer) : user?.uid===meta.createdBy;
   const allPlayers = days.flatMap(d=>d.matches.flatMap(m=>[m.player1a,m.player1b,m.player2a,m.player2b].filter(Boolean)));
   const uniquePlayers = cupPlayers.length>0 ? cupPlayers.map(p=>p.name) : [...new Set(allPlayers)];
 
