@@ -84,3 +84,25 @@ test("scorecards rank by score to par, not holes played", () => {
   ]);
   assert.deepEqual(r.map(x => [x.name, x.pos]), [["Short", "1"], ["Even A", "T2"], ["Even B", "T2"], ["Long", "4"]]);
 });
+
+// Home: a cup whose dates have passed but never finished is Past, "Unfinished"
+test("unfinished cups past their dates go in Past, marked Unfinished, missing scores and all", () => {
+  const cup = {
+    meta: { startDate: "2026-12-12", teams: [{ id: "A", name: "CBS" }, { id: "B", name: "HBS" }] },
+    days: [{ label: "Friday", rounds: [{}] }, { label: "Saturday", rounds: [{}] }, { label: "Sunday", rounds: [{}] }],
+    matches: { m1101: {}, m1102: {} },
+    scores: { m1101: { scores: ["A", null, "B"] } }, // a gap: counts as live while the cup is on
+  };
+  const at = s => new Date(`${s}T12:00:00`).getTime();
+  const during = summarizeCup(cup, at("2026-12-14")); // the last day
+  assert.equal(during.unfinished, false);
+  assert.equal(during.past, false);
+  assert.equal(during.live, 1);
+  const after = summarizeCup(cup, at("2026-12-15"));
+  assert.equal(after.unfinished, true);
+  assert.equal(after.past, true);
+  assert.equal(after.status, "Unfinished");
+  // No date set: never assumed to be over.
+  const undated = summarizeCup({ ...cup, meta: { ...cup.meta, startDate: undefined } }, at("2030-01-01"));
+  assert.equal(undated.past, false);
+});

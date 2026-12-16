@@ -123,9 +123,10 @@ function clockTime(t) {
   return (t || "").replace(/\s*[ap]\.?m\.?$/i, "");
 }
 
-// Strokes received, as on a scorecard: "+4", or "0" for none.
+// Strokes received, in brackets: "(4)", "(0)" for none. Not "+4", which in
+// golf reads as a plus handicap. Each board explains the brackets once.
 function fmtStrokes(n) {
-  return n > 0 ? `+${n}` : "0";
+  return `(${n > 0 ? n : 0})`;
 }
 
 function shortName(n) {
@@ -362,6 +363,10 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupSc
               if (!teePairStarts(roundMatches, i)) return <Fragment key={m.id}>{card(m, i, false)}{detail(m)}</Fragment>;
               return <Fragment key={m.id}><TeePair time={m.teeTime}>{card(m, i, true)}{card(roundMatches[i+1], i+1, false)}</TeePair>{detail(m)}{detail(roundMatches[i+1])}</Fragment>;
             })}
+            {/* What the bracketed numbers are, once per board. */}
+            {ri===rounds.length-1&&day.matches.length>0&&(
+              <div style={{ padding:"6px 10px", fontSize:12, color:"var(--muted)", textAlign:"right", borderTop:`1px solid ${BORDER}` }}>(4) = strokes received</div>
+            )}
             {/* Side contests for this round and who leads them. */}
             {["ld","ctp"].some(t=>round.contests?.[t]!=null)&&(
               <div style={{ display:"flex", gap:6, padding:"8px", borderTop:`1px solid ${BORDER}`, background:"var(--panel-d)" }}>
@@ -1419,7 +1424,9 @@ export default function CupView({ user }) {
   const ptsOf = id => teamRows.find(r=>r.team.id===id) || { actual:0, proj:0, ceiling:0 };
   // With 3+ teams there's no single number to win: each row says how far it is
   // behind the leader, and the leader shows CLINCHED once nobody can catch it.
-  const gaps = teamRows.length>2 ? leaderGaps(teamRows) : {};
+  // Leader / behind / clinched only mean something once a score is in.
+  const anyScore = days.some(d=>d.matches.some(m=>(m.scores||[]).some(v=>v!=null)));
+  const gaps = teamRows.length>2&&anyScore ? leaderGaps(teamRows) : {};
   const teamColorOf = id => teams.find(t=>t.id===id)?.colorDisp || MUTED;
 
   const totalMatches = days.reduce((s,d)=>s+d.matches.length,0);

@@ -8,7 +8,18 @@ import { isLiveState } from "./board.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export function summarizeCup(cup) {
+// The cup's last day as "YYYY-MM-DD": the first round date plus one day per
+// further day. null when the cup has no date set.
+export function lastDayOf(meta, dayCount) {
+  if (!meta?.startDate || !/^\d{4}-\d{2}-\d{2}$/.test(meta.startDate)) return null;
+  const [y, m, d] = meta.startDate.split("-").map(Number);
+  const end = new Date(Date.UTC(y, m - 1, d + Math.max(0, (dayCount || 1) - 1)));
+  return end.toISOString().slice(0, 10);
+}
+
+const localDay = now => { const t = new Date(now); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+
+export function summarizeCup(cup, now = Date.now()) {
   if (!cup?.meta) return null;
   const teams = getTeams(cup.meta);
   const days = assembleDays(cup.days, cup.matches, cup.scores);
@@ -38,15 +49,22 @@ export function summarizeCup(cup) {
   const created = cup.meta.createdAt ? new Date(cup.meta.createdAt) : null;
   const when = created ? `${MONTHS[created.getMonth()]} ${created.getFullYear()}` : null;
 
+  // Its dates have passed but it never finished (scores missing, matches never
+  // entered): it belongs with the past cups, flagged as unfinished.
+  const lastDay = lastDayOf(cup.meta, days.length);
+  const unfinished = !finished && !!lastDay && localDay(now) > lastDay;
+
   let status;
-  if (cup.meta.eventType === "live_match") status = finished ? "Final" : started ? "In progress" : "Not started";
+  if (unfinished) status = "Unfinished";
+  else if (cup.meta.eventType === "live_match") status = finished ? "Final" : started ? "In progress" : "Not started";
   else if (finished) status = winner ? `${winner.name} won` : "Final";
   else if (!started) status = days.length ? `${days.length} day${days.length === 1 ? "" : "s"} · not started` : "Not started";
   else status = `Day ${currentDay + 1} of ${days.length}${days[currentDay]?.label ? ` · ${days[currentDay].label.split(/\s+[—-]\s+/)[0]}` : ""}`;
 
   return {
     rows, // standings, best first: { team, actual, proj }
-    teams, live, finished, started, status,
+    teams, live, finished, started, status, unfinished,
+    past: finished || unfinished,
     place: [course && course !== "TBD" ? course : null, when].filter(Boolean).join(" · "),
   };
 }

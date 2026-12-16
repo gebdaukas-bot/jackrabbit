@@ -48,8 +48,8 @@ export default function Home({ user }) {
 
   // The cup worth putting front and centre: one with matches live now, else the
   // newest one that isn't finished yet.
-  const featured = cups.find(c => summaries[c.id]?.live > 0)
-    || cups.find(c => summaries[c.id] && !summaries[c.id].finished);
+  const featured = cups.find(c => summaries[c.id]?.live > 0 && !summaries[c.id].past)
+    || cups.find(c => summaries[c.id] && !summaries[c.id].past);
 
   const handleDelete = async (cupId) => {
     await set(ref(db, `users/${user.uid}/cups/${cupId}`), null);
@@ -158,9 +158,9 @@ export default function Home({ user }) {
             </div>
           </>
         ) : (
-          [["LIVE", c => summaries[c.id]?.live > 0],
-           ["UPCOMING", c => !summaries[c.id] || (!summaries[c.id].live && !summaries[c.id].finished)],
-           ["PAST", c => summaries[c.id]?.finished && !summaries[c.id]?.live]].map(([label, test]) => {
+          [["LIVE", c => summaries[c.id]?.live > 0 && !summaries[c.id].past],
+           ["UPCOMING", c => !summaries[c.id] || (!summaries[c.id].live && !summaries[c.id].past)],
+           ["PAST", c => summaries[c.id]?.past]].map(([label, test]) => {
             const list = cups.filter(c => c.id !== featured?.id && test(c));
             if (!list.length) return null;
             return (
@@ -268,7 +268,7 @@ function CupCardBody({ cup, sum }) {
   return (
     <>
       <div style={{ fontSize: 12, color: sum.live ? "#4caf50" : MUTED2, fontFamily: "var(--mono)", marginBottom: 6, fontWeight: 700 }}>
-        {sum.live > 0 && <LiveDot />}{sum.live > 0 ? `${sum.live} LIVE · ` : ""}{sum.status}
+        {sum.live > 0 && !sum.past && <LiveDot />}{sum.live > 0 && !sum.past ? `${sum.live} LIVE · ` : ""}{sum.unfinished ? <span style={{ color: "#e67e22" }}>Unfinished</span> : sum.status}
       </div>
       {cup.eventType !== "live_match" && <ScoreLine sum={sum} />}
       {sum.place && <div style={{ fontSize: 12, color: MUTED, marginTop: 6 }}>{sum.place}</div>}
