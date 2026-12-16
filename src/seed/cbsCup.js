@@ -25,8 +25,8 @@ const meta = {
 
 const days = [
   {
-    label: "Friday — Fourballs",
-    format: "Fourballs",
+    label: "Friday — Best Ball",
+    format: "2v2 Best Ball",
     course: {
       name: "Wild Dunes — Links Course",
       par: [5,4,4,3,5,4,4,3,4, 4,4,3,4,5,4,3,4,3],
@@ -34,8 +34,8 @@ const days = [
     },
   },
   {
-    label: "Saturday — Fourballs",
-    format: "Fourballs",
+    label: "Saturday — Best Ball",
+    format: "2v2 Best Ball",
     course: {
       name: "Wild Dunes — Harbor Course",
       par: [5,4,3,4,3,4,3,5,5, 4,3,4,3,5,4,3,4,4],

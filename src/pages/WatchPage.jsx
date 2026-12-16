@@ -1,3 +1,4 @@
+import { bestBallWording } from "../utils/labels";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { db, ref, onValue } from "../firebase";
@@ -24,7 +25,7 @@ export default function WatchPage() {
       if (!snap.exists()) { setNotFound(true); return; }
       setMeta(snap.val());
     });
-    const unsubDays = onValue(ref(db, `cups/${cupId}/days/0`), snap => { if (snap.exists()) setDay(snap.val()); });
+    const unsubDays = onValue(ref(db, `cups/${cupId}/days/0`), snap => { if (snap.exists()) setDay(bestBallWording(snap.val())); });
     const unsubMatches = onValue(ref(db, `cups/${cupId}/matches/m1101`), snap => {
       if (snap.exists()) setMatch(m => ({ ...(m || {}), id: 1101, roundIdx: 0, ...snap.val() }));
     });

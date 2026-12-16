@@ -191,7 +191,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
   };
 
   return (
-    <div style={{ position: "fixed", inset: 0, top: "env(safe-area-inset-top)", bottom: "env(safe-area-inset-bottom)", background: BG, zIndex: 200, display: "flex", flexDirection: "column", overflowY: "auto" }}>
+    <div style={{ position: "fixed", inset: 0, top: "env(safe-area-inset-top)", bottom: "env(safe-area-inset-bottom)", maxWidth: 900, margin: "0 auto", background: BG, zIndex: 200, display: "flex", flexDirection: "column", overflowY: "auto" }}>
       <HoleToast items={toast} onDone={() => setToast(null)} />
       {showEndEarly && (
         <div style={{ position: "fixed", inset: 0, background: "#000000cc", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>

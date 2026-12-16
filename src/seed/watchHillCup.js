@@ -17,11 +17,11 @@ const blankCourse = { name: "TBD", par: Array(18).fill(4), hcp: Array.from({leng
 
 const days = [
   {
-    label: "Wednesday PM — Fourballs",
+    label: "Wednesday PM — Best Ball",
     rounds: [{ format: "2v2 Best Ball", course: blankCourse }],
   },
   {
-    label: "Thursday AM — Fourballs",
+    label: "Thursday AM — Best Ball",
     rounds: [{ format: "2v2 Best Ball", course: blankCourse }],
   },
   {
@@ -38,7 +38,7 @@ const days = [
 // All single-round days → roundIdx=0 → prefix *1100 + matchNum
 // Day 0 → m1101..  Day 1 → m2101..  Day 2 → m3101..  Day 3 → m4101..
 const matches = {
-  // ── Wednesday PM: Fourballs ─────────────────────────────────────────────
+  // ── Wednesday PM: Best Ball ─────────────────────────────────────────────
   m1101: { teeTime:"", format:"2v2 Best Ball",
     player1a:"Gabe Tishman",     hcp1a:5,  player1b:"Tyler Tam",           hcp1b:7,
     player2a:"Tony Reiser",      hcp2a:14, player2b:"Russell Seeger",      hcp2b:30, companionId:null },
@@ -49,7 +49,7 @@ const matches = {
     player1a:"Hunter Roggekamp", hcp1a:11, player1b:"Sushil Bhandaru",     hcp1b:19,
     player2a:"Colin Bailey",     hcp2a:7,  player2b:"Jake Coran",          hcp2b:18, companionId:null },
 
-  // ── Thursday AM: Fourballs ──────────────────────────────────────────────
+  // ── Thursday AM: Best Ball ──────────────────────────────────────────────
   m2101: { teeTime:"", format:"2v2 Best Ball",
     player1a:"Raman Ananthanpillai", hcp1a:22, player1b:"Clark Sammartino",hcp1b:25,
     player2a:"Colin Bailey",     hcp2a:7,  player2b:"Tony Reiser",         hcp2b:14, companionId:null },

@@ -65,6 +65,9 @@
         --double-bg: #a8461f; --double-ink: #9a3d17;
         --bg-grad: linear-gradient(135deg,#f4f6f9 0%,#eaf3ee 25%,#eef2f9 50%,#edf4ea 75%,#f4f6f9 100%);
       }
+      /* On a desktop the app reads as a column, not a stretched phone: content
+         caps at 900px and centers (full-screen panels do the same in JS). */
+      #root { max-width: 900px; margin: 0 auto; }
       /* Two type families: the system sans for names and text, a monospace for
          labels and numbers. Buttons and inputs don't inherit fonts by default. */
       :root { --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }

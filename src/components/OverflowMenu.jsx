@@ -19,7 +19,7 @@ export default function OverflowMenu({ items }) {
       {open && (
         <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 290 }}>
           <div onClick={e => e.stopPropagation()} role="menu"
-            style={{ position: "fixed", top: "calc(env(safe-area-inset-top) + 64px)", right: 12, minWidth: 220, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 12, boxShadow: "0 10px 30px #0008", overflow: "hidden" }}>
+            style={{ position: "fixed", top: "calc(env(safe-area-inset-top) + 64px)", right: "max(12px, calc((100vw - 900px) / 2 + 12px))", minWidth: 220, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 12, boxShadow: "0 10px 30px #0008", overflow: "hidden" }}>
             {shown.map((it, i) => (
               <button key={i} role="menuitem" onClick={() => pick(it)}
                 style={{ display: "block", width: "100%", minHeight: 48, padding: "0 16px", textAlign: "left", background: "none", border: "none", borderTop: i ? `1px solid ${BORDER}` : "none", color: it.danger ? "#e74c3c" : TEXT, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>

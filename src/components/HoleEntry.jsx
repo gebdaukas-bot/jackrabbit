@@ -149,7 +149,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
       ].map(p => ({ ...p, strokes: str(p.hcp) })).filter(e => e.strokes > 0);
 
   return (
-    <div style={{ position: "fixed", inset: 0, top: "env(safe-area-inset-top)", bottom: "env(safe-area-inset-bottom)", background: BG, zIndex: 200, display: "flex", flexDirection: "column", overflowY: "auto" }}>
+    <div style={{ position: "fixed", inset: 0, top: "env(safe-area-inset-top)", bottom: "env(safe-area-inset-bottom)", maxWidth: 900, margin: "0 auto", background: BG, zIndex: 200, display: "flex", flexDirection: "column", overflowY: "auto" }}>
       <HoleToast items={toast} onDone={() => setToast(null)} />
       {showHcp && (
         <HcpModal match={match} isSingles={isSingles} teamAColor={teamAColor} teamBColor={teamBColor}

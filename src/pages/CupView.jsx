@@ -20,6 +20,7 @@ import { CONTEST_LABEL, contestKey, contestsOnHole, fmtFeet } from "../utils/con
 import Icon, { DormieMark } from "../components/Icon";
 import CopyField from "../components/CopyField";
 import { countLive, leaderGaps, rankPlayers } from "../utils/board";
+import { bestBallWording } from "../utils/labels";
 import ReportProblem from "../components/ReportProblem";
 import { courseLabel, BUILT_IN_COURSES } from "../utils/courses";
 import confetti from "canvas-confetti";
@@ -1013,6 +1014,8 @@ export default function CupView({ user }) {
   const [activeGroup, setActiveGroup] = useState(null);
   // The match opened on Standings to show its hole-by-hole card below it.
   const [expandedMatch, setExpandedMatch] = useState(null);
+  // "Who are you?" search box.
+  const [whoQuery, setWhoQuery] = useState("");
   // Standings filter: "all", "live", or a team id.
   const [boardFilter, setBoardFilter] = useState("all");
   // The match an admin picked to score in My Match, as "dayIdx:matchId".
@@ -1062,7 +1065,7 @@ export default function CupView({ user }) {
     const unsub = onValue(ref(db,`cups/${cupId}/days`),snap=>{
       if (!snap.exists()) return;
       const rawDays = snap.val();
-      const dayArr = Array.isArray(rawDays)?rawDays:Object.values(rawDays);
+      const dayArr = (Array.isArray(rawDays)?rawDays:Object.values(rawDays)).map(bestBallWording);
       setDays(prev=>{
         const base = dayArr.map((d,di)=>({
           ...(prev[di]||{matches:[]}),
@@ -1589,16 +1592,40 @@ export default function CupView({ user }) {
             </div>
           </div>
           <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:18,padding:24}}>
-            <div style={{fontSize:13,color:MUTED,marginBottom:16,textAlign:"center"}}>Who are you?</div>
-            <div style={{display:"flex",flexDirection:"column",gap:8}}>
-              {uniquePlayers.map(name=>(
+            <div style={{fontSize:14,color:MUTED,marginBottom:12,textAlign:"center"}}>Who are you?</div>
+            {(()=>{
+              // The account's own name, if it matches a player, goes first.
+              const norm=x=>(x||"").toLowerCase().replace(/[^a-z ]/g,"").trim();
+              const acct=norm(user?.displayName);
+              const acctParts=acct.split(/\s+/).filter(Boolean);
+              const suggested=acct?uniquePlayers.find(n=>norm(n)===acct)||(acctParts.length>1?uniquePlayers.find(n=>acctParts.every(w=>norm(n).split(/\s+/).includes(w))):null):null;
+              const q=norm(whoQuery);
+              const shown=uniquePlayers.filter(n=>!q||norm(n).includes(q));
+              const teamOfName=Object.fromEntries(cupPlayers.map(p=>[p.name,p.team]));
+              const groups=[...teams.map(t=>({key:t.id,label:t.name,color:t.colorDisp,names:shown.filter(n=>teamOfName[n]===t.id)})),
+                {key:"_",label:cupPlayers.length?"Other":null,names:shown.filter(n=>!teams.some(t=>t.id===teamOfName[n]))}].filter(g=>g.names.length);
+              const btn=(name,hl)=>(
                 <button key={name} onClick={()=>setCurrentPlayer(name)}
-                  style={{padding:"12px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,color:TEXT,fontSize:14,fontWeight:600,cursor:"pointer",textAlign:"left"}}>
-                  {name}
+                  style={{minHeight:44,padding:"0 12px",background:hl?`${GOLD}26`:CARD2,border:`1px solid ${hl?GOLD:BORDER}`,borderRadius:10,color:TEXT,fontSize:14,fontWeight:hl?800:600,cursor:"pointer",textAlign:"left"}}>
+                  {hl?`Continue as ${name} →`:name}
                 </button>
-              ))}
-            </div>
-            <button onClick={()=>nav("/")} style={{width:"100%",marginTop:16,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"}}>← Back to home</button>
+              );
+              return (<>
+                {suggested&&!q&&<div style={{display:"flex",flexDirection:"column",marginBottom:12}}>{btn(suggested,true)}</div>}
+                {uniquePlayers.length>6&&(
+                  <input value={whoQuery} onChange={e=>setWhoQuery(e.target.value)} placeholder="Search your name" aria-label="Search players"
+                    style={{width:"100%",boxSizing:"border-box",minHeight:44,padding:"0 12px",marginBottom:12,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,color:TEXT,fontSize:16,outline:"none"}}/>
+                )}
+                {groups.map(g=>(
+                  <div key={g.key} style={{marginBottom:12}}>
+                    {g.label&&groups.length>0&&<div style={{fontSize:12,fontWeight:800,color:g.color||MUTED,fontFamily:"var(--mono)",letterSpacing:1,marginBottom:6}}>{g.label.toUpperCase()}</div>}
+                    <div style={{display:"flex",flexDirection:"column",gap:8}}>{g.names.map(n=>btn(n,false))}</div>
+                  </div>
+                ))}
+                {shown.length===0&&<div style={{fontSize:12,color:MUTED,textAlign:"center"}}>No player matches “{whoQuery}”.</div>}
+              </>);
+            })()}
+            <button onClick={()=>nav("/")} style={{width:"100%",marginTop:16,minHeight:44,background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"}}>← Back to home</button>
           </div>
         </div>
       </div>
@@ -2142,9 +2169,11 @@ export default function CupView({ user }) {
                 </div>
               </div>
 
-              {/* Match score reset (destructive, kept separate) */}
-              <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:14,padding:16,marginBottom:12}}>
-                <div style={{fontSize:12,color:"#e74c3c",fontFamily:"var(--mono)",letterSpacing:1,marginBottom:10}}>RESET SCORES</div>
+              {/* Match score reset: destructive, so it stays folded away until asked for. */}
+              <details style={{background:CARD,border:`1px solid #e74c3c55`,borderRadius:14,padding:"0 16px",marginBottom:12}}>
+                <summary style={{minHeight:44,display:"flex",alignItems:"center",cursor:"pointer",fontSize:12,color:"#e74c3c",fontFamily:"var(--mono)",letterSpacing:1,fontWeight:800,listStyle:"none"}}>⚠ DANGER ZONE · RESET SCORES <span style={{marginLeft:"auto",color:MUTED,fontWeight:400}}>Show</span></summary>
+                <div style={{paddingBottom:16}}>
+                <div style={{fontSize:12,color:MUTED,marginBottom:10}}>Resetting clears a match's scores for everyone. It can't be undone.</div>
                 {days.map((day,di)=>(
                   <div key={di} style={{marginBottom:di<days.length-1?12:0}}>
                     {days.length>1&&<div style={{fontSize:12,color:MUTED,fontFamily:"var(--mono)",marginBottom:6}}>{day.label?.toUpperCase()}</div>}
@@ -2168,7 +2197,8 @@ export default function CupView({ user }) {
                     ))}
                   </div>
                 ))}
-              </div>
+                </div>
+              </details>
             </>)}
 
             {adminSection==="players"&&(

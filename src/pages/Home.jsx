@@ -129,14 +129,6 @@ export default function Home({ user }) {
           </div>
         )}
 
-        {/* Create: a cup is the main thing; a one-off match is the secondary option. */}
-        <button onClick={() => nav("/create")} style={{ width:"100%", padding:"16px", background:`linear-gradient(135deg,${GOLD},${GOLD}cc)`, border:"none", borderRadius:14, color:"#000", fontWeight:900, fontSize:15, cursor:"pointer", letterSpacing:1, fontFamily:"var(--mono)", marginBottom:10, boxShadow:`0 4px 18px ${GOLD}33` }}>
-          + CREATE NEW CUP
-        </button>
-        <button onClick={() => nav("/match")} style={{ width:"100%", padding:"14px", background:"transparent", border:`1.5px solid ${GOLD}99`, borderRadius:14, color:"var(--gold-text)", fontWeight:800, fontSize:13, cursor:"pointer", letterSpacing:1, fontFamily:"var(--mono)", marginBottom:24 }}>
-          CREATE NEW MATCH
-        </button>
-
         {/* Join by code */}
         <div style={{ background: "var(--glass-80)", backdropFilter:"blur(10px)", border: `1px solid ${BORDER}`, borderRadius: 14, padding: "16px", marginBottom: 24 }}>
           <div style={{ fontSize: 12, fontWeight: 700, color: MUTED2, letterSpacing: 1, marginBottom: 10, fontFamily: "var(--mono)" }}>JOIN A CUP</div>
@@ -156,15 +148,26 @@ export default function Home({ user }) {
           {joinError && <div style={{ fontSize: 12, color: "#e74c3c", marginTop: 8 }}>{joinError}</div>}
         </div>
 
-        {/* Cups list */}
-        <div style={{ fontSize: 12, fontWeight: 700, color: MUTED2, letterSpacing: 1, marginBottom: 10, fontFamily: "var(--mono)" }}>YOUR CUPS</div>
+        {/* Cups, grouped: what's live now, what's coming up, what's done. The
+            featured cup above isn't listed again. */}
         {cups.length === 0 ? (
-          <div style={{ background: "var(--glass-80)", backdropFilter:"blur(10px)", border: `1px solid ${BORDER}`, borderRadius: 14, padding: "24px", textAlign: "center", color: MUTED, fontSize: 12 }}>
-            No cups yet. Create one or join with an invite code.
-          </div>
+          <>
+            <div style={{ fontSize: 12, fontWeight: 700, color: MUTED2, letterSpacing: 1, marginBottom: 10, fontFamily: "var(--mono)" }}>YOUR CUPS</div>
+            <div style={{ background: "var(--glass-80)", backdropFilter:"blur(10px)", border: `1px solid ${BORDER}`, borderRadius: 14, padding: "24px", textAlign: "center", color: MUTED, fontSize: 12 }}>
+              No cups yet. Create one or join with an invite code.
+            </div>
+          </>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {cups.map(cup => (
+          [["LIVE", c => summaries[c.id]?.live > 0],
+           ["UPCOMING", c => !summaries[c.id] || (!summaries[c.id].live && !summaries[c.id].finished)],
+           ["PAST", c => summaries[c.id]?.finished && !summaries[c.id]?.live]].map(([label, test]) => {
+            const list = cups.filter(c => c.id !== featured?.id && test(c));
+            if (!list.length) return null;
+            return (
+              <div key={label} style={{ marginBottom: 20 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: label === "LIVE" ? "#4caf50" : MUTED2, letterSpacing: 1, marginBottom: 10, fontFamily: "var(--mono)" }}>{label}</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {list.map(cup => (
               <div key={cup.id} style={{ position: "relative" }}>
                 {confirmDelete === cup.id ? (
                   <div style={{ background: "var(--glass-95)", border: `1px solid #e74c3c`, borderRadius: 14, padding: "16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
@@ -189,9 +192,21 @@ export default function Home({ user }) {
                   </>
                 )}
               </div>
-            ))}
-          </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })
         )}
+
+        <div style={{ marginTop: 8 }} />
+        {/* Create: a cup is the main thing; a one-off match is the secondary option. */}
+        <button onClick={() => nav("/create")} style={{ width:"100%", padding:"16px", background:`linear-gradient(135deg,${GOLD},${GOLD}cc)`, border:"none", borderRadius:14, color:"#000", fontWeight:900, fontSize:15, cursor:"pointer", letterSpacing:1, fontFamily:"var(--mono)", marginBottom:10, boxShadow:`0 4px 18px ${GOLD}33` }}>
+          + CREATE NEW CUP
+        </button>
+        <button onClick={() => nav("/match")} style={{ width:"100%", padding:"14px", background:"transparent", border:`1.5px solid ${GOLD}99`, borderRadius:14, color:"var(--gold-text)", fontWeight:800, fontSize:13, cursor:"pointer", letterSpacing:1, fontFamily:"var(--mono)", marginBottom:24 }}>
+          CREATE NEW MATCH
+        </button>
 
         <div style={{ marginTop: 40, paddingTop: 16, borderTop: `1px solid ${BORDER}`, textAlign: "center", fontSize: 12 }}>
           {confirmDeleteAccount ? (

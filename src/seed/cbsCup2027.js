@@ -32,7 +32,7 @@ const roundById = id => sheet.rounds.find(r => r.id === id);
 const fri = roundById("fri"), satAm = roundById("sat_am"), satPm = roundById("sat_pm"), sun = roundById("sun");
 
 const days = [
-  { label: "Friday — Fourballs", rounds: [{ format: "2v2 Best Ball", course: placeholderCourse(fri.course) }] },
+  { label: "Friday — Best Ball", rounds: [{ format: "2v2 Best Ball", course: placeholderCourse(fri.course) }] },
   { label: "Saturday — 36 Holes", rounds: [
     { format: "2v2 Best Ball", course: placeholderCourse(satAm.course) },
     { format: "2v2 Best Ball", course: placeholderCourse(satPm.course) },

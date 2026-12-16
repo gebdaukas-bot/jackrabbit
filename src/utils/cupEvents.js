@@ -2,13 +2,14 @@
 // what each notification says. Pure functions over the cup's raw database
 // sections, shared by api/notify.js (which sends them) and the tests.
 import { computeMatchStatus, standings } from "./scoring.js";
+import { bestBallWording } from "./labels.js";
 import { getTeams, matchTeams } from "./teams.js";
 import { fmtFeet } from "./contests.js";
 
 // The cup's days with their matches and scores attached — the same shape
 // CupView builds from its listeners, from cups/{id}/days, /matches and /scores.
 export function assembleDays(rawDays, rawMatches, rawScores) {
-  const dayArr = rawDays ? (Array.isArray(rawDays) ? rawDays : Object.values(rawDays)) : [];
+  const dayArr = (rawDays ? (Array.isArray(rawDays) ? rawDays : Object.values(rawDays)) : []).map(bestBallWording);
   const days = dayArr.map(d => ({ ...d, rounds: d?.rounds || [{ format: d?.format, course: d?.course }], matches: [] }));
   for (const [key, m] of Object.entries(rawMatches || {})) {
     const num = parseInt(key.replace("m", ""));
