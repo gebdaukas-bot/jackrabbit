@@ -19,6 +19,7 @@ import ContestPrompt, { ContestHeadsUp } from "../components/ContestPrompt";
 import { CONTEST_LABEL, contestKey, contestsOnHole, fmtFeet } from "../utils/contests";
 import Icon, { DormieMark } from "../components/Icon";
 import CopyField from "../components/CopyField";
+import { countLive, leaderGaps, rankPlayers } from "../utils/board";
 import ReportProblem from "../components/ReportProblem";
 import { courseLabel, BUILT_IN_COURSES } from "../utils/courses";
 import confetti from "canvas-confetti";
@@ -205,11 +206,11 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
           {sideLabel(teamAShort, aWin||aLeading ? aNameColor : teamAColorDisp, "left")}
           <div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
             <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{shortName(match.player1a)}</div>
-            <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1a","A")})</span>
+            <span title="strokes" style={{fontSize:9,color:aWin?aNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1a","A")})</span>
           </div>
           {!isSingles&&<div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
             <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{shortName(match.player1b)}</div>
-            <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1b","A")})</span>
+            <span title="strokes" style={{fontSize:9,color:aWin?aNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1b","A")})</span>
           </div>}
         </div>
         <div style={{ background:badgeBg, width:64, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"4px", flexShrink:0, position:"relative" }}>
@@ -220,11 +221,11 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
         <div style={{ flex:1, background:bBg, padding:"10px 10px", display:"flex", flexDirection:"column", alignItems:"flex-end", minWidth:0 }}>
           {sideLabel(teamBShort, bWin||bLeading ? bNameColor : teamBColorDisp, "right")}
           <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden",width:"100%"}}>
-            <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2a","B")})</span>
+            <span title="strokes" style={{fontSize:9,color:bWin?bNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2a","B")})</span>
             <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{shortName(match.player2a)}</div>
           </div>
           {!isSingles&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden",width:"100%"}}>
-            <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2b","B")})</span>
+            <span title="strokes" style={{fontSize:9,color:bWin?bNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2b","B")})</span>
             <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{shortName(match.player2b)}</div>
           </div>}
         </div>
@@ -240,22 +241,22 @@ function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels, sameT
         {sideLabel(teamAShort, aWin||aLeading ? aNameColor : teamAColorDisp, "left")}
         <div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
           <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{shortName(match.player1a)}</div>
-          <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1a","A")})</span>
+          <span title="strokes" style={{fontSize:9,color:aWin?aNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1a","A")})</span>
         </div>
         {!isSingles&&<div style={{display:"flex",alignItems:"center",gap:4,overflow:"hidden"}}>
           <div style={{fontSize:12,fontWeight:800,color:aNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{shortName(match.player1b)}</div>
-          <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1b","A")})</span>
+          <span title="strokes" style={{fontSize:9,color:aWin?aNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp1b","A")})</span>
         </div>}
       </div>
       {liveBadge}
       <div style={{ flex:1, background:bBg, padding:"10px 10px", display:"flex", flexDirection:"column", alignItems:"flex-end", minWidth:0 }}>
         {sideLabel(teamBShort, bWin||bLeading ? bNameColor : teamBColorDisp, "right")}
         <div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden",width:"100%"}}>
-          <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2a","B")})</span>
+          <span title="strokes" style={{fontSize:9,color:bWin?bNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2a","B")})</span>
           <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{shortName(match.player2a)}</div>
         </div>
         {!isSingles&&<div style={{display:"flex",alignItems:"center",justifyContent:"flex-end",gap:4,overflow:"hidden",width:"100%"}}>
-          <span title="strokes" style={{fontSize:9,color:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2b","B")})</span>
+          <span title="strokes" style={{fontSize:9,color:bWin?bNameColor:"var(--muted2)",fontFamily:"var(--mono)",flexShrink:0}}>({sideStrokes("hcp2b","B")})</span>
           <div style={{fontSize:12,fontWeight:800,color:bNameColor,lineHeight:1.3,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0,textAlign:"right"}}>{shortName(match.player2b)}</div>
         </div>}
       </div>
@@ -1398,16 +1399,17 @@ export default function CupView({ user }) {
     standings(days, teams);
   // teamRows is sorted by points; the head-to-head board wants each team by id.
   const ptsOf = id => teamRows.find(r=>r.team.id===id) || { actual:0, proj:0, ceiling:0 };
-  // With 3+ teams the board shows one number to win: the most any team can
-  // still finish on, which comes down as matches are decided.
-  const sharedWin = !winnerTeam&&teamRows.length>2 ? Math.max(...teamRows.map(r=>r.ceiling)) : null;
+  // With 3+ teams there's no single number to win: each row says how far it is
+  // behind the leader, and the leader shows CLINCHED once nobody can catch it.
+  const gaps = teamRows.length>2 ? leaderGaps(teamRows) : {};
   const teamColorOf = id => teams.find(t=>t.id===id)?.colorDisp || MUTED;
 
   const totalMatches = days.reduce((s,d)=>s+d.matches.length,0);
   const doneMatches  = days.reduce((s,d)=>s+d.matches.filter(m=>["complete","halved"].includes(computeMatchStatus(m.scores,undefined,undefined,m.startHole||0,d.rounds?.[m.roundIdx??0]?.totalHoles||18).state)).length,0);
   const winner = winnerTeam?.name || null;
   const projWinner = projWinnerTeam?.name || null;
-  const liveCount = days.reduce((s,d)=>s+d.matches.filter(m=>computeMatchStatus(m.scores,undefined,undefined,m.startHole||0,d.rounds?.[m.roundIdx??0]?.totalHoles||18).state==="live").length,0);
+  // The same count Home shows (utils/board.js): a match missing a hole is still live.
+  const liveCount = countLive(days);
 
   useEffect(()=>{
     if (winner&&!prevWinnerRef.current&&!confettiFired.current){
@@ -1752,7 +1754,6 @@ export default function CupView({ user }) {
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:"var(--panel-c)",padding:"4px 10px",borderBottom:`1px solid ${BORDER}`}}>
               <div style={{display:"flex",alignItems:"center",gap:8}}>
                 <div style={{fontSize:7,color:"var(--muted)",fontFamily:"var(--mono)",letterSpacing:1}}>STANDINGS</div>
-                {sharedWin!=null&&<div style={{fontSize:10,color:"var(--gold-text)",fontFamily:"var(--mono)",fontWeight:800,background:`${GOLD}1f`,borderRadius:4,padding:"1px 6px"}}>WIN: {fmt(sharedWin)}</div>}
               </div>
               <div style={{fontSize:7,color:"var(--muted)",fontFamily:"var(--mono)",letterSpacing:1}}>
                 PTS · PROJ · MAX{projWinner?` · → ${projWinner}`:""}
@@ -1770,8 +1771,11 @@ export default function CupView({ user }) {
                   <div style={{fontSize:9,fontWeight:900,color:`${txt}88`,fontFamily:"var(--mono)",width:14,flexShrink:0}}>{rank}</div>
                   <div style={{flex:1,minWidth:0}}>
                     <div style={{fontSize:11,fontWeight:900,color:txt,letterSpacing:1,fontFamily:"var(--mono)",lineHeight:1.2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.team.name}</div>
-                    {!winner&&r.out&&
-                      <div style={{fontSize:10,fontWeight:800,color:`${txt}dd`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:2}}>ELIMINATED</div>}
+                    {(()=>{
+                      const g=gaps[r.team.id]; if(!g) return null;
+                      const label=g.clinched?"CLINCHED":g.out?"ELIMINATED":g.behind>0?`${fmt(g.behind)} BEHIND`:g.tiedLead?(r.actual>0?"TIED FOR LEAD":null):"LEADER";
+                      return label&&<div style={{fontSize:12,fontWeight:800,color:`${txt}dd`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:2}}>{label}</div>;
+                    })()}
                   </div>
                   <div style={{fontSize:9,color:`${txt}99`,fontFamily:"var(--mono)",whiteSpace:"nowrap",flexShrink:0,textAlign:"right",lineHeight:1.4}}>
                     proj {fmt(r.proj)}
@@ -1913,7 +1917,7 @@ export default function CupView({ user }) {
                     <button onClick={()=>{
                       if(companion)setActiveGroup({dayIdx:shownMatch.dayIdx,matchIds:[m.id,companion.id]});
                       else setActiveMatch(shownMatch);
-                    }} style={{width:"100%",padding:"13px",background:`linear-gradient(135deg,${sides.teamAColor},${sides.teamBColor})`,border:"none",borderRadius:12,color:"#fff",fontWeight:900,fontSize:14,cursor:"pointer",letterSpacing:1,fontFamily:"var(--mono)",marginTop:8}}>
+                    }} style={{width:"100%",padding:"13px",background:GOLD,border:"none",borderRadius:12,color:"var(--on-gold)",fontWeight:900,fontSize:14,cursor:"pointer",letterSpacing:1,fontFamily:"var(--mono)",marginTop:8}}>
                       {st.state==="pending"?"START SCORING":"ENTER SCORES →"}
                     </button>
                   </div>
@@ -2153,13 +2157,9 @@ export default function CupView({ user }) {
             }
           }
           const multiRound=new Set(playerRows.map(r=>r.roundIdx)).size>1;
-          const started=playerRows.filter(r=>r.holesPlayed>0).sort((a,b)=>b.holesPlayed-a.holesPlayed||a.toPar-b.toPar);
+          // Best score to par first; players level to par share a position (utils/board.js).
+          const started=rankPlayers(playerRows);
           const notStarted=playerRows.filter(r=>r.holesPlayed===0).sort((a,b)=>(a.teeTime||"").localeCompare(b.teeTime||""));
-          let pos=1;
-          for (let i=0;i<started.length;i++){
-            if(i>0&&started[i].toPar===started[i-1].toPar&&started[i].holesPlayed===started[i-1].holesPlayed){started[i].pos="T"+pos;started[i-1].pos="T"+pos;}
-            else{pos=i+1;started[i].pos=String(pos);}
-          }
           const fmtPar=(n,p)=>p===0?"—":n===0?"E":n>0?`+${n}`:`${n}`;
           const parColor=(n,p)=>p===0?MUTED:n<0?"#4caf50":n===0?"var(--text)":n<=2?"var(--bogey-ink)":"var(--double-ink)";
           // Tiered by shape as well as color (see HoleByHoleTable): par plain, bogey a
@@ -2238,12 +2238,12 @@ export default function CupView({ user }) {
                               return (
                                 <tr key={row.key} style={{background:bg,borderBottom:`1px solid ${BORDER}33`}}>
                                   <td style={{...pin(bg,0),padding:"8px 6px",fontSize:10,fontWeight:800,color:"var(--muted2)",fontFamily:"var(--mono)",whiteSpace:"nowrap"}}>{row.pos}</td>
-                                  <td style={{...pin(bg,24),padding:"8px 4px 8px 6px",maxWidth:holes.length?92:150}}><div style={{fontSize:12,fontWeight:700,color:teamColorOf(row.team),whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{row.name}{multiRound&&<span style={{fontSize:8,color:MUTED,fontFamily:"var(--mono)",marginLeft:5}}>R{row.roundIdx+1}</span>}</div></td>
+                                  <td style={{...pin(bg,24),padding:"8px 4px 8px 6px",maxWidth:holes.length?92:150}}><div style={{fontSize:12,fontWeight:700,color:teamColorOf(row.team),whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{row.name}{multiRound&&<span style={{fontSize:8,color:MUTED,fontFamily:"var(--mono)",marginLeft:5}}>R{row.roundIdx+1}</span>}</div><div style={{fontSize:12,color:MUTED,fontFamily:"var(--mono)"}}>{row.holesPlayed>=18?"F":`thru ${row.holesPlayed}`}</div></td>
                                   {holes.map(i=><td key={i} style={{textAlign:"center",padding:"4px 1px"}}><HoleScore gross={row.gross[i]} par={row.course.par?.[i]||4}/></td>)}
                                   {showOut&&sumCell(out)}
                                   {showIn&&sumCell(inn)}
                                   {showTot&&<td style={{textAlign:"center",padding:"4px 3px",borderLeft:`1px solid ${BORDER}`,fontSize:11,fontWeight:800,color:parColor(row.toPar,row.holesPlayed),fontFamily:"var(--mono)"}}>{row.holesPlayed>0?row.gross.filter(g=>g!==null).reduce((a,b)=>a+b,0):"—"}</td>}
-                                  {showTot&&<td style={{textAlign:"center",padding:"4px 4px",borderLeft:`1px solid ${BORDER}`,fontSize:12,fontWeight:900,color:parColor(row.toPar,row.holesPlayed),fontFamily:"var(--mono)",whiteSpace:"nowrap"}}>{fmtPar(row.toPar,row.holesPlayed)}{row.holesPlayed<18&&row.holesPlayed>0?<span style={{fontSize:8,color:MUTED}}> ({row.holesPlayed})</span>:null}</td>}
+                                  {showTot&&<td style={{textAlign:"center",padding:"4px 4px",borderLeft:`1px solid ${BORDER}`,fontSize:12,fontWeight:900,color:parColor(row.toPar,row.holesPlayed),fontFamily:"var(--mono)",whiteSpace:"nowrap"}}>{fmtPar(row.toPar,row.holesPlayed)}</td>}
                                 </tr>
                               );
                             })}

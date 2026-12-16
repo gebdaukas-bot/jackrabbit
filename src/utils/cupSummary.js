@@ -4,6 +4,7 @@
 import { assembleDays } from "./cupEvents.js";
 import { computeMatchStatus, standings } from "./scoring.js";
 import { getTeams, matchTeams } from "./teams.js";
+import { isLiveState } from "./board.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -18,10 +19,10 @@ export function summarizeCup(cup) {
     for (const m of d.matches) {
       const { a, b } = matchTeams(teams, m);
       const r = d.rounds?.[m.roundIdx ?? 0] || {};
-      const s = computeMatchStatus(m.scores, a.short, b.short, m.startHole || 0, r.totalHoles || 18);
+      const s = computeMatchStatus(m.scores, a.short, b.short, m.startHole || 0, r.totalHoles || 18, r.pointValue ?? 1, r.allowExtraHoles || false, m.extra || []);
       total++;
       if (s.state === "complete" || s.state === "halved") done++;
-      else if (s.state !== "pending") { live++; if (currentDay < 0) currentDay = di; }
+      else if (isLiveState(s)) { live++; if (currentDay < 0) currentDay = di; }
     }
   });
   // With nothing in progress, "where are we" is the first day with unfinished matches.

@@ -1,3 +1,5 @@
+import { teamInk } from "../utils/teams";
+import { contrastText } from "../utils/color";
 import { useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 import { GOLD } from "../utils/scoring";
@@ -11,7 +13,7 @@ export default function HcpModal({ match, isSingles, teamAColor, teamBColor, onS
 
   const Row = ({ label, field, color }) => (
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:`1px solid ${BORDER}`}}>
-      <div style={{fontSize:13,fontWeight:700,color}}>{label}</div>
+      <div style={{fontSize:13,fontWeight:700,color:teamInk(color)}}>{label}</div>
       <div style={{display:"flex",alignItems:"center"}}>
         <button onClick={()=>setVals(v=>({...v,[field]:Math.round(Math.max(-10,v[field]-0.1)*10)/10}))} style={{width:32,height:34,fontSize:18,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"6px 0 0 6px",color:"var(--muted2-b)",cursor:"pointer"}}>−</button>
         <div style={{width:56,height:34,background:BG,border:`1px solid ${BORDER}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15,fontWeight:900,color:"var(--gold-text)",fontFamily:"var(--mono)"}}>{vals[field]<0?`+${Math.abs(vals[field]).toFixed(1)}`:Number(vals[field]).toFixed(1)}</div>
@@ -31,7 +33,7 @@ export default function HcpModal({ match, isSingles, teamAColor, teamBColor, onS
         {!isSingles && <Row label={match.player2b} field="hcp2b" color={teamBColor}/>}
         <div style={{display:"flex",gap:10,marginTop:16}}>
           <button onClick={onClose} style={{flex:1,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:"var(--muted2)",fontSize:12,cursor:"pointer"}}>Cancel</button>
-          <button onClick={()=>onSave(vals)} style={{flex:2,padding:"10px",background:`linear-gradient(135deg,${teamBColor},${teamBColor}44)`,border:`1px solid ${teamBColor}`,borderRadius:10,color:"#fff",fontWeight:800,fontSize:13,cursor:"pointer"}}>SAVE</button>
+          <button onClick={()=>onSave(vals)} style={{flex:2,padding:"10px",background:`linear-gradient(135deg,${teamBColor},${teamBColor}44)`,border:`1px solid ${teamBColor}`,borderRadius:10,color:contrastText(teamBColor),fontWeight:800,fontSize:13,cursor:"pointer"}}>SAVE</button>
         </div>
       </div>
     </div>

@@ -87,6 +87,28 @@ export function netScore(gross, strokes) {
   return gross - strokes;
 }
 
+// Holes with no score that come before the last scored hole, in play order
+// (hole numbers, 1-based): the gaps a "Missing Score" match needs filled.
+export function missingHoles(scores, startHole = 0, totalHoles = 18) {
+  const order = Array.from({ length: totalHoles }, (_, k) => (startHole + k) % 18);
+  let last = -1;
+  order.forEach((h, k) => { if (scores?.[h] != null) last = k; });
+  return order.slice(0, last + 1).filter(h => scores?.[h] == null).map(h => h + 1);
+}
+
+// "Hole 3 missing", "Holes 11-14 missing", "Holes 3, 11-14 missing". Runs follow
+// play order, so a shotgun start's 18 → 1 counts as consecutive.
+export function formatMissing(holes) {
+  if (!holes?.length) return "";
+  const runs = [];
+  for (const h of holes) {
+    const r = runs[runs.length - 1];
+    if (r && (h === r[1] + 1 || (r[1] === 18 && h === 1))) r[1] = h; else runs.push([h, h]);
+  }
+  const txt = runs.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join(", ");
+  return `${holes.length === 1 ? "Hole" : "Holes"} ${txt} missing`;
+}
+
 export function computeMatchStatus(scores, teamAShort = "TEAM A", teamBShort = "TEAM B", startHole = 0, totalHoles = 18, pointValue = 1, allowExtraHoles = false, extraHoles = []) {
   let lead = 0, holesPlayed = 0;
   let closingLead = null, closingHolesPlayed = null;
@@ -121,7 +143,7 @@ export function computeMatchStatus(scores, teamAShort = "TEAM A", teamBShort = "
   const ptLabel = pointValue === 1 ? "1 point" : `${pointValue} point${pointValue === 1 ? "" : "s"}`;
   const halvedLabel = pointValue === 1 ? "½ pt each" : `${pointValue / 2} pt each`;
   if (holesPlayed === 0 && gapHole === null) return { shortLabel:"—", longLabel:"Not Started", sublabel:"", state:"pending", leader:null, up:0, holesPlayed, lead };
-  if (gapHole !== null) return { shortLabel:"⚠", longLabel:"Missing Score", sublabel:`Hole ${gapHole+1} not recorded`, state:"gap", leader, up:abs, holesPlayed, lead };
+  if (gapHole !== null) { const missing = missingHoles(scores, startHole, totalHoles); return { shortLabel:"⚠", longLabel:"Missing Score", sublabel:formatMissing(missing), missing, state:"gap", leader, up:abs, holesPlayed, lead }; }
   if (closingLead !== null) {
     const cAbs = Math.abs(closingLead);
     const cRem = totalHoles - closingHolesPlayed;

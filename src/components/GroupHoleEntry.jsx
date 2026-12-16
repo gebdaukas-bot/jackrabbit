@@ -244,7 +244,9 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
         {hasGap && (
           <div style={{ marginBottom: 8, background: "#e67e2222", border: "1px solid #e67e2299", borderRadius: 10, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ fontSize: 18 }}>⚠</div>
-            <div style={{ fontSize: 10, color: "#e67e22", fontFamily: "var(--mono)" }}>MISSING SCORE — fill earlier hole first</div>
+            <div style={{ fontSize: 12, color: "#e67e22", fontFamily: "var(--mono)" }}>
+              {statuses.map((st, mi) => st.state === "gap" && <div key={mi}>{matches[mi].player1a} v {matches[mi].player2a}: {st.sublabel}</div>)}
+            </div>
           </div>
         )}
 

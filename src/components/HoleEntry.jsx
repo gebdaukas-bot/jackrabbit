@@ -238,7 +238,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
           <div style={{ fontSize: 18 }}>⚠</div>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 11, fontWeight: 900, color: "#e67e22", fontFamily: "var(--mono)", letterSpacing: 1 }}>MISSING SCORE</div>
-            <div style={{ fontSize: 10, color: "#e67e22bb", marginTop: 2 }}>Score from hole {nextNeededHole + 1} has not been recorded</div>
+            <div style={{ fontSize: 12, color: "#e67e22", marginTop: 2 }}>{cur.sublabel}</div>
           </div>
           <button onClick={() => setHole(nextNeededHole)} style={{ flexShrink: 0, padding: "5px 10px", background: "#e67e2233", border: "1px solid #e67e22", borderRadius: 7, color: "#e67e22", fontSize: 10, cursor: "pointer", fontWeight: 800, fontFamily: "var(--mono)" }}>GO →</button>
         </div>
@@ -324,7 +324,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
             so it's never hidden below the fold on a short phone. */}
         <div style={{ position: "sticky", bottom: 0, zIndex: 5, padding: "12px 0 4px", margin: "0 -4px", paddingLeft: 4, paddingRight: 4, background: `linear-gradient(to bottom, transparent, ${BG} 18px)` }}>
         {cur.state === "gap" && hole !== nextNeededHole
-          ? <div style={{ width: "100%", padding: "15px", background: "#e67e2222", border: "1px solid #e67e2266", borderRadius: 14, color: "#e67e22", fontWeight: 900, fontSize: 13, textAlign: "center", fontFamily: "var(--mono)", marginBottom: 8, letterSpacing: 1 }}>⚠ ENTER HOLE {nextNeededHole + 1} FIRST</div>
+          ? <div style={{ width: "100%", boxSizing: "border-box", padding: "15px", background: "#e67e2222", border: "1px solid #e67e2266", borderRadius: 14, color: "#e67e22", fontWeight: 900, fontSize: 13, textAlign: "center", fontFamily: "var(--mono)", marginBottom: 8, letterSpacing: 1 }}>⚠ ENTER HOLE {nextNeededHole + 1} FIRST</div>
           : <button onClick={handleConfirm} style={{ width: "100%", padding: "15px", background: `linear-gradient(135deg,${hwColor},${hwColor}aa)`, border: "none", borderRadius: 14, color: onFill(hwColor), fontWeight: 900, fontSize: 15, cursor: "pointer", letterSpacing: 1, fontFamily: "var(--mono)", boxShadow: `0 4px 18px ${hwColor}44`, marginBottom: 8 }}>CONFIRM HOLE {hole + 1} →</button>
         }
         </div>
