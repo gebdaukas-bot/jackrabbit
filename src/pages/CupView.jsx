@@ -1668,6 +1668,79 @@ export default function CupView({ user }) {
     ...(meta.eventType!=="live_match"?[["leaderboard","Scorecards","card"]]:[]),
   ];
 
+  // The big score / leaderboard. `desk`: the desktop left column, which never collapses.
+  const scorePanel = desk => (<>
+        {/* Collapsed score: one line per cup while scrolled down. */}
+        {meta.eventType!=="live_match"&&(!desk&&compactScore)&&(
+          <div style={{display:"flex",alignItems:"stretch",borderBottom:`1px solid ${BORDER}`}}>
+            {(twoTeam?teams.map(t=>({...ptsOf(t.id),team:t})):teamRows).map((r,i)=>(
+              <Fragment key={r.team.id}>
+              {twoTeam&&i===1&&!winner&&<div style={{background:"var(--panel-c)",padding:"0 8px",display:"flex",alignItems:"center",fontSize:12,fontWeight:800,color:"var(--gold-text)",fontFamily:"var(--mono)",whiteSpace:"nowrap"}}>WIN {fmt(winTarget)}</div>}
+              <div style={{flex:1,minWidth:0,background:r.team.color,padding:"6px 8px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:6}}>
+                <span style={{fontSize:12,fontWeight:900,color:contrastText(r.team.color),fontFamily:"var(--mono)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.team.short}</span>
+                <span style={{fontSize:18,fontWeight:900,color:contrastText(r.team.color),fontFamily:"var(--mono)"}}>{fmt(r.actual)}</span>
+              </div>
+              </Fragment>
+            ))}
+          </div>
+        )}
+        {meta.eventType!=="live_match"&&twoTeam&&!(!desk&&compactScore)&&(()=>{
+          const [a,b]=teams, pa=ptsOf(a.id), pb=ptsOf(b.id);
+          return (
+            <div style={{display:"flex",alignItems:"stretch"}}>
+              <div style={{flex:1,background:a.color,padding:"8px 10px",display:"flex",flexDirection:"column",justifyContent:"center",minWidth:0}}>
+                <div style={{fontSize:12,fontWeight:900,color:`${contrastText(a.color)}cc`,letterSpacing:1,fontFamily:"var(--mono)",lineHeight:1.2,wordBreak:"break-word"}}>{a.name}</div>
+                <div style={{fontSize:36,fontWeight:900,color:contrastText(a.color),fontFamily:"var(--mono)",lineHeight:1,marginTop:2}}>{fmt(pa.actual)}</div>
+                {/* The most it can still finish on: win every unfinished match. */}
+                {!winner&&pa.ceiling>pa.actual&&<div style={{fontSize:12,fontWeight:800,color:`${contrastText(a.color)}aa`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:3}}>MAX {fmt(pa.ceiling)}</div>}
+              </div>
+              <div style={{background:"var(--panel-c)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 8px",borderLeft:`1px solid ${BORDER}`,borderRight:`1px solid ${BORDER}`,flexShrink:0,minWidth:96}}>
+                <div style={{fontSize:12,color:"var(--muted2)",fontFamily:"var(--mono)",letterSpacing:0.5,marginBottom:2,fontWeight:700}}>PROJECTED</div>
+                <div style={{fontSize:16,fontWeight:900,fontFamily:"var(--mono)",color:pa.proj>pb.proj?a.colorDisp:pb.proj>pa.proj?b.colorDisp:"var(--text)",whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}}>{fmt(pa.proj)}–{fmt(pb.proj)}</div>
+                {projWinner&&<div style={{fontSize:12,color:"var(--gold-text)",fontFamily:"var(--mono)",marginTop:1,whiteSpace:"nowrap",fontWeight:700}}>→ {projWinner}</div>}
+                <div style={{fontSize:12,color:"var(--gold-text)",marginTop:4,fontFamily:"var(--mono)",whiteSpace:"nowrap",fontWeight:800,background:`${GOLD}1f`,borderRadius:4,padding:"1px 6px"}}>WIN: {fmt(winTarget)}</div>
+              </div>
+              <div style={{flex:1,background:b.color,padding:"8px 10px",display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"flex-end",minWidth:0}}>
+                <div style={{fontSize:12,fontWeight:900,color:`${contrastText(b.color)}cc`,letterSpacing:1,fontFamily:"var(--mono)",lineHeight:1.2,wordBreak:"break-word",textAlign:"right"}}>{b.name}</div>
+                <div style={{fontSize:36,fontWeight:900,color:contrastText(b.color),fontFamily:"var(--mono)",lineHeight:1,marginTop:2}}>{fmt(pb.actual)}</div>
+                {!winner&&pb.ceiling>pb.actual&&<div style={{fontSize:12,fontWeight:800,color:`${contrastText(b.color)}aa`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:3}}>MAX {fmt(pb.ceiling)}</div>}
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Standings board — three or four teams don't fit the head-to-head
+            layout, so they stack as a leaderboard ordered by points. */}
+        {/* 3-4 teams: a compact leaderboard. Rank, team (its color as an accent),
+            points, and how far behind the leader; CLINCHED / ELIMINATED once true. */}
+        {meta.eventType!=="live_match"&&!twoTeam&&!(!desk&&compactScore)&&(
+          <div style={{background:CARD,borderBottom:`1px solid ${BORDER}`,padding:"6px 12px 8px"}}>
+            <div style={{display:"grid",gridTemplateColumns:"20px 1fr 52px 64px",alignItems:"center",columnGap:8,fontSize:12,color:MUTED,letterSpacing:0.5,padding:"0 0 4px"}}>
+              <span>#</span><span>TEAM</span><span style={{textAlign:"right"}}>PTS</span><span style={{textAlign:"right"}}>BEHIND</span>
+            </div>
+            {teamRows.map((r,i)=>{
+              const rank=teamRows.findIndex(x=>x.actual===r.actual)+1;
+              const g=gaps[r.team.id];
+              const tag=g?.clinched?{t:"CLINCHED",c:"var(--gold-text)"}:g?.out?{t:"OUT",c:MUTED}:null;
+              return (
+                <div key={r.team.id} style={{display:"grid",gridTemplateColumns:"20px 1fr 52px 64px",alignItems:"center",columnGap:8,minHeight:40,borderTop:`1px solid ${BORDER}`}}>
+                  <span style={{fontSize:13,fontWeight:700,color:MUTED,fontFamily:"var(--mono)"}}>{anyScore?rank:"–"}</span>
+                  <span style={{display:"flex",alignItems:"center",gap:8,minWidth:0}}>
+                    <span style={{width:4,height:22,borderRadius:2,background:r.team.colorDisp,flexShrink:0}}/>
+                    <span style={{fontSize:15,fontWeight:700,color:g?.out?MUTED:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{r.team.name}</span>
+                    {tag&&<span style={{fontSize:12,fontWeight:800,color:tag.c,letterSpacing:0.5,flexShrink:0}}>{tag.t}</span>}
+                    {!winner&&r.ceiling>r.actual&&<span style={{fontSize:12,color:MUTED,whiteSpace:"nowrap",flexShrink:0,marginLeft:"auto"}}>max {fmt(r.ceiling)}</span>}
+                  </span>
+                  <span style={{fontSize:20,fontWeight:800,color:TEXT,fontFamily:"var(--mono)",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{fmt(r.actual)}</span>
+                  <span style={{fontSize:13,fontWeight:700,color:MUTED,fontFamily:"var(--mono)",textAlign:"right"}}>{!g?"":g.behind>0?`−${fmt(g.behind)}`:g.tiedLead?"tied":"lead"}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+  </>);
+
   const playerTeamColor=(()=>{
     const p=cupPlayers.find(x=>x.name===currentPlayer);
     if (p) return teams.find(t=>t.id===p.team)?.colorDisp || MUTED;
@@ -1732,75 +1805,9 @@ export default function CupView({ user }) {
         )}
 
         {/* Big scoreboard — cups only */}
-        {/* Collapsed score: one line per cup while scrolled down. */}
-        {meta.eventType!=="live_match"&&compactScore&&(
-          <div style={{display:"flex",alignItems:"stretch",borderBottom:`1px solid ${BORDER}`}}>
-            {(twoTeam?teams.map(t=>({...ptsOf(t.id),team:t})):teamRows).map((r,i)=>(
-              <Fragment key={r.team.id}>
-              {twoTeam&&i===1&&!winner&&<div style={{background:"var(--panel-c)",padding:"0 8px",display:"flex",alignItems:"center",fontSize:12,fontWeight:800,color:"var(--gold-text)",fontFamily:"var(--mono)",whiteSpace:"nowrap"}}>WIN {fmt(winTarget)}</div>}
-              <div style={{flex:1,minWidth:0,background:r.team.color,padding:"6px 8px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:6}}>
-                <span style={{fontSize:12,fontWeight:900,color:contrastText(r.team.color),fontFamily:"var(--mono)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.team.short}</span>
-                <span style={{fontSize:18,fontWeight:900,color:contrastText(r.team.color),fontFamily:"var(--mono)"}}>{fmt(r.actual)}</span>
-              </div>
-              </Fragment>
-            ))}
-          </div>
-        )}
-        {meta.eventType!=="live_match"&&twoTeam&&!compactScore&&(()=>{
-          const [a,b]=teams, pa=ptsOf(a.id), pb=ptsOf(b.id);
-          return (
-            <div style={{display:"flex",alignItems:"stretch"}}>
-              <div style={{flex:1,background:a.color,padding:"8px 10px",display:"flex",flexDirection:"column",justifyContent:"center",minWidth:0}}>
-                <div style={{fontSize:12,fontWeight:900,color:`${contrastText(a.color)}cc`,letterSpacing:1,fontFamily:"var(--mono)",lineHeight:1.2,wordBreak:"break-word"}}>{a.name}</div>
-                <div style={{fontSize:36,fontWeight:900,color:contrastText(a.color),fontFamily:"var(--mono)",lineHeight:1,marginTop:2}}>{fmt(pa.actual)}</div>
-                {/* The most it can still finish on: win every unfinished match. */}
-                {!winner&&pa.ceiling>pa.actual&&<div style={{fontSize:12,fontWeight:800,color:`${contrastText(a.color)}aa`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:3}}>MAX {fmt(pa.ceiling)}</div>}
-              </div>
-              <div style={{background:"var(--panel-c)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 8px",borderLeft:`1px solid ${BORDER}`,borderRight:`1px solid ${BORDER}`,flexShrink:0,minWidth:96}}>
-                <div style={{fontSize:12,color:"var(--muted2)",fontFamily:"var(--mono)",letterSpacing:0.5,marginBottom:2,fontWeight:700}}>PROJECTED</div>
-                <div style={{fontSize:16,fontWeight:900,fontFamily:"var(--mono)",color:pa.proj>pb.proj?a.colorDisp:pb.proj>pa.proj?b.colorDisp:"var(--text)",whiteSpace:"nowrap",fontVariantNumeric:"tabular-nums"}}>{fmt(pa.proj)}–{fmt(pb.proj)}</div>
-                {projWinner&&<div style={{fontSize:12,color:"var(--gold-text)",fontFamily:"var(--mono)",marginTop:1,whiteSpace:"nowrap",fontWeight:700}}>→ {projWinner}</div>}
-                <div style={{fontSize:12,color:"var(--gold-text)",marginTop:4,fontFamily:"var(--mono)",whiteSpace:"nowrap",fontWeight:800,background:`${GOLD}1f`,borderRadius:4,padding:"1px 6px"}}>WIN: {fmt(winTarget)}</div>
-              </div>
-              <div style={{flex:1,background:b.color,padding:"8px 10px",display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"flex-end",minWidth:0}}>
-                <div style={{fontSize:12,fontWeight:900,color:`${contrastText(b.color)}cc`,letterSpacing:1,fontFamily:"var(--mono)",lineHeight:1.2,wordBreak:"break-word",textAlign:"right"}}>{b.name}</div>
-                <div style={{fontSize:36,fontWeight:900,color:contrastText(b.color),fontFamily:"var(--mono)",lineHeight:1,marginTop:2}}>{fmt(pb.actual)}</div>
-                {!winner&&pb.ceiling>pb.actual&&<div style={{fontSize:12,fontWeight:800,color:`${contrastText(b.color)}aa`,fontFamily:"var(--mono)",letterSpacing:0.5,marginTop:3}}>MAX {fmt(pb.ceiling)}</div>}
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* Standings board — three or four teams don't fit the head-to-head
-            layout, so they stack as a leaderboard ordered by points. */}
-        {/* 3-4 teams: a compact leaderboard. Rank, team (its color as an accent),
-            points, and how far behind the leader; CLINCHED / ELIMINATED once true. */}
-        {meta.eventType!=="live_match"&&!twoTeam&&!compactScore&&(
-          <div style={{background:CARD,borderBottom:`1px solid ${BORDER}`,padding:"6px 12px 8px"}}>
-            <div style={{display:"grid",gridTemplateColumns:"20px 1fr 52px 64px",alignItems:"center",columnGap:8,fontSize:12,color:MUTED,letterSpacing:0.5,padding:"0 0 4px"}}>
-              <span>#</span><span>TEAM</span><span style={{textAlign:"right"}}>PTS</span><span style={{textAlign:"right"}}>BEHIND</span>
-            </div>
-            {teamRows.map((r,i)=>{
-              const rank=teamRows.findIndex(x=>x.actual===r.actual)+1;
-              const g=gaps[r.team.id];
-              const tag=g?.clinched?{t:"CLINCHED",c:"var(--gold-text)"}:g?.out?{t:"OUT",c:MUTED}:null;
-              return (
-                <div key={r.team.id} style={{display:"grid",gridTemplateColumns:"20px 1fr 52px 64px",alignItems:"center",columnGap:8,minHeight:40,borderTop:`1px solid ${BORDER}`}}>
-                  <span style={{fontSize:13,fontWeight:700,color:MUTED,fontFamily:"var(--mono)"}}>{anyScore?rank:"–"}</span>
-                  <span style={{display:"flex",alignItems:"center",gap:8,minWidth:0}}>
-                    <span style={{width:4,height:22,borderRadius:2,background:r.team.colorDisp,flexShrink:0}}/>
-                    <span style={{fontSize:15,fontWeight:700,color:g?.out?MUTED:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{r.team.name}</span>
-                    {tag&&<span style={{fontSize:12,fontWeight:800,color:tag.c,letterSpacing:0.5,flexShrink:0}}>{tag.t}</span>}
-                    {!winner&&r.ceiling>r.actual&&<span style={{fontSize:12,color:MUTED,whiteSpace:"nowrap",flexShrink:0,marginLeft:"auto"}}>max {fmt(r.ceiling)}</span>}
-                  </span>
-                  <span style={{fontSize:20,fontWeight:800,color:TEXT,fontFamily:"var(--mono)",textAlign:"right",fontVariantNumeric:"tabular-nums"}}>{fmt(r.actual)}</span>
-                  <span style={{fontSize:13,fontWeight:700,color:MUTED,fontFamily:"var(--mono)",textAlign:"right"}}>{!g?"":g.behind>0?`−${fmt(g.behind)}`:g.tiedLead?"tied":"lead"}</span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
+        {/* The score: here in the pinned header on phones (and on desktop away
+            from Standings); on desktop Standings it moves to the left column. */}
+        <div className={tab==="scoreboard"?"score-head on-standings":"score-head"}>{scorePanel(false)}</div>
         {/* Live match status bar */}
         {meta.eventType==="live_match"&&(()=>{
           const lm=days[0]?.matches[0];
@@ -1846,6 +1853,8 @@ export default function CupView({ user }) {
 
         {/* SCOREBOARD TAB */}
         {tab==="scoreboard"&&(
+          // Desktop: two columns, the score and your match on the left, every match
+          // on the right. Phones: one column, in the same order.
           <div>
             {days.length>1&&<div style={{display:"flex",gap:6,marginBottom:12}}>
               {days.map((d,i)=>(
@@ -1855,6 +1864,9 @@ export default function CupView({ user }) {
                 </button>
               ))}
             </div>}
+          <div className="standings-grid">
+            <aside className="standings-left">
+              <div className="desk-only" style={{borderRadius:12,overflow:"hidden",border:`1px solid ${BORDER}`,marginBottom:12}}>{scorePanel(true)}</div>
             {boardDay&&boardDay.matches.length>0&&(()=>{
               const mine=boardDay.matches.find(m=>[m.player1a,m.player1b,m.player2a,m.player2b].includes(currentPlayer));
               const chip=(key,label,color)=>(
@@ -1871,6 +1883,18 @@ export default function CupView({ user }) {
                     {expandedMatch===`p${mine.id}`&&matchDetail(boardDay,boardDayIdx,mine)}
                   </div>
                 )}
+              </>);
+            })()}
+            </aside>
+            <div className="standings-right">
+            {boardDay&&boardDay.matches.length>0&&(()=>{
+              const mine=boardDay.matches.find(m=>[m.player1a,m.player1b,m.player2a,m.player2b].includes(currentPlayer));
+              const chip=(key,label,color)=>(
+                <button key={key} onClick={()=>setBoardFilter(key)} style={{minHeight:44,padding:"0 14px",borderRadius:22,border:`1px solid ${boardFilter===key?GOLD:BORDER}`,background:boardFilter===key?`${GOLD}26`:CARD,color:boardFilter===key?"var(--gold-text)":TEXT,fontSize:12,fontWeight:800,fontFamily:"var(--mono)",cursor:"pointer",whiteSpace:"nowrap",display:"inline-flex",alignItems:"center",gap:6}}>
+                  {color&&<span style={{width:10,height:10,borderRadius:2,background:color,border:"1px solid #fff3"}}/>}{label}
+                </button>
+              );
+              return (<>
                 <div style={{display:"flex",gap:6,overflowX:"auto",marginBottom:10,paddingBottom:2,WebkitOverflowScrolling:"touch"}}>
                   {chip("all","ALL")}
                   {chip("live",`LIVE${liveOnDay(boardDay)?` · ${liveOnDay(boardDay)}`:""}`)}
@@ -1894,6 +1918,8 @@ export default function CupView({ user }) {
               <div style={{textAlign:"center",fontSize:12,color:MUTED,marginTop:-4}}>Tap a match to see it hole by hole; tap again to close</div>
             )}
 
+            </div>
+          </div>
           </div>
         )}
 
