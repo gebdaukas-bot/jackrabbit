@@ -807,10 +807,16 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
                       <div style={{display:"flex",alignItems:"center",gap:4}}>
                         <input value={m.teeTime||""} onChange={e=>setField(di,m.id,"teeTime",e.target.value)} placeholder="Tee time"
                           style={{width:70,padding:"3px 6px",background:"none",border:`1px solid ${BORDER}`,borderRadius:4,color:TEXT,fontSize:10,outline:"none",fontFamily:"var(--mono)"}}/>
-                        <input type="number" min={1} max={18} value={(m.startHole||0)+1}
-                          onChange={e=>{const n=parseInt(e.target.value,10); setField(di,m.id,"startHole", isNaN(n)?0:Math.min(18,Math.max(1,n))-1);}}
-                          title="Starting hole (for shotgun/split starts — rest of the round follows in order from here)" placeholder="Hole 1"
-                          style={{width:44,padding:"3px 6px",background:"none",border:`1px solid ${BORDER}`,borderRadius:4,color:TEXT,fontSize:10,outline:"none",fontFamily:"var(--mono)"}}/>
+                        {/* The hole this match tees off on, for shotgun or split starts — not a
+                            group number. Anything other than hole 1 is called out in gold. */}
+                        <label title="The hole this match starts on. Leave on hole 1 unless it's a shotgun or split start."
+                          style={{display:"flex",alignItems:"center",gap:4,padding:"2px 4px 2px 6px",border:`1px solid ${(m.startHole||0)?GOLD:BORDER}`,borderRadius:4,background:(m.startHole||0)?`${GOLD}1f`:"none"}}>
+                          <span style={{fontSize:9,color:(m.startHole||0)?"var(--gold-text)":MUTED,fontFamily:"var(--mono)",whiteSpace:"nowrap"}}>STARTS ON</span>
+                          <select value={m.startHole||0} onChange={e=>setField(di,m.id,"startHole",parseInt(e.target.value,10)||0)}
+                            style={{background:"none",border:"none",color:(m.startHole||0)?"var(--gold-text)":TEXT,fontSize:10,fontWeight:(m.startHole||0)?800:400,outline:"none",fontFamily:"var(--mono)",padding:0,cursor:"pointer"}}>
+                            {Array.from({length:18},(_,h)=><option key={h} value={h}>{h===0?"Hole 1":`Hole ${h+1} (shotgun)`}</option>)}
+                          </select>
+                        </label>
                         <div style={{display:"flex",flexDirection:"column",gap:1}}>
                           <button onClick={()=>moveMatch(di,m.id,-1,ri)} disabled={mi===0}
                             style={{width:20,height:18,background:"none",border:`1px solid ${BORDER}`,borderRadius:3,color:mi===0?"var(--faint)":MUTED,cursor:mi===0?"default":"pointer",fontSize:9,lineHeight:1,padding:0}}>▲</button>
