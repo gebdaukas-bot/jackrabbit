@@ -65,9 +65,18 @@
         --double-bg: #a8461f; --double-ink: #9a3d17;
         --bg-grad: linear-gradient(135deg,#f4f6f9 0%,#eaf3ee 25%,#eef2f9 50%,#edf4ea 75%,#f4f6f9 100%);
       }
-      /* On a desktop the app reads as a column, not a stretched phone: content
-         caps at 900px and centers (full-screen panels do the same in JS). */
-      #root { max-width: 900px; margin: 0 auto; }
+      /* On a desktop the app reads as a page, not a stretched phone: content
+         caps at 1200px and centers (full-screen panels cap in JS). */
+      #root { max-width: 1200px; margin: 0 auto; }
+      /* Cup sections: top tabs on a desktop, a bottom bar on phones. */
+      .tabs-top { display: none; }
+      .tabs-bottom { display: flex; }
+      .tab-body { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+      @media (min-width: 900px) {
+        .tabs-top { display: flex; }
+        .tabs-bottom { display: none; }
+        .tab-body { padding-bottom: 0 !important; }
+      }
       /* Two type families: the system sans for names and text, a monospace for
          labels and numbers. Buttons and inputs don't inherit fonts by default. */
       :root { --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; }

@@ -1739,6 +1739,12 @@ export default function CupView({ user }) {
     return {...d,matches:d.matches.filter(keep)};
   };
 
+  const navTabs=[
+    ["scoreboard","Standings","board"],
+    ["matches","My Match","flag"],
+    ...(meta.eventType!=="live_match"?[["leaderboard","Scorecards","card"]]:[]),
+  ];
+
   const playerTeamColor=(()=>{
     const p=cupPlayers.find(x=>x.name===currentPlayer);
     if (p) return teams.find(t=>t.id===p.team)?.colorDisp || MUTED;
@@ -1907,19 +1913,25 @@ export default function CupView({ user }) {
             </div>
           );
         })()}
-        {/* Tabs: a segmented control, inside the pinned header so it stays reachable while you scroll. */}
-        <div style={{display:"flex",gap:4,padding:"6px 8px",background:CARD,borderBottom:`1px solid ${BORDER}`}}>
-          {[
-            ["scoreboard","STANDINGS","board"],
-          ["matches","MY MATCH","flag"],
-          ...(meta.eventType!=="live_match"?[["leaderboard","SCORECARDS","card"]]:[]),
-        ].map(([key,label,icon])=>(
-            <button key={key} onClick={()=>setTab(key)} style={{flex:1,padding:"10px 2px",minHeight:44,background:tab===key?`${GOLD}26`:"none",border:"none",borderRadius:8,boxShadow:tab===key?`inset 0 -2px 0 ${GOLD}`:"none",color:tab===key?"var(--gold-text)":MUTED,fontWeight:tab===key?900:700,fontSize:12,letterSpacing:0.5,cursor:"pointer",fontFamily:"var(--mono)",transition:"background .15s, color .15s",display:"flex",alignItems:"center",justifyContent:"center",gap:5}}><Icon name={icon} size={14} strokeWidth={tab===key?2.4:2}/>{label}</button>
+        {/* Desktop: tabs stay at the top, inside the pinned header. */}
+        <div className="tabs-top" style={{gap:4,padding:"6px 8px",background:CARD,borderBottom:`1px solid ${BORDER}`}}>
+          {navTabs.map(([key,label,icon])=>(
+            <button key={key} onClick={()=>setTab(key)} aria-current={tab===key?"page":undefined} style={{flex:1,padding:"10px 2px",minHeight:44,background:tab===key?`${GOLD}26`:"none",border:"none",borderRadius:8,boxShadow:tab===key?`inset 0 -2px 0 ${GOLD}`:"none",color:tab===key?"var(--gold-text)":MUTED,fontWeight:tab===key?800:600,fontSize:12,letterSpacing:0.5,cursor:"pointer",transition:"background .15s, color .15s",display:"flex",alignItems:"center",justifyContent:"center",gap:6}}><Icon name={icon} size={16}/>{label}</button>
           ))}
         </div>
       </div>
 
-      <div key={tab} style={{padding:"12px 10px 0",animation:"fadeIn .18s ease-out"}}>
+      {/* Phones: the same tabs in a bar fixed to the bottom, in thumb reach. */}
+      <nav className="tabs-bottom" aria-label="Cup sections" style={{position:"fixed",left:0,right:0,bottom:0,maxWidth:1200,margin:"0 auto",zIndex:150,background:"var(--glass-95)",backdropFilter:"blur(12px)",WebkitBackdropFilter:"blur(12px)",borderTop:`1px solid ${BORDER}`,paddingBottom:"env(safe-area-inset-bottom)"}}>
+        {navTabs.map(([key,label,icon])=>(
+          <button key={key} onClick={()=>{setTab(key);window.scrollTo({top:0});}} aria-current={tab===key?"page":undefined}
+            style={{flex:1,minHeight:56,background:"none",border:"none",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:3,color:tab===key?"var(--gold-text)":MUTED,fontSize:12,fontWeight:tab===key?800:600}}>
+            <Icon name={icon} size={20} strokeWidth={tab===key?2.4:2}/>{label}
+          </button>
+        ))}
+      </nav>
+
+      <div key={tab} className="tab-body" style={{padding:"12px 10px 0",animation:"fadeIn .18s ease-out"}}>
 
         {/* SCOREBOARD TAB */}
         {tab==="scoreboard"&&(
