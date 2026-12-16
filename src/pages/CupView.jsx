@@ -4,7 +4,7 @@ import { useTheme } from "../context/ThemeContext";
 import { db, ref, onValue, set, update } from "../firebase";
 import { computeMatchStatus, standings, courseHcp, playingHcp, strokesOffLow, matchStrokes, SHAMBLE_ALLOWANCE, GOLD } from "../utils/scoring";
 import { getTeams, cupSidesFor, matchTeams, teamsToMeta, autoShort, MAX_TEAMS, TEAM_IDS, DEFAULT_TEAM_COLORS, DEFAULT_TEAM_NAMES } from "../utils/teams";
-import { contrastText } from "../utils/color";
+import { contrastText, teamOutline } from "../utils/color";
 import HoleEntry from "../components/HoleEntry";
 import GroupHoleEntry from "../components/GroupHoleEntry";
 import HoleByHoleTable from "../components/HoleByHoleTable";
@@ -19,6 +19,7 @@ import ContestPrompt, { ContestHeadsUp } from "../components/ContestPrompt";
 import { CONTEST_LABEL, contestKey, contestsOnHole, fmtFeet } from "../utils/contests";
 import Icon, { DormieMark } from "../components/Icon";
 import CopyField from "../components/CopyField";
+import MatchRow, { shortName, clockTime, fmtStrokes, Swatch, HoleStrip } from "../components/MatchRow";
 import { countLive, leaderGaps, rankPlayers } from "../utils/board";
 import { bestBallWording } from "../utils/labels";
 import ReportProblem from "../components/ReportProblem";
@@ -50,6 +51,12 @@ function findPlayerMatch(days, playerName, preferDayIdx = null) {
 }
 
 // A day's name without whatever was added after a dash: "Friday — Fourballs" → "Friday".
+// "Geb Daukas" → "GD".
+function initialsOf(name) {
+  const p = (name || "").trim().split(/\s+/).filter(Boolean);
+  return ((p[0]?.[0] || "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase() || "?";
+}
+
 function dayName(label) {
   return (label || "").split(/\s+[—–-]\s+/)[0];
 }
@@ -114,181 +121,78 @@ function SetupChecklist({ days, teams, cupPlayers, meta, onOpen }) {
   );
 }
 
-// ── TV Match Row (matches original CBS style) ─────────────────────────────────
-// A long name as initial + last name ("Raman Ananthanpillai" → "R. Ananthanpillai")
-// so a match card keeps room for the strokes beside it.
-// A tee time without AM/PM ("10:03 AM" → "10:03"): on a golf day it's obvious,
-// and the card needs the room.
-function clockTime(t) {
-  return (t || "").replace(/\s*[ap]\.?m\.?$/i, "");
-}
 
-// Strokes received, in brackets: "(4)", "(0)" for none. Not "+4", which in
-// golf reads as a plus handicap. Each board explains the brackets once.
-function fmtStrokes(n) {
-  return `(${n > 0 ? n : 0})`;
-}
 
-function shortName(n) {
-  if (!n || n.length <= 15) return n;
-  const parts = n.trim().split(/\s+/);
-  return parts.length > 1 ? `${parts[0][0]}. ${parts.slice(1).join(" ")}` : n;
-}
 
-function MatchCard({ match, teams, onOpen, canEdit, round, showTeamLabels }) {
-  const { BORDER, CARD, MUTED, TEXT } = useTheme();
-  // Which two of the cup's teams contest *this* match (they vary with 3+ teams).
-  const { teamAColor, teamAColorDisp, teamAShort, teamBColor, teamBColorDisp, teamBShort } = cupSidesFor(teams, match);
-  const isSingles = !match.player1b;
-  const format = match.format || round?.format;
-  const isScramble = format === "Scramble";
-  const isShamble = format === "Shamble";
-  const pointValue = round?.pointValue ?? 1;
-  const totalHoles = round?.totalHoles || 18;
-  const st = computeMatchStatus(match.scores, teamAShort, teamBShort, match.startHole || 0, totalHoles, pointValue, round?.allowExtraHoles || false, match.extra || []);
-  // Strokes beside each name: off the low man in this match, as scored. A
-  // scramble side plays one ball off its team strokes (hcp1a / hcp2a).
-  const hcpKeys = isSingles ? ["hcp1a","hcp2a"] : ["hcp1a","hcp1b","hcp2a","hcp2b"];
-  const lowHcp = Math.min(...hcpKeys.map(k => Math.round(Number(match[k]) || 0)));
-  const strokesOf = k => Math.round(Number(match[k]) || 0) - lowHcp;
-  const scr = side => { const a = Math.round(Number(match.hcp1a) || 0), b = Math.round(Number(match.hcp2a) || 0); return (side === "A" ? a : b) - Math.min(a, b); };
-  const sideStrokes = (k, side) => isScramble ? scr(side) : strokesOf(k);
 
-  // A brief glow when this match's score changes while you're watching.
-  const sig = `${st.state}|${st.shortLabel}|${st.holesPlayed}`;
-  const prevSig = useRef(sig);
-  const [flashing, setFlashing] = useState(false);
+// A sideways-scrolling row that fades at whichever edge has more to see, so a
+// cut-off chip is visibly "more this way" rather than just clipped.
+function FadeRow({ children, style }) {
+  const ref = useRef(null);
+  const [edge, setEdge] = useState({ l: false, r: false });
   useEffect(() => {
-    if (prevSig.current === sig) return;
-    prevSig.current = sig;
-    setFlashing(true);
-    const t = setTimeout(() => setFlashing(false), 1200);
-    return () => clearTimeout(t);
-  }, [sig]);
-
-  const final = st.state === "complete" || st.state === "halved";
-  const live = st.state === "live" || st.state === "gap" || st.state === "extra";
-  const winner = st.state === "complete" ? st.leader : null;
-  const leader = live ? st.leader : winner;
-  const accent = leader === "A" ? teamAColorDisp : leader === "B" ? teamBColorDisp : BORDER;
-
-  const status = st.state === "pending"
-    ? { label: "UPCOMING", color: MUTED, extra: match.teeTime ? clockTime(match.teeTime) : "" }
-    : st.state === "gap" ? { label: "MISSING", color: "var(--warn)", extra: st.sublabel }
-    : live ? { label: "LIVE", color: "var(--live)", extra: `thru ${st.holesPlayed}`, dot: true }
-    : { label: "FINAL", color: "var(--gold-text)", extra: st.state === "halved" ? "Halved" : "" };
-  // The score, shown on the side it belongs to: "2 UP" / "3&2"; all square sits in the middle.
-  const scoreFor = side => {
-    if (st.state === "pending") return null;
-    if (final) return winner === side ? (st.sublabel || "WIN") : null;
-    return st.leader === side ? `${st.up} UP` : null;
-  };
-  const evenLabel = st.state === "halved" ? `½–½` : live && !st.leader ? "AS" : null;
-
-  const names = side => (side === "A" ? [["player1a", "hcp1a"], ...(isSingles ? [] : [["player1b", "hcp1b"]])] : [["player2a", "hcp2a"], ...(isSingles ? [] : [["player2b", "hcp2b"]])]);
-  const row = side => {
-    const c = side === "A" ? teamAColorDisp : teamBColorDisp, short = side === "A" ? teamAShort : teamBShort;
-    const sc = scoreFor(side), lead = leader === side;
-    return (
-      <div style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44 }}>
-        <span style={{ width: 4, alignSelf: "stretch", borderRadius: 2, background: c, flexShrink: 0 }} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {showTeamLabels && <div style={{ fontSize: 12, fontWeight: 700, color: c, letterSpacing: 0.5 }}>{short}</div>}
-          {names(side).map(([pk, hk]) => (
-            <div key={pk} style={{ display: "flex", alignItems: "baseline", gap: 5, minWidth: 0 }}>
-              <span style={{ fontSize: 16, fontWeight: lead ? 700 : 500, color: lead || st.state === "pending" ? TEXT : "var(--muted2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{shortName(match[pk]) || "TBD"}</span>
-              <span title="strokes received" style={{ fontSize: 12, color: MUTED, fontFamily: "var(--mono)", flexShrink: 0 }}>{fmtStrokes(sideStrokes(hk, side))}</span>
-            </div>
-          ))}
-        </div>
-        {sc && <div key={sc} style={{ fontSize: 24, fontWeight: 800, color: c, fontFamily: "var(--mono)", flexShrink: 0, animation: "pop .45s ease-out" }}>{sc}</div>}
-      </div>
-    );
-  };
-
-  // Hole by hole: each played hole in the winning side's color, halved grey.
-  const order = Array.from({ length: totalHoles }, (_, k) => ((match.startHole || 0) + k) % 18);
-  const strip = st.state !== "pending" && (
-    <div aria-hidden style={{ display: "grid", gridTemplateColumns: `repeat(${order.length}, 1fr)`, gap: 2, marginTop: 8 }}>
-      {order.map(i => { const r = match.scores?.[i]; return <span key={i} style={{ height: 6, borderRadius: 2, background: r === "A" ? teamAColorDisp : r === "B" ? teamBColorDisp : r === "H" ? "var(--faint)" : "var(--sep)" }} />; })}
-    </div>
-  );
-
-  return (
-    <div onClick={canEdit ? () => onOpen(match.id) : undefined} role={canEdit ? "button" : undefined} tabIndex={canEdit ? 0 : undefined}
-      onKeyDown={canEdit ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(match.id); } } : undefined}
-      style={{ background: CARD, border: `1px solid ${BORDER}`, borderLeft: `3px solid ${accent}`, borderRadius: 12, padding: "10px 12px", cursor: canEdit ? "pointer" : "default", animation: flashing ? "flash 1.2s ease-out" : "none", transition: "border-color .3s" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-        <span style={{ fontSize: 12, fontWeight: 800, color: status.color, letterSpacing: 1, display: "inline-flex", alignItems: "center", gap: 5 }}>
-          {status.dot && <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4caf50", animation: "pulse 1.5s infinite" }} />}{status.label}
-        </span>
-        {status.extra && <span style={{ fontSize: 12, color: MUTED, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{status.extra}</span>}
-        <span style={{ marginLeft: "auto", fontSize: 12, color: MUTED, whiteSpace: "nowrap", flexShrink: 0 }}>
-          {isScramble ? "Scramble · " : isShamble ? "Shamble · " : ""}{st.state !== "pending" && match.teeTime ? `${clockTime(match.teeTime)} · ` : ""}{fmt(pointValue)} pt{pointValue === 1 ? "" : "s"}
-        </span>
-      </div>
-      {row("A")}
-      {evenLabel ? <div style={{ fontSize: 14, fontWeight: 800, color: MUTED, textAlign: "right", fontFamily: "var(--mono)", margin: "-2px 0" }}>{evenLabel}</div> : <div style={{ height: 4 }} />}
-      {row("B")}
-      {strip}
-    </div>
-  );
+    const el = ref.current; if (!el) return;
+    const upd = () => setEdge({ l: el.scrollLeft > 2, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
+    upd(); el.addEventListener("scroll", upd, { passive: true });
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(upd) : null; ro?.observe(el);
+    return () => { el.removeEventListener("scroll", upd); ro?.disconnect(); };
+  }, []);
+  const mask = `linear-gradient(to right, ${edge.l ? "transparent, #000 28px" : "#000"}, ${edge.r ? "#000 calc(100% - 28px), transparent" : "#000"})`;
+  return <div ref={ref} className="fade-row" style={{ display: "flex", gap: 2, overflowX: "auto", scrollbarWidth: "none", WebkitMaskImage: mask, maskImage: mask, ...style }}>{children}</div>;
 }
 
-function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupScores, teamColorOf, canScoreWarmup, onOpenWarmup, expandedId = null, renderDetail }) {
-  const { BORDER, TEXT, MUTED } = useTheme();
-  // A cup-wide "team A vs team B" banner only makes sense when there are exactly
-  // two teams. Past that, pairings vary per match, so each card names its own two
-  // teams and the banner carries just the format and course.
+// One day's board: a single small line for format, points and course, then
+// every match in one list (left team vs right team) with thin dividers.
+function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, canEdit, warmupScores, teamColorOf, canScoreWarmup, onOpenWarmup, expandedId = null, renderDetail, hideInfo = false }) {
+  const { BORDER, TEXT, MUTED, CARD } = useTheme();
   const twoTeam = teams.length === 2;
   const rounds = day.rounds || [{ format: day.format, course: day.course }];
   const multiRound = rounds.length > 1;
-  // The format goes in the day header ("FRIDAY — 2V2 BEST BALL") when the day
-  // plays one; only a day mixing formats names them per round.
   const formats = [...new Set(rounds.filter(r=>!isWarmup(r)).map(r=>r.format).filter(Boolean))];
-  // Likewise what each match is worth: once for the day, or per round if they differ.
   const points = [...new Set(rounds.filter(r=>!isWarmup(r)).map(r=>r.pointValue??1))];
-  const ptsLabel = v => `${fmt(v)} point${v===1?"":"s"} per match`;
+  const pts = v => `${fmt(v)} pt${v===1?"":"s"} per match`;
+  const info = [formats.length===1?formats[0]:null, points.length===1?pts(points[0]):null, !multiRound&&rounds[0].course?.name?courseLabel(rounds[0].course):null].filter(Boolean).join(" · ");
 
   return (
     <section style={{ marginBottom:14 }}>
-      {/* Day header: day, format and points, then the course. */}
-      <div style={{ padding:"4px 10px 8px", textAlign:"center" }}>
-        <div style={{ fontSize:14, fontWeight:800, color:TEXT, letterSpacing:0.5 }}>{[dayName(day.label)||`Day ${dayIdx+1}`, formats.length===1?formats[0]:null].filter(Boolean).join(" · ")}</div>
-        <div style={{ fontSize:12, color:MUTED, marginTop:2 }}>
-          {[points.length===1?ptsLabel(points[0]):null, !multiRound&&!isWarmup(rounds[0])&&rounds[0].course?.name?courseLabel(rounds[0].course):null].filter(Boolean).join(" · ")}
-        </div>
-      </div>
-      {/* Rounds */}
-      {/* In the day's playing order, warmups included (one can come after the matches) */}
+      {!hideInfo&&info&&<div style={{ fontSize:12, color:MUTED, padding:"0 2px 6px", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{info}</div>}
       {rounds.map((round, ri)=>{
         if (isWarmup(round)) return (
-          <div key={ri} style={{ borderTop:ri>0||rounds.length===1?"none":`1px solid ${BORDER}` }}>
+          <div key={ri} style={{ marginBottom:8, borderRadius:12, overflow:"hidden", border:`1px solid ${BORDER}` }}>
             <WarmupRound round={round} scores={warmupScores?.[round.id]} teamColorOf={teamColorOf}
               canScore={canScoreWarmup} onOpen={gi=>onOpenWarmup(ri,gi)}/>
           </div>
         );
-        const toMin=teeMinutes;
-        const roundMatches = [...day.matches.filter(m=>(m.roundIdx??0)===ri)].sort((a,b)=>toMin(a.teeTime)-toMin(b.teeTime));
+        const roundMatches = [...day.matches.filter(m=>(m.roundIdx??0)===ri)].sort((a,b)=>teeMinutes(a.teeTime)-teeMinutes(b.teeTime));
+        if (!roundMatches.length && multiRound) return null;
         return (
-          <div key={ri}>
+          <div key={ri} style={{ marginBottom:8 }}>
             {multiRound && (
-              <div style={{ padding:"6px 12px 0", fontSize:12, fontWeight:700, color:MUTED, letterSpacing:0.5 }}>
-                {[formats.length>1?round.format:`Round ${ri+1}`, round.course?.name?courseLabel(round.course):null, points.length>1?ptsLabel(round.pointValue??1):null].filter(Boolean).join(" · ")}
+              <div style={{ fontSize:12, fontWeight:700, color:MUTED, padding:"2px 2px 6px", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+                {[formats.length>1?round.format:`Round ${ri+1}`, round.course?.name?courseLabel(round.course):null, points.length>1?pts(round.pointValue??1):null].filter(Boolean).join(" · ")}
               </div>
             )}
-            <div style={{ display:"flex", flexDirection:"column", gap:8, padding:"8px 0" }}>
-              {roundMatches.map(m=>(
-                <Fragment key={m.id}>
-                  <MatchCard match={m} teams={teams} onOpen={onOpen} canEdit={canEdit(m.id)} round={round} showTeamLabels={!twoTeam}/>
-                  {/* A tapped match opens its hole-by-hole card right below it. */}
-                  {expandedId===m.id&&renderDetail&&<div>{renderDetail(m)}</div>}
-                </Fragment>
-              ))}
-            </div>
+            {roundMatches.length>0&&(
+              <div style={{ borderRadius:12, overflow:"hidden", border:`1px solid ${BORDER}`, background:CARD }}>
+                {/* Two teams: name them once over the list. */}
+                {twoTeam&&(
+                  <div style={{ display:"flex", justifyContent:"space-between", padding:"6px 12px", fontSize:12, fontWeight:700, color:MUTED, borderBottom:"1px solid var(--sep)" }}>
+                    <span style={{ display:"inline-flex", alignItems:"center", gap:6, minWidth:0 }}><Swatch color={teams[0].color}/>{teams[0].name}</span>
+                    <span style={{ display:"inline-flex", alignItems:"center", gap:6, minWidth:0 }}>{teams[1].name}<Swatch color={teams[1].color}/></span>
+                  </div>
+                )}
+                {roundMatches.map((m,i)=>(
+                  <Fragment key={m.id}>
+                    <MatchRow match={m} teams={teams} onOpen={onOpen} canEdit={canEdit(m.id)} round={round} divider={i<roundMatches.length-1||expandedId===m.id}/>
+                    {/* A tapped match opens its hole-by-hole card right below it. */}
+                    {expandedId===m.id&&renderDetail&&<div style={{ borderBottom:i<roundMatches.length-1?"1px solid var(--sep)":"none" }}>{renderDetail(m)}</div>}
+                  </Fragment>
+                ))}
+              </div>
+            )}
             {/* What the bracketed numbers are, once per board. */}
             {ri===rounds.length-1&&day.matches.length>0&&(
-              <div style={{ padding:"0 4px 6px", fontSize:12, color:"var(--muted)", textAlign:"right" }}>(4) = strokes received</div>
+              <div style={{ padding:"6px 4px 0", fontSize:12, color:MUTED, textAlign:"right" }}>(4) = strokes received</div>
             )}
             {/* Side contests for this round and who leads them. */}
             {["ld","ctp"].some(t=>round.contests?.[t]!=null)&&(
@@ -942,6 +846,10 @@ export default function CupView({ user }) {
   const [activeGroup, setActiveGroup] = useState(null);
   // The match opened on Standings to show its hole-by-hole card below it.
   const [expandedMatch, setExpandedMatch] = useState(null);
+  // The initials menu in the header.
+  const [acctOpen, setAcctOpen] = useState(false);
+  // The tap-to-open score detail (max, projection) under the scoreboard.
+  const [scoreDetail, setScoreDetail] = useState(false);
   // "Who are you?" search box.
   const [whoQuery, setWhoQuery] = useState("");
   // Standings filter: "all", "live", or a team id.
@@ -1633,7 +1541,8 @@ export default function CupView({ user }) {
                   const st=computeMatchStatus(m.scores,sides.teamAShort,sides.teamBShort,m.startHole||0,r?.totalHoles||18,r?.pointValue||1,r?.allowExtraHoles||false,m.extra||[]);
                   const stColor={pending:MUTED,live:"#4caf50",complete:st.leader==="A"?sides.teamAColorDisp:sides.teamBColorDisp,halved:"var(--muted-b)",extra:GOLD,gap:"#e67e22"}[st.state];
                   return (
-                    <div style={{padding:"8px 6px 10px",background:"var(--panel-a)",borderBottom:"1px solid var(--sep)",animation:"fadeIn .18s ease-out"}}>
+                    <div style={{padding:"8px 6px 10px",background:"var(--panel-a)",animation:"fadeIn .18s ease-out"}}>
+                      <div style={{marginBottom:8}}><HoleStrip match={m} teams={teams} round={r}/></div>
                       <HoleByHoleTable match={m} course={getCourse(boardDay,m)} totalHoles={r?.totalHoles||18}
                         teamAColor={sides.teamAColor} teamBColor={sides.teamBColorDisp}
                         longLabel={st.longLabel} sublabel={st.sublabel}
@@ -1670,79 +1579,88 @@ export default function CupView({ user }) {
 
   // The big score / leaderboard. `desk`: the desktop left column, which never collapses.
   const scorePanel = desk => (<>
-        {/* Collapsed score: one line while scrolled down. Team colors as accents. */}
-        {meta.eventType!=="live_match"&&(!desk&&compactScore)&&(
-          <div style={{display:"flex",alignItems:"center",gap:12,background:CARD,borderBottom:`1px solid ${BORDER}`,padding:"6px 12px",overflowX:"auto"}}>
-            {(twoTeam?teams.map(t=>({...ptsOf(t.id),team:t})):teamRows).map(r=>(
-              <span key={r.team.id} style={{display:"inline-flex",alignItems:"center",gap:6,flexShrink:0}}>
-                <span style={{width:4,height:18,borderRadius:2,background:r.team.colorDisp}}/>
-                <span style={{fontSize:12,fontWeight:700,color:MUTED}}>{r.team.short}</span>
-                <span key={r.actual} style={{fontSize:20,fontWeight:800,color:TEXT,fontFamily:"var(--mono)",display:"inline-block",animation:"pop .45s ease-out"}}>{fmt(r.actual)}</span>
-              </span>
-            ))}
-            {twoTeam&&!winner&&<span style={{marginLeft:"auto",fontSize:12,fontWeight:800,color:"var(--gold-text)",whiteSpace:"nowrap"}}>WIN {fmt(winTarget)}</span>}
-          </div>
-        )}
-        {meta.eventType!=="live_match"&&twoTeam&&!(!desk&&compactScore)&&(()=>{
+        {/* 2 teams: the big left-vs-right banner, each side filled with its color. */}
+        {meta.eventType!=="live_match"&&twoTeam&&(()=>{
           const [a,b]=teams, pa=ptsOf(a.id), pb=ptsOf(b.id);
-          // One side of the head-to-head: its color as a top accent, the score large.
           const side=(t,p,right)=>(
-            <div style={{flex:1,minWidth:0,padding:"10px 12px",borderTop:`4px solid ${t.colorDisp}`,textAlign:right?"right":"left"}}>
-              <div style={{fontSize:14,fontWeight:700,color:t.colorDisp,lineHeight:1.2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.name}</div>
-              <div key={p.actual} style={{fontSize:32,fontWeight:800,color:TEXT,fontFamily:"var(--mono)",lineHeight:1.1,marginTop:2,display:"inline-block",animation:"pop .45s ease-out"}}>{fmt(p.actual)}</div>
-              {/* The most it can still finish on: win every unfinished match. */}
-              {!winner&&p.ceiling>p.actual&&<div style={{fontSize:12,color:MUTED,marginTop:2}}>max {fmt(p.ceiling)}</div>}
+            <div style={{flex:1,minWidth:0,background:t.color,boxShadow:teamOutline(t.color,theme),padding:"8px 12px",display:"flex",flexDirection:"column",justifyContent:"center",alignItems:right?"flex-end":"flex-start"}}>
+              <div style={{fontSize:14,fontWeight:700,color:contrastText(t.color),opacity:0.9,maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.name}</div>
+              <div key={p.actual} style={{fontSize:32,fontWeight:800,color:contrastText(t.color),fontFamily:"var(--mono)",lineHeight:1.05,animation:"pop .45s ease-out"}}>{fmt(p.actual)}</div>
             </div>
           );
           return (
-            <div style={{display:"flex",alignItems:"stretch",background:CARD,borderBottom:`1px solid ${BORDER}`}}>
+            <div style={{display:"flex",alignItems:"stretch",minHeight:72}}>
               {side(a,pa,false)}
-              <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"8px 10px",flexShrink:0,minWidth:96,borderTop:`4px solid transparent`}}>
-                <div style={{fontSize:12,color:MUTED}}>projected</div>
-                <div style={{fontSize:16,fontWeight:800,fontFamily:"var(--mono)",color:pa.proj>pb.proj?a.colorDisp:pb.proj>pa.proj?b.colorDisp:TEXT,whiteSpace:"nowrap"}}>{fmt(pa.proj)}–{fmt(pb.proj)}</div>
-                {!winner&&<div style={{fontSize:12,color:"var(--gold-text)",marginTop:4,whiteSpace:"nowrap",fontWeight:800,background:`${GOLD}1f`,borderRadius:6,padding:"2px 8px"}}>{fmt(winTarget)} to win</div>}
-              </div>
+              <button onClick={()=>setScoreDetail(o=>!o)} aria-label="Score details" style={{flexShrink:0,minWidth:92,background:CARD,border:"none",padding:"4px 8px",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2}}>
+                {winner?<span style={{fontSize:12,fontWeight:800,color:"var(--gold-text)"}}>FINAL</span>:<>
+                  <span style={{fontSize:12,color:MUTED}}>{fmt(winTarget)} to win</span>
+                  <span style={{fontSize:14,fontWeight:800,fontFamily:"var(--mono)",color:TEXT}}>{fmt(pa.proj)}–{fmt(pb.proj)}</span>
+                  <span style={{fontSize:12,color:MUTED}}>projected</span>
+                </>}
+              </button>
               {side(b,pb,true)}
             </div>
           );
         })()}
 
-        {/* Standings board — three or four teams don't fit the head-to-head
-            layout, so they stack as a leaderboard ordered by points. */}
-        {/* 3-4 teams: a compact leaderboard. Rank, team (its color as an accent),
-            points, and how far behind the leader; CLINCHED / ELIMINATED once true. */}
-        {meta.eventType!=="live_match"&&!twoTeam&&!(!desk&&compactScore)&&(
+        {/* 3-4 teams: one row of equal tiles in each team's color, sorted by points
+            once scoring starts, with how far each trails the leader. Tap for more. */}
+        {meta.eventType!=="live_match"&&!twoTeam&&(()=>{
+          const rows=anyScore?teamRows:teams.map(t=>teamRows.find(r=>r.team.id===t.id));
+          const top=Math.max(...teamRows.map(r=>r.actual));
+          return (
+            <button onClick={()=>setScoreDetail(o=>!o)} aria-label="Standings details" aria-expanded={scoreDetail}
+              style={{display:"grid",gridTemplateColumns:`repeat(${rows.length},1fr)`,width:"100%",border:"none",padding:0,background:"none",cursor:"pointer",textAlign:"left"}}>
+              {rows.map(r=>{
+                const ink=contrastText(r.team.color), g=gaps[r.team.id];
+                return (
+                  <div key={r.team.id} style={{minWidth:0,height:60,boxSizing:"border-box",background:r.team.color,boxShadow:teamOutline(r.team.color,theme),padding:"6px 8px",display:"flex",flexDirection:"column",justifyContent:"space-between"}}>
+                    <div style={{display:"flex",justifyContent:"space-between",gap:4,minWidth:0}}>
+                      <span style={{fontSize:12,fontWeight:700,color:ink,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{r.team.name}</span>
+                    </div>
+                    <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:4}}>
+                      <span key={r.actual} style={{fontSize:24,fontWeight:800,color:ink,fontFamily:"var(--mono)",lineHeight:1,animation:"pop .45s ease-out"}}>{fmt(r.actual)}</span>
+                      {anyScore&&(g?.clinched?<span style={{fontSize:12,color:ink}}>🏆</span>:r.actual<top&&<span style={{fontSize:12,fontWeight:700,color:ink,opacity:0.85,fontFamily:"var(--mono)"}}>−{fmt(top-r.actual)}</span>)}
+                    </div>
+                  </div>
+                );
+              })}
+            </button>
+          );
+        })()}
+
+        {/* Tap the score for the detail: each team's max, projection and status. */}
+        {meta.eventType!=="live_match"&&scoreDetail&&(
           <div style={{background:CARD,borderBottom:`1px solid ${BORDER}`,padding:"6px 12px 8px"}}>
-            <div style={{display:"grid",gridTemplateColumns:"20px 1fr 52px 64px",alignItems:"center",columnGap:8,fontSize:12,color:MUTED,letterSpacing:0.5,padding:"0 0 4px"}}>
-              <span>#</span><span>TEAM</span><span style={{textAlign:"right"}}>PTS</span><span style={{textAlign:"right"}}>BEHIND</span>
-            </div>
-            {teamRows.map((r,i)=>{
-              const rank=teamRows.findIndex(x=>x.actual===r.actual)+1;
+            {(twoTeam?teams.map(t=>({...ptsOf(t.id),team:t})):teamRows).map(r=>{
               const g=gaps[r.team.id];
-              const tag=g?.clinched?{t:"CLINCHED",c:"var(--gold-text)"}:g?.out?{t:"OUT",c:MUTED}:null;
               return (
-                <div key={r.team.id} style={{display:"grid",gridTemplateColumns:"20px 1fr 52px 64px",alignItems:"center",columnGap:8,minHeight:40,borderTop:`1px solid ${BORDER}`}}>
-                  <span style={{fontSize:14,fontWeight:700,color:MUTED,fontFamily:"var(--mono)"}}>{anyScore?rank:"–"}</span>
-                  <span style={{display:"flex",alignItems:"center",gap:8,minWidth:0,padding:"4px 0"}}>
-                    <span style={{width:4,alignSelf:"stretch",borderRadius:2,background:r.team.colorDisp,flexShrink:0}}/>
-                    <span style={{minWidth:0}}>
-                      <span style={{display:"block",fontSize:16,fontWeight:700,color:g?.out?MUTED:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.team.name}</span>
-                      {(tag||(!winner&&r.ceiling>r.actual))&&<span style={{display:"block",fontSize:12,color:MUTED,whiteSpace:"nowrap"}}>
-                        {tag&&<span style={{fontWeight:800,color:tag.c,letterSpacing:0.5,marginRight:6}}>{tag.t}</span>}
-                        {!winner&&r.ceiling>r.actual&&`max ${fmt(r.ceiling)}`}
-                      </span>}
-                    </span>
-                  </span>
-                  <span key={r.actual} style={{fontSize:20,fontWeight:800,color:TEXT,fontFamily:"var(--mono)",textAlign:"right",animation:"pop .45s ease-out"}}>{fmt(r.actual)}</span>
-                  <span style={{fontSize:14,fontWeight:700,color:MUTED,fontFamily:"var(--mono)",textAlign:"right"}}>{!g?"":g.behind>0?`−${fmt(g.behind)}`:g.tiedLead?"tied":"lead"}</span>
+                <div key={r.team.id} style={{display:"flex",alignItems:"center",gap:8,minHeight:32,fontSize:13,color:TEXT}}>
+                  <Swatch color={r.team.color}/>
+                  <span style={{flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:600}}>{r.team.name}</span>
+                  {g?.clinched&&<span style={{fontSize:12,fontWeight:800,color:"var(--gold-text)"}}>CLINCHED</span>}
+                  {g?.out&&<span style={{fontSize:12,fontWeight:800,color:MUTED}}>OUT</span>}
+                  <span style={{color:MUTED,fontSize:12,whiteSpace:"nowrap"}}>proj <b style={{color:TEXT,fontFamily:"var(--mono)"}}>{fmt(r.proj)}</b> · max <b style={{color:TEXT,fontFamily:"var(--mono)"}}>{fmt(r.ceiling)}</b></span>
                 </div>
               );
             })}
+            {twoTeam&&!winner&&<div style={{fontSize:12,color:MUTED,marginTop:2}}>{fmt(winTarget)} points wins the cup.</div>}
           </div>
         )}
-
   </>);
 
+  // Your team's real color, for the initials button.
+  const playerTeamFill=(()=>{
+    const p=cupPlayers.find(x=>x.name===currentPlayer);
+    const t=p&&teams.find(x=>x.id===p.team);
+    if (t) return t.color;
+    for(const d of days)for(const m of d.matches){
+      const sd=cupSidesOf(m);
+      if([m.player1a,m.player1b].includes(currentPlayer))return sd.teamAColor;
+      if([m.player2a,m.player2b].includes(currentPlayer))return sd.teamBColor;
+    }
+    return "#556677";
+  })();
   const playerTeamColor=(()=>{
     const p=cupPlayers.find(x=>x.name===currentPlayer);
     if (p) return teams.find(t=>t.id===p.team)?.colorDisp || MUTED;
@@ -1768,30 +1686,41 @@ export default function CupView({ user }) {
 
       {/* Header — cup logo + name top left, like old app */}
       <div style={{background:`linear-gradient(180deg,${CARD} 0%,${BG} 100%)`,borderBottom:`2px solid ${BORDER}`,position:"sticky",top:"env(safe-area-inset-top)",zIndex:100}}>
-        {/* Two rows so every control gets a 44px target: cup + controls, then
-            live status + who you are. */}
-        <div style={{display:"flex",alignItems:"center",gap:6,padding:"0 6px 0 2px"}}>
+        {/* One row, 48px: back, logo, cup name (with the live count), and your
+            initials, which open switch player, light/dark, notifications and settings. */}
+        <div style={{display:"flex",alignItems:"center",gap:6,height:48,padding:"0 4px 0 0"}}>
           {/* The iOS app has no browser back button, so give a way out to the cup list. */}
-          <button onClick={()=>nav("/")} aria-label="All cups" style={{background:"none",border:"none",color:MUTED,fontSize:24,lineHeight:1,cursor:"pointer",padding:0,display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}>‹</button>
+          <button onClick={()=>nav("/")} aria-label="All cups" style={{background:"none",border:"none",color:MUTED,fontSize:24,lineHeight:1,cursor:"pointer",padding:0,minWidth:44,minHeight:44,display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>‹</button>
           {meta.logoUrl
-            ? <img src={meta.logoUrl} alt="logo" style={{height:32,width:32,objectFit:"contain",borderRadius:4,flexShrink:0}}/>
-            : <DormieMark size={34}/>}
-          <div style={{flex:1,minWidth:0,fontSize:14,fontWeight:900,letterSpacing:1,color:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{meta.name}</div>
-          {offlineQueue.length>0&&<div style={{fontSize:12,color:"#f39c12",fontFamily:"var(--mono)",fontWeight:700}}>⚡{offlineQueue.length}</div>}
-          {syncStatus==="synced"&&<div style={{fontSize:12,color:"var(--live)",fontFamily:"var(--mono)"}}>✓</div>}
-          {pushSupported&&<button onClick={()=>togglePush(pushState!=="on")} aria-label={pushState==="on"?"Turn off notifications":"Turn on notifications"}
-            style={{fontSize:16,background:"none",border:"none",cursor:"pointer",padding:0,lineHeight:1,opacity:pushState==="on"?1:0.45,display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}>{pushState==="on"?"🔔":"🔕"}</button>}
-          <button onClick={toggle} aria-label={theme==="dark"?"Light mode":"Dark mode"} style={{fontSize:16,background:"none",border:"none",cursor:"pointer",padding:0,lineHeight:1,display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}>{theme==="dark"?"☀️":"🌙"}</button>
-          {/* Admin lives behind a gear rather than a tab: tap again to go back to Standings. */}
-          {isAdmin&&<button onClick={()=>{setTab(tab==="admin"?"scoreboard":"admin");setAdminSection(null);}} aria-label="Cup settings (admin)"
-            style={{background:tab==="admin"?`${GOLD}26`:"none",border:"none",borderRadius:8,cursor:"pointer",padding:0,lineHeight:0,color:tab==="admin"?GOLD:"var(--muted2)",display:"inline-flex",alignItems:"center",justifyContent:"center",minWidth:44,minHeight:44}}><Icon name="gear" size={20}/></button>}
-        </div>
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,padding:"0 10px 6px 12px",minHeight:44}}>
-          <div style={{minWidth:0}}>{liveCount>0&&<div style={{fontSize:12,color:"var(--live)",fontWeight:700,letterSpacing:1,display:"flex",alignItems:"center",gap:6}}><span style={{animation:"pulse 2s infinite",whiteSpace:"nowrap"}}>● {liveCount} LIVE</span>{lastUpdate&&<span className="hide-narrow" style={{color:MUTED,fontWeight:600,letterSpacing:0}}>· updated {(()=>{const sec=Math.round((Date.now()-lastUpdate)/1000);return sec<45?"just now":sec<3600?`${Math.round(sec/60)}m ago`:`${Math.round(sec/3600)}h ago`;})()}</span>}</div>}</div>
-          <button onClick={()=>setCurrentPlayer("")} aria-label="Switch player" style={{fontSize:12,minHeight:44,padding:"0 12px",background:`${playerTeamColor}22`,border:`1px solid ${playerTeamColor}55`,borderRadius:8,color:TEXT,cursor:"pointer",fontFamily:"var(--mono)",whiteSpace:"nowrap",flexShrink:0,maxWidth:"60%",overflow:"hidden",textOverflow:"ellipsis"}}>
-            👤 {currentPlayer} ✕
+            ? <img src={meta.logoUrl} alt="" style={{height:28,width:28,objectFit:"contain",borderRadius:4,flexShrink:0}}/>
+            : <DormieMark size={28}/>}
+          <div style={{flex:1,minWidth:0,display:"flex",alignItems:"baseline",gap:8}}>
+            <span style={{fontSize:16,fontWeight:800,color:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{meta.name}</span>
+            {liveCount>0&&<span title={`${liveCount} live`} style={{fontSize:12,fontWeight:700,color:"var(--live)",whiteSpace:"nowrap",flexShrink:0,display:"inline-flex",alignItems:"center",gap:4}}><span style={{width:7,height:7,borderRadius:"50%",background:"var(--live)",animation:"pulse 2s infinite"}}/>{liveCount} live</span>}
+          </div>
+          {offlineQueue.length>0&&<div title="Scores waiting to sync" style={{fontSize:12,color:"var(--warn)",fontFamily:"var(--mono)",fontWeight:700}}>⚡{offlineQueue.length}</div>}
+          {syncStatus==="synced"&&<div style={{fontSize:12,color:"var(--live)"}}>✓</div>}
+          <button onClick={()=>setAcctOpen(o=>!o)} aria-label={`${currentPlayer}: account menu`} aria-expanded={acctOpen}
+            style={{minWidth:44,minHeight:44,background:"none",border:"none",padding:0,cursor:"pointer",display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+            <span style={{width:34,height:34,borderRadius:"50%",background:playerTeamFill,color:contrastText(playerTeamFill),boxShadow:[teamOutline(playerTeamFill,theme),tab==="admin"?`0 0 0 2px ${GOLD}`:null].filter(x=>x&&x!=="none").join(", ")||"none",display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:800,letterSpacing:0.5}}>{initialsOf(currentPlayer)}</span>
           </button>
         </div>
+        {acctOpen&&(
+          <div onClick={()=>setAcctOpen(false)} style={{position:"fixed",inset:0,zIndex:290}}>
+            <div onClick={e=>e.stopPropagation()} role="menu" style={{position:"fixed",top:"calc(env(safe-area-inset-top) + 52px)",right:"max(8px, calc((100vw - 1200px) / 2 + 8px))",minWidth:240,background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,boxShadow:"0 10px 30px #0008",overflow:"hidden"}}>
+              <div style={{padding:"10px 16px",fontSize:12,color:MUTED,borderBottom:`1px solid ${BORDER}`}}>Signed in as <b style={{color:TEXT}}>{currentPlayer}</b></div>
+              {[
+                {label:"Switch player",on:()=>setCurrentPlayer("")},
+                {label:theme==="dark"?"Light mode":"Dark mode",on:toggle},
+                pushSupported&&{label:pushState==="on"?"Turn off notifications":"Turn on notifications",on:()=>togglePush(pushState!=="on")},
+                isAdmin&&{label:tab==="admin"?"Back to standings":"Cup settings",on:()=>{setTab(tab==="admin"?"scoreboard":"admin");setAdminSection(null);}},
+              ].filter(Boolean).map((it,i)=>(
+                <button key={i} role="menuitem" onClick={()=>{setAcctOpen(false);it.on();}}
+                  style={{display:"block",width:"100%",minHeight:48,padding:"0 16px",textAlign:"left",background:"none",border:"none",borderTop:i?`1px solid ${BORDER}`:"none",color:TEXT,fontSize:14,fontWeight:600,cursor:"pointer"}}>{it.label}</button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {winner&&<div style={{background:`${GOLD}22`,borderTop:`1px solid ${GOLD}44`,borderBottom:`1px solid ${GOLD}44`,padding:"7px",textAlign:"center"}}><div style={{fontSize:14,fontWeight:900,color:"var(--gold-text)",letterSpacing:1}}>🏆 {meta.eventType==="live_match"?"Match":"Cup"} winner: {winner}</div></div>}
 
@@ -1854,76 +1783,80 @@ export default function CupView({ user }) {
       <div key={tab} className="tab-body" style={{padding:"12px 10px 0",animation:"fadeIn .18s ease-out"}}>
 
         {/* SCOREBOARD TAB */}
-        {tab==="scoreboard"&&(
-          // Desktop: two columns, the score and your match on the left, every match
-          // on the right. Phones: one column, in the same order.
+        {tab==="scoreboard"&&(()=>{
+          const mine=boardDay?.matches.find(m=>[m.player1a,m.player1b,m.player2a,m.player2b].includes(currentPlayer));
+          const mineRound=mine&&boardDay.rounds?.[mine.roundIdx??0];
+          const mineLive=mine&&countLive([{...boardDay,matches:[mine]}])>0;
+          const showScore=mine&&(boardDayIdx===autoDayIdx||mineLive)&&canEdit(boardDayIdx,mine.id);
+          // Filters: light pills, 44px tall to tap, in a row that fades at an edge with more to see.
+          const chip=(key,label,color)=>(
+            <button key={key} onClick={()=>setBoardFilter(key)} aria-pressed={boardFilter===key}
+              style={{minHeight:44,padding:"0 2px",background:"none",border:"none",cursor:"pointer",flexShrink:0}}>
+              <span style={{display:"inline-flex",alignItems:"center",gap:6,height:30,padding:"0 12px",borderRadius:15,border:`1px solid ${boardFilter===key?GOLD:BORDER}`,background:boardFilter===key?`${GOLD}22`:"transparent",color:boardFilter===key?"var(--gold-text)":MUTED,fontSize:12,fontWeight:700,whiteSpace:"nowrap"}}>
+                {color&&<Swatch color={color} size={9}/>}{label}
+              </span>
+            </button>
+          );
+          return (
           <div>
-            {days.length>1&&<div style={{display:"flex",gap:6,marginBottom:12}}>
+            {/* Days: plain text tabs with an underline, 44px to tap. */}
+            {days.length>1&&<div role="tablist" style={{display:"flex",marginBottom:4,borderBottom:`1px solid ${BORDER}`}}>
               {days.map((d,i)=>(
-                <button key={i} onClick={()=>setBoardDayOverride(i)}
-                  style={{flex:1,padding:"7px 4px",minHeight:44,borderRadius:8,border:"none",background:boardDayIdx===i?`${GOLD}33`:CARD2,borderBottom:boardDayIdx===i?`2px solid ${GOLD}`:"2px solid transparent",color:boardDayIdx===i?GOLD:"var(--muted)",fontWeight:700,fontSize:12,cursor:"pointer",fontFamily:"var(--mono)",letterSpacing:1}}>
-                  {dayName(d.label).toUpperCase()||`DAY ${i+1}`}
+                <button key={i} role="tab" aria-selected={boardDayIdx===i} onClick={()=>setBoardDayOverride(i)}
+                  style={{flex:1,minHeight:44,background:"none",border:"none",borderBottom:`2px solid ${boardDayIdx===i?GOLD:"transparent"}`,marginBottom:-1,color:boardDayIdx===i?"var(--gold-text)":MUTED,fontWeight:boardDayIdx===i?800:600,fontSize:14,cursor:"pointer"}}>
+                  {dayName(d.label)||`Day ${i+1}`}
                 </button>
               ))}
             </div>}
+          {/* Desktop: two columns, the score and your match on the left, every match
+              on the right. Phones: one column, in the same order. */}
           <div className="standings-grid">
             <aside className="standings-left">
               <div className="desk-only" style={{borderRadius:12,overflow:"hidden",border:`1px solid ${BORDER}`,marginBottom:12}}>{scorePanel(true)}</div>
-            {boardDay&&boardDay.matches.length>0&&(()=>{
-              const mine=boardDay.matches.find(m=>[m.player1a,m.player1b,m.player2a,m.player2b].includes(currentPlayer));
-              const chip=(key,label,color)=>(
-                <button key={key} onClick={()=>setBoardFilter(key)} style={{minHeight:44,padding:"0 14px",borderRadius:22,border:`1px solid ${boardFilter===key?GOLD:BORDER}`,background:boardFilter===key?`${GOLD}26`:CARD,color:boardFilter===key?"var(--gold-text)":TEXT,fontSize:12,fontWeight:800,fontFamily:"var(--mono)",cursor:"pointer",whiteSpace:"nowrap",display:"inline-flex",alignItems:"center",gap:6}}>
-                  {color&&<span style={{width:10,height:10,borderRadius:2,background:color,border:"1px solid #fff3"}}/>}{label}
-                </button>
-              );
-              return (<>
-                {/* Your own match first, so it's never a scroll away. */}
-                {mine&&(
-                  <div style={{marginBottom:12}}>
-                    <div style={{padding:"0 4px 6px",fontSize:12,fontWeight:800,color:"var(--gold-text)",letterSpacing:1}}>YOUR MATCH</div>
-                    <MatchCard match={mine} teams={teams} onOpen={mid=>setExpandedMatch(x=>x===`p${mid}`?null:`p${mid}`)} canEdit round={boardDay.rounds?.[mine.roundIdx??0]} showTeamLabels={!twoTeam}/>
+              {/* Your own match first, so it's never a scroll away. */}
+              {mine&&(
+                <div style={{margin:"6px 0 4px"}}>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",height:24,padding:"0 2px"}}>
+                    <span style={{fontSize:12,fontWeight:800,color:"var(--gold-text)",letterSpacing:1}}>YOUR MATCH</span>
+                    {showScore&&<button onClick={()=>openForScoring(boardDayIdx,mine.id)} style={{minHeight:44,margin:"-10px -2px",padding:"0 2px",background:"none",border:"none",cursor:"pointer"}}>
+                      <span style={{display:"inline-flex",alignItems:"center",height:26,padding:"0 14px",borderRadius:13,background:GOLD,color:"var(--on-gold)",fontSize:12,fontWeight:800}}>Score →</span>
+                    </button>}
+                  </div>
+                  <div style={{borderRadius:12,overflow:"hidden",border:`2px solid ${GOLD}`,background:CARD}}>
+                    <MatchRow match={mine} teams={teams} onOpen={mid=>setExpandedMatch(x=>x===`p${mid}`?null:`p${mid}`)} round={mineRound} divider={expandedMatch===`p${mine.id}`}/>
                     {expandedMatch===`p${mine.id}`&&matchDetail(boardDay,boardDayIdx,mine)}
                   </div>
-                )}
-              </>);
-            })()}
+                </div>
+              )}
             </aside>
             <div className="standings-right">
-            {boardDay&&boardDay.matches.length>0&&(()=>{
-              const mine=boardDay.matches.find(m=>[m.player1a,m.player1b,m.player2a,m.player2b].includes(currentPlayer));
-              const chip=(key,label,color)=>(
-                <button key={key} onClick={()=>setBoardFilter(key)} style={{minHeight:44,padding:"0 14px",borderRadius:22,border:`1px solid ${boardFilter===key?GOLD:BORDER}`,background:boardFilter===key?`${GOLD}26`:CARD,color:boardFilter===key?"var(--gold-text)":TEXT,fontSize:12,fontWeight:800,fontFamily:"var(--mono)",cursor:"pointer",whiteSpace:"nowrap",display:"inline-flex",alignItems:"center",gap:6}}>
-                  {color&&<span style={{width:10,height:10,borderRadius:2,background:color,border:"1px solid #fff3"}}/>}{label}
-                </button>
-              );
-              return (<>
-                <div style={{display:"flex",gap:6,overflowX:"auto",marginBottom:10,paddingBottom:2,WebkitOverflowScrolling:"touch"}}>
-                  {chip("all","ALL")}
-                  {chip("live",`LIVE${liveOnDay(boardDay)?` · ${liveOnDay(boardDay)}`:""}`)}
-                  {teams.map(t=>chip(t.id,t.short,t.color))}
-                </div>
-              </>);
-            })()}
-            {boardDay&&(
-              <DayBlock day={filterDay(boardDay)} dayIdx={boardDayIdx} contests={contests} teams={teams}
-                onOpen={mid=>setExpandedMatch(x=>x===mid?null:mid)}
-                canEdit={()=>true}
-                expandedId={expandedMatch}
-                renderDetail={m=>matchDetail(boardDay,boardDayIdx,m)}
-                warmupScores={warmupScores} teamColorOf={playerColorOf} canScoreWarmup={canScoreWarmup}
-                onOpenWarmup={(ri,gi)=>setActiveWarmup({dayIdx:boardDayIdx,roundIdx:ri,groupIdx:gi})}/>
-            )}
-            {boardDay&&boardFilter!=="all"&&filterDay(boardDay).matches.length===0&&(
-              <div style={{textAlign:"center",fontSize:12,color:MUTED,margin:"-4px 0 10px"}}>{boardFilter==="live"?"No matches are live right now.":"No matches for this team today."}</div>
-            )}
-            {boardDay&&boardDay.matches.length>0&&(
-              <div style={{textAlign:"center",fontSize:12,color:MUTED,marginTop:-4}}>Tap a match to see it hole by hole; tap again to close</div>
-            )}
-
+              {boardDay&&boardDay.matches.length>0&&(
+                <FadeRow style={{margin:"2px 0 4px"}}>
+                  {chip("all","All")}
+                  {chip("live",`Live${liveOnDay(boardDay)?` · ${liveOnDay(boardDay)}`:""}`)}
+                  {teams.map(t=>chip(t.id,twoTeam?t.name:t.short,t.color))}
+                </FadeRow>
+              )}
+              {boardDay&&(
+                <DayBlock day={filterDay(boardDay)} dayIdx={boardDayIdx} contests={contests} teams={teams}
+                  onOpen={mid=>setExpandedMatch(x=>x===mid?null:mid)}
+                  canEdit={()=>true}
+                  expandedId={expandedMatch}
+                  renderDetail={m=>matchDetail(boardDay,boardDayIdx,m)}
+                  warmupScores={warmupScores} teamColorOf={playerColorOf} canScoreWarmup={canScoreWarmup}
+                  onOpenWarmup={(ri,gi)=>setActiveWarmup({dayIdx:boardDayIdx,roundIdx:ri,groupIdx:gi})}/>
+              )}
+              {boardDay&&boardFilter!=="all"&&filterDay(boardDay).matches.length===0&&(
+                <div style={{textAlign:"center",fontSize:12,color:MUTED,margin:"-4px 0 10px"}}>{boardFilter==="live"?"No matches are live right now.":"No matches for this team today."}</div>
+              )}
+              {boardDay&&boardDay.matches.length>0&&(
+                <div style={{textAlign:"center",fontSize:12,color:MUTED,marginTop:-4}}>Tap a match to see it hole by hole</div>
+              )}
             </div>
           </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* MY MATCH TAB */}
         {tab==="matches"&&(
@@ -1960,7 +1893,7 @@ export default function CupView({ user }) {
                 <div>
                   <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:16,padding:16,marginBottom:12}}>
                     <div style={{fontSize:12,color:MUTED,fontFamily:"var(--mono)",letterSpacing:1,marginBottom:8}}>{d.label?.toUpperCase()}</div>
-                    <MatchCard match={m} teams={teams} onOpen={()=>{}} canEdit={false} round={round} showTeamLabels={!twoTeam}/>
+                    <MatchRow match={m} teams={teams} onOpen={()=>{}} canEdit={false} round={round} showTeamLabels={!twoTeam}/>
                     {companion&&(
                       <div style={{background:CARD2,borderRadius:8,padding:"8px 10px",marginBottom:10,fontSize:12,color:MUTED}}>
                         Playing with: <span style={{color:cSides.teamAColorDisp,fontWeight:700}}>{companion.player1a}</span> vs <span style={{color:cSides.teamBColorDisp,fontWeight:700}}>{companion.player2a}</span>
