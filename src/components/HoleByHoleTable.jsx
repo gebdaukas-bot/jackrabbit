@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTheme } from "../context/ThemeContext";
-import { GOLD } from "../utils/scoring";
+import { contrastText } from "../utils/color";
 import { teamInk } from "../utils/teams";
 
 // Full hole-by-hole scorecard for a single match: PAR + YARDAGE header rows,
@@ -40,8 +40,8 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
     const col = isA ? teamAColor : teamBColor;
     return (
       <div style={{ position: "relative", width: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto" }}>
-        <div style={{ width: 0, height: 0, borderLeft: "12px solid transparent", borderRight: "12px solid transparent", ...(isA ? { borderBottom: `24px solid ${col}` } : { borderTop: `24px solid ${col}` }), position: "absolute", top: 0, left: 0 }}/>
-        <span style={{ position: "relative", zIndex: 1, fontSize: 12, fontWeight: 900, color: "#fff", marginTop: isA ? 5 : -5 }}>{num}</span>
+        <div style={{ width: 0, height: 0, borderLeft: "12px solid transparent", borderRight: "12px solid transparent", ...(isA ? { borderBottom: `24px solid ${col}` } : { borderTop: `24px solid ${col}` }), position: "absolute", top: 0, left: 0, filter: "drop-shadow(0 0 0.5px #8A938D)" }}/>
+        <span style={{ position: "relative", zIndex: 1, fontSize: 12, fontWeight: 800, color: contrastText(col), marginTop: isA ? 5 : -5 }}>{num}</span>
       </div>
     );
   };
@@ -134,11 +134,11 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
   const divider = (col) => (col.type === "out" || col.type === "in" || col.type === "tot") ? `1px solid ${BORDER}` : (col.type === "hole" && col.hi === 18 ? `1px solid ${BORDER}` : undefined);
 
   return (
-    <div style={{ background: CARD, borderRadius: 10, border: `1px solid ${BORDER}`, overflow: "hidden" }}>
+    <div style={{ overflow: "hidden" }}>
       {(longLabel || meta) && (
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "6px 10px", background: "var(--panel-b)", borderBottom: `1px solid ${BORDER}`, gap: 8 }}>
-          <div style={{ fontSize: 12, fontWeight: 800, color: statusColor || GOLD, textAlign: "center" }}>{longLabel}{sublabel ? ` · ${sublabel}` : ""}</div>
-          {meta && <div style={{ fontSize: 12, color: MUTED, textAlign: "center" }}>{meta}</div>}
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", padding: "4px 0 8px", gap: 8, flexWrap: "wrap" }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: statusColor || "var(--text)", textAlign: "center" }}>{longLabel}{sublabel ? ` · ${sublabel}` : ""}</div>
+          {meta && <div style={{ fontSize: 13, color: MUTED, textAlign: "center" }}>{meta}</div>}
         </div>
       )}
       <div style={{ position: "relative" }}>
@@ -148,9 +148,9 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
             <tr style={{ background: "var(--panel-a)", borderBottom: `1px solid ${BORDER}` }}>
               <td style={{ padding: "5px 10px", fontSize: 12, whiteSpace: "nowrap", minWidth: 70, position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}></td>
               {cols.map((col, i) => (
-                <td key={i} style={{ textAlign: "center", padding: "5px 4px", fontSize: 12, color: col.type === "hole" && col.hi >= 18 ? GOLD : col.type !== "hole" ? "var(--text-b)" : "var(--muted2)", minWidth: col.type === "hole" ? 34 : 38, borderLeft: divider(col), fontWeight: col.type !== "hole" || col.hi === 0 ? "800" : "400" }}>
+                <td key={i} style={{ textAlign: "center", padding: "5px 4px", fontSize: 12, color: col.type === "hole" && col.hi >= 18 ? "var(--accent)" : col.type !== "hole" ? "var(--text-b)" : "var(--muted2)", minWidth: col.type === "hole" ? 34 : 38, borderLeft: divider(col), fontWeight: col.type !== "hole" || col.hi === 0 ? "800" : "400" }}>
                   {colHeader(col)}
-                  {col.type === "hole" && col.hi < 18 && (match.disputes || []).includes(col.hi) ? <span style={{ color: "#e55", fontSize: 12, marginLeft: 1 }}>🚩</span> : null}
+                  {col.type === "hole" && col.hi < 18 && (match.disputes || []).includes(col.hi) ? <span style={{ color: "var(--danger)", fontSize: 12, marginLeft: 1 }}>🚩</span> : null}
                 </td>
               ))}
             </tr>
@@ -172,10 +172,10 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
           <tbody>
             {rowLabels.map((label, ri) => {
               const isScoreRow = label === "Score";
-              const nameColor = rowColors[ri] && teamInk(rowColors[ri]);
+              const nameColor = "var(--text)";
               return (
-                <tr key={ri} style={{ borderBottom: `1px solid ${BORDER}22`, background: isScoreRow ? "var(--panel-b)" : ri % 2 === 0 ? CARD : CARD2 }}>
-                  <td style={{ padding: "6px 10px", fontSize: isScoreRow ? 12 : 12, fontWeight: 700, color: isScoreRow ? "var(--muted)" : nameColor, whiteSpace: "nowrap", position: "sticky", left: 0, background: isScoreRow ? "var(--panel-b)" : ri % 2 === 0 ? CARD : CARD2, zIndex: 1}}>{label}</td>
+                <tr key={ri} style={{ borderTop: `1px solid ${BORDER}`, background: "transparent" }}>
+                  <td style={{ padding: "6px 10px", fontSize: isScoreRow ? 12 : 14, fontWeight: isScoreRow ? 500 : 600, color: isScoreRow ? "var(--muted)" : nameColor, whiteSpace: "nowrap", position: "sticky", left: 0, background: CARD, zIndex: 1 }}>{label}</td>
                   {cols.map((col, i) => {
                     const cell = cellFor(col, ri);
                     return (

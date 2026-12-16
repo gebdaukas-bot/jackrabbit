@@ -67,18 +67,14 @@
       .tabs-top { display: none; }
       .tabs-bottom { display: flex; }
       .tab-body { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
-      .desk-only { display: none; }
       .fade-row::-webkit-scrollbar { display: none; }
       @media (max-width: 359px) { .hide-narrow { display: none; } }
+      /* Content is one centered column; the scoreboard runs the full width. */
+      .fw-col { max-width: 720px; margin: 0 auto; box-sizing: border-box; }
       @media (min-width: 900px) {
         .tabs-top { display: flex; }
         .tabs-bottom { display: none; }
-        .tab-body { padding-bottom: 0 !important; }
-        /* Standings on a desktop: score and your match left, all matches right. */
-        .desk-only { display: block; }
-        .score-head.on-standings { display: none; }
-        .standings-grid { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; gap: 20px; align-items: start; }
-        .standings-left { position: sticky; top: calc(env(safe-area-inset-top) + 160px); }
+        .tab-body { padding-bottom: 32px !important; }
       }
       /* One family, Figtree, self-hosted (SIL OFL, public/fonts), with tabular
          figures so numbers line up. --mono is kept as an alias for older styles. */

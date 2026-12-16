@@ -49,45 +49,34 @@ export function fitName(name, avail, size = 14, weight = 600, family, small = 13
   return { text: fitsAlone ? short.replace(" ", "\u00a0") : short, size: small, wrap: true };
 }
 
-// Tint for a live leader's side: clearly visible for any team color, including
-// black on the dark theme and white on the light one.
-function leaderTint(color, theme) {
-  const l = luminance(color);
-  if (theme !== "light" && l < 0.02) return "rgba(255,255,255,0.13)";
-  if (theme === "light" && l > 0.8) return "rgba(13,25,41,0.08)";
-  return `${color}${theme === "light" ? "2e" : "40"}`;
-}
-
-// One match on the board: the A side left-aligned, the B side right-aligned, and
-// the state in a fixed center column (tee time, live score and "thru N", or the
-// result). A final match fills the winner's side in its team color, a live one
-// tints and bolds the leader's side with an arrow pointing to it. 64px for 2v2,
-// 48px for singles (size "lg" is the bigger My Match version). `hideTee`: the
-// second single of a group, whose tee time shows on the row above.
-export default function MatchRow({ match, teams, onOpen, canEdit = true, round, divider = true, size = "md", hideTee = false, dividerStyle = "solid" }) {
+// One match in a round's card (Fairway): the A side left, the B side right, and
+// the state in a 78px center column (tee time; live score with "Thru N" and an
+// arrow to the leader; or the result). Final: the winner's side filled in its
+// color. Live: the leader's side tinted, or outlined when the leader wears white,
+// whose tint wouldn't show. Every golfer's strokes in brackets, (0) included.
+// 62px tall; names 15px and never cut short of the last name; the score 21px.
+export default function MatchRow({ match, teams, onOpen, canEdit = true, round, divider = true, hideTee = false, size = "md" }) {
   const { theme, TEXT, MUTED } = useTheme();
   const sides = cupSidesFor(teams, match);
   const isSingles = !match.player1b;
-  const format = match.format || round?.format;
-  const isScramble = format === "Scramble";
+  const isScramble = (match.format || round?.format) === "Scramble";
   const totalHoles = round?.totalHoles || 18;
   const st = computeMatchStatus(match.scores, sides.teamAShort, sides.teamBShort, match.startHole || 0, totalHoles, round?.pointValue ?? 1, round?.allowExtraHoles || false, match.extra || []);
   const lg = size === "lg";
-  const base = lg ? 16 : 14, center = lg ? 72 : 64;
+  const NAME = lg ? 16 : 15, CENTER = lg ? 88 : 78;
 
   // Strokes off the low man, as scored; a scramble side plays its team strokes.
   const keys = isSingles ? ["hcp1a", "hcp2a"] : ["hcp1a", "hcp1b", "hcp2a", "hcp2b"];
   const low = Math.min(...keys.map(k => Math.round(Number(match[k]) || 0)));
   const scr = side => { const a = Math.round(Number(match.hcp1a) || 0), b = Math.round(Number(match.hcp2a) || 0); return (side === "A" ? a : b) - Math.min(a, b); };
-  const strokes = (k, side) => (isScramble ? scr(side) : Math.round(Number(match[k]) || 0) - low);
+  const strokes = (k, side) => Math.max(0, isScramble ? scr(side) : Math.round(Number(match[k]) || 0) - low);
 
   // The row's width decides how each name is shown.
   const rowRef = useRef(null);
   const [rowW, setRowW] = useState(0);
   useEffect(() => {
     const el = rowRef.current; if (!el) return;
-    const upd = () => setRowW(el.clientWidth);
-    upd();
+    const upd = () => setRowW(el.clientWidth); upd();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(upd) : null; ro?.observe(el);
     return () => ro?.disconnect();
   }, []);
@@ -98,8 +87,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
   const [flash, setFlash] = useState(false);
   useEffect(() => {
     if (prev.current === sig) return;
-    prev.current = sig;
-    setFlash(true);
+    prev.current = sig; setFlash(true);
     const t = setTimeout(() => setFlash(false), 1200);
     return () => clearTimeout(t);
   }, [sig]);
@@ -108,38 +96,37 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
   const live = st.state === "live" || st.state === "gap" || st.state === "extra";
   const winner = st.state === "complete" ? st.leader : null;
   const leader = live ? st.leader : null;
-  const sideW = rowW ? (rowW - center) / 2 - 20 : 0; // minus the side's padding
+  const sideW = rowW ? (rowW - CENTER) / 2 - 16 : 0;
 
   const side = s => {
     const color = s === "A" ? sides.teamAColor : sides.teamBColor;
-    const filled = winner === s, tinted = leader === s;
+    const filled = winner === s, lead = leader === s;
+    const pale = luminance(color) > 0.8; // white: outline, not a tint
     const ink = filled ? contrastText(color) : TEXT;
-    const sub = filled ? `${contrastText(color)}bb` : MUTED;
-    const players = s === "A" ? [["player1a", "hcp1a"], ...(isSingles ? [] : [["player1b", "hcp1b"]])] : [["player2a", "hcp2a"], ...(isSingles ? [] : [["player2b", "hcp2b"]])];
+    const sub = filled ? `${contrastText(color)}c0` : MUTED;
     const right = s === "B";
-    const weight = filled || tinted ? 700 : 500;
+    const weight = filled || lead ? 700 : 500;
+    const players = s === "A" ? [["player1a", "hcp1a"], ...(isSingles ? [] : [["player1b", "hcp1b"]])] : [["player2a", "hcp2a"], ...(isSingles ? [] : [["player2b", "hcp2b"]])];
     return (
       <div style={{ position: "relative", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 2,
-        padding: right ? "6px 12px 6px 8px" : "6px 8px 6px 12px", textAlign: right ? "right" : "left",
-        background: filled ? color : tinted ? leaderTint(color, theme) : "transparent", boxShadow: filled ? teamOutline(color, theme) : "none" }}>
-        {/* The team's color on the outer edge (wider for the leader), outlined if it would vanish. */}
-        {!filled && <span aria-hidden style={{ position: "absolute", top: 6, bottom: 6, [right ? "right" : "left"]: 0, width: tinted ? 6 : 4, borderRadius: 2, background: color, boxShadow: teamOutline(color, theme) }} />}
+        padding: right ? "6px 12px 6px 4px" : "6px 4px 6px 12px", alignItems: right ? "flex-end" : "flex-start", textAlign: right ? "right" : "left",
+        background: filled ? color : lead && !pale ? `color-mix(in srgb, ${color} 24%, transparent)` : "transparent",
+        boxShadow: filled ? teamOutline(color, theme) : lead && pale ? "inset 0 0 0 2px #8A938D" : "none" }}>
+        {/* The team's color on the outer edge, outlined where it would vanish. */}
+        {!filled && <span aria-hidden style={{ position: "absolute", top: 8, bottom: 8, [right ? "right" : "left"]: 0, width: 4, borderRadius: 2, background: color, boxShadow: teamOutline(color, theme) }} />}
         {players.map(([pk, hk]) => {
-          const n = strokes(hk, s);
-          const stk = `(${Math.max(0, n)})`; // every golfer shows strokes, (0) included
-          const stkW = stk ? textWidth(stk, 12, 500) + 4 : 0;
-          const f = fitName(match[pk], sideW ? sideW - stkW : 0, base, weight === 700 ? 700 : 500);
-          const sk = stk && <span style={{ color: sub, fontSize: 12, whiteSpace: "nowrap" }}>{stk}</span>;
-          // Wrapped names flow as text, so the strokes stay right beside the name.
+          const stk = `(${strokes(hk, s)})`;
+          const f = fitName(match[pk], sideW ? sideW - textWidth(stk, 12, 500) - 4 : 0, NAME, weight, undefined, 13);
+          const sk = <span style={{ color: sub, fontSize: 12, fontWeight: 500, whiteSpace: "nowrap" }}>{stk}</span>;
+          // A wrapped name reads name first on both sides, strokes at its end.
           if (f.wrap) return (
-            <div key={pk} style={{ fontSize: f.size, lineHeight: "16px", fontWeight: weight, color: ink, overflowWrap: "normal", hyphens: "manual" }}>
-              {right ? <>{sk} {f.text}</> : <>{f.text} {sk}</>}
+            <div key={pk} style={{ fontSize: f.size, lineHeight: "17px", fontWeight: weight, color: ink }}>
+              {f.text} {sk}
             </div>
           );
-          const name = <span style={{ fontSize: f.size, lineHeight: "20px", whiteSpace: "nowrap", minWidth: 0 }}>{f.text}</span>;
           return (
-            <div key={pk} style={{ display: "flex", alignItems: "baseline", gap: 4, justifyContent: right ? "flex-end" : "flex-start", minWidth: 0, fontWeight: weight, color: ink }}>
-              {right ? <>{sk}{name}</> : <>{name}{sk}</>}
+            <div key={pk} style={{ display: "flex", alignItems: "baseline", gap: 4, maxWidth: "100%", fontSize: f.size, lineHeight: "20px", fontWeight: weight, color: ink }}>
+              {right ? <>{sk}<span style={{ whiteSpace: "nowrap" }}>{f.text}</span></> : <><span style={{ whiteSpace: "nowrap" }}>{f.text}</span>{sk}</>}
             </div>
           );
         })}
@@ -147,31 +134,30 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
     );
   };
 
-  // The center column.
   const c = (() => {
-    if (st.state === "pending") return { big: hideTee ? "" : match.teeTime ? clockTime(match.teeTime) : "—", small: isScramble ? "scramble" : null };
-    if (st.state === "halved") return { big: "Halved", small: null };
-    if (final) return { big: st.sublabel || "Win", small: "final" };
-    const big = st.leader ? `${st.up} UP` : "AS";
+    if (st.state === "pending") return { big: hideTee ? "" : match.teeTime ? clockTime(match.teeTime) : "–", small: isScramble ? "Scramble" : null, quiet: true };
+    if (st.state === "halved") return { big: "Halved", small: "Final", word: true };
+    if (final) return { big: (st.sublabel || "Won").replace(/\bUP\b/, "up"), small: "Final" };
+    const big = st.leader ? `${st.up} up` : "AS";
     if (st.state === "gap") { const n = st.missing?.length || 1; return { big, small: `${n} hole${n === 1 ? "" : "s"} missing`, smallColor: "var(--warn)" }; }
-    return { big, small: `thru ${st.holesPlayed}`, smallColor: "var(--live)" };
+    return { big, small: `Thru ${st.holesPlayed}`, smallColor: "var(--live)" };
   })();
-  const arrow = leader && <span aria-label={`${leader === "A" ? "left" : "right"} side leads`} style={{ fontSize: 10, color: leader === "A" ? sides.teamAColor : sides.teamBColor, filter: luminance(leader === "A" ? sides.teamAColor : sides.teamBColor) < 0.02 && theme !== "light" ? "drop-shadow(0 0 1px #fff)" : "none" }}>{leader === "A" ? "◀" : "▶"}</span>;
+  const arrowColor = leader === "A" ? sides.teamAColor : sides.teamBColor;
+  const arrow = leader && <span aria-label={`${leader === "A" ? "left" : "right"} side leads`} style={{ fontSize: 10, color: arrowColor, filter: luminance(arrowColor) < 0.02 || luminance(arrowColor) > 0.8 ? "drop-shadow(0 0 1px #8A938D) drop-shadow(0 0 1px #8A938D)" : "none" }}>{leader === "A" ? "◀" : "▶"}</span>;
 
   return (
     <div ref={rowRef} onClick={canEdit ? () => onOpen?.(match.id) : undefined} role={canEdit ? "button" : undefined} tabIndex={canEdit ? 0 : undefined}
       onKeyDown={canEdit ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen?.(match.id); } } : undefined}
       aria-label={`${match.player1a || "TBD"}${match.player1b ? ` and ${match.player1b}` : ""} versus ${match.player2a || "TBD"}${match.player2b ? ` and ${match.player2b}` : ""}`}
-      style={{ display: "flex", alignItems: "stretch", minHeight: lg ? (isSingles ? 60 : 80) : (isSingles ? 48 : 64), cursor: canEdit ? "pointer" : "default",
-        borderBottom: divider ? `1px ${dividerStyle} var(--sep)` : "none", animation: flash ? "flash 1.2s ease-out" : "none" }}>
+      style={{ display: "flex", alignItems: "stretch", minHeight: lg ? 72 : 62, cursor: canEdit ? "pointer" : "default", borderBottom: divider ? "1px solid var(--divider)" : "none", animation: flash ? "flash 1.2s ease-out" : "none" }}>
       {side("A")}
-      <div style={{ width: center, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1.1 }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+      <div style={{ width: CENTER, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", lineHeight: 1.1, padding: "4px 0" }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
           {leader === "A" && arrow}
-          <span key={c.big} style={{ fontSize: c.big.length > 5 ? (lg ? 16 : 14) : (lg ? 24 : 20), fontWeight: 800, color: TEXT, whiteSpace: "nowrap", animation: live || final ? "pop .45s ease-out" : "none" }}>{c.big}</span>
+          <span key={c.big} style={{ fontSize: c.word || c.quiet ? 15 : (lg ? 24 : 21), fontWeight: c.quiet ? 600 : 800, color: c.quiet ? MUTED : TEXT, whiteSpace: "nowrap", animation: live || final ? "pop .45s ease-out" : "none" }}>{c.big}</span>
           {leader === "B" && arrow}
         </span>
-        {c.small && <span style={{ fontSize: 12, color: c.smallColor || MUTED, fontWeight: 600, marginTop: 2, textAlign: "center", lineHeight: 1.15 }}>{c.small}</span>}
+        {c.small && <span style={{ fontSize: 12, color: c.smallColor || MUTED, fontWeight: 500, marginTop: 3, lineHeight: 1.15 }}>{c.small}</span>}
       </div>
       {side("B")}
     </div>
