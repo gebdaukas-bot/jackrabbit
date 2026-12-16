@@ -36,7 +36,7 @@ export default function ContestPrompt({ hole, types, players, current, onSubmit,
 
   const stepper = (label, value, set, max) => (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-      <div style={{ fontSize: 9, color: MUTED, fontFamily: "var(--mono)", letterSpacing: 1 }}>{label}</div>
+      <div style={{ fontSize: 12, color: MUTED, fontFamily: "var(--mono)", letterSpacing: 1 }}>{label}</div>
       <div style={{ display: "flex", alignItems: "center" }}>
         <button onClick={() => set(Math.max(0, value - 1))} style={{ width: 48, height: 48, fontSize: 22, background: CARD2, border: `1px solid ${BORDER}`, borderRadius: "8px 0 0 8px", color: TEXT, cursor: "pointer" }}>−</button>
         <div style={{ width: 60, height: 48, display: "flex", alignItems: "center", justifyContent: "center", background: BG, borderTop: `1px solid ${BORDER}`, borderBottom: `1px solid ${BORDER}`, fontSize: 24, fontWeight: 900, fontFamily: "var(--mono)", color: "var(--strong)", fontVariantNumeric: "tabular-nums" }}>{value}</div>
@@ -48,7 +48,7 @@ export default function ContestPrompt({ hole, types, players, current, onSubmit,
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 400, background: "#000b", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
       <div style={{ width: "100%", maxWidth: 480, background: CARD, borderTop: `2px solid ${GOLD}`, borderRadius: "18px 18px 0 0", padding: "18px 16px calc(18px + env(safe-area-inset-bottom))", animation: "fadeIn .2s ease-out" }}>
-        <div style={{ fontSize: 10, fontWeight: 800, color: "var(--gold-text)", fontFamily: "var(--mono)", letterSpacing: 1 }}>HOLE {hole + 1} · {CONTEST_LABEL[type].toUpperCase()}</div>
+        <div style={{ fontSize: 12, fontWeight: 800, color: "var(--gold-text)", fontFamily: "var(--mono)", letterSpacing: 1 }}>HOLE {hole + 1} · {CONTEST_LABEL[type].toUpperCase()}</div>
         <div style={{ fontSize: 13, color: MUTED, marginTop: 6 }}>
           {lead ? <>Current: <span style={{ color: TEXT, fontWeight: 700 }}>{lead.name}</span>{isCtp ? <span style={{ color: "var(--gold-text)", fontWeight: 800, fontFamily: "var(--mono)" }}> {fmtFeet(lead.inches)}</span> : null}</> : "No one has it yet."}
         </div>
@@ -99,7 +99,7 @@ export function ContestHeadsUp({ hole, types, current, teams, onDone }) {
   return (
     <div onClick={onDone} style={{ position: "fixed", inset: 0, zIndex: 400, background: "#000b", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
       <div onClick={e => e.stopPropagation()} style={{ width: "100%", maxWidth: 400, background: CARD, border: `1px solid ${GOLD}88`, borderRadius: 18, padding: "20px 18px", textAlign: "center", animation: "fadeIn .2s ease-out", boxShadow: "0 12px 40px #000a" }}>
-        <div style={{ fontSize: 10, fontWeight: 800, color: "var(--gold-text)", fontFamily: "var(--mono)", letterSpacing: 1 }}>UP NEXT · HOLE {hole + 1}</div>
+        <div style={{ fontSize: 12, fontWeight: 800, color: "var(--gold-text)", fontFamily: "var(--mono)", letterSpacing: 1 }}>UP NEXT · HOLE {hole + 1}</div>
         {types.map(t => {
           const lead = current[t];
           const team = lead && teams.find(x => x.id === lead.team);

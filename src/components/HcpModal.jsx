@@ -26,7 +26,7 @@ export default function HcpModal({ match, isSingles, teamAColor, teamBColor, onS
     <div style={{position:"fixed",inset:0,background:"#000000cc",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
       <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:16,padding:20,width:"100%",maxWidth:340}}>
         <div style={{fontSize:13,fontWeight:900,color:"var(--gold-text)",marginBottom:4,letterSpacing:1,fontFamily:"var(--mono)"}}>SET HANDICAPS</div>
-        <div style={{fontSize:11,color:"var(--muted)",marginBottom:14}}>Strokes given on lowest handicap index holes first</div>
+        <div style={{fontSize:12,color:"var(--muted)",marginBottom:14}}>Strokes given on lowest handicap index holes first</div>
         <Row label={match.player1a} field="hcp1a" color={teamAColor}/>
         {!isSingles && <Row label={match.player1b} field="hcp1b" color={teamAColor}/>}
         <Row label={match.player2a} field="hcp2a" color={teamBColor}/>

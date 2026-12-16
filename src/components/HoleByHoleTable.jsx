@@ -35,13 +35,13 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
   // The match standing after a hole: "AS" when level, otherwise an arrow pointing
   // at the side that's ahead (side A's rows are above the SCORE row) with how many up.
   const standingCell = (lead) => {
-    if (lead === 0) return <div style={{ fontSize: 9, fontWeight: 900, color: "var(--muted-b)", fontFamily: "var(--mono)" }}>AS</div>;
+    if (lead === 0) return <div style={{ fontSize: 12, fontWeight: 900, color: "var(--muted-b)", fontFamily: "var(--mono)" }}>AS</div>;
     const isA = lead > 0, num = Math.abs(lead);
     const col = isA ? teamAColor : teamBColor;
     return (
       <div style={{ position: "relative", width: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto" }}>
         <div style={{ width: 0, height: 0, borderLeft: "12px solid transparent", borderRight: "12px solid transparent", ...(isA ? { borderBottom: `24px solid ${col}` } : { borderTop: `24px solid ${col}` }), position: "absolute", top: 0, left: 0 }}/>
-        <span style={{ position: "relative", zIndex: 1, fontSize: 9, fontWeight: 900, color: "#fff", marginTop: isA ? 5 : -5 }}>{num}</span>
+        <span style={{ position: "relative", zIndex: 1, fontSize: 12, fontWeight: 900, color: "#fff", marginTop: isA ? 5 : -5 }}>{num}</span>
       </div>
     );
   };
@@ -91,7 +91,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
       const es = match.extra?.[en];
       const p = course.par?.[0] || 4;
       // Playoff holes start from all square, so the standing is just that hole's result.
-      const scoreCell = es == null ? <div style={{ fontSize: 9, color: "var(--faint)" }}>·</div> : standingCell(es === "A" ? 1 : es === "B" ? -1 : 0);
+      const scoreCell = es == null ? <div style={{ fontSize: 12, color: "var(--faint)" }}>·</div> : standingCell(es === "A" ? 1 : es === "B" ? -1 : 0);
       if (isSingles) return [scoreStyle(match.extraGrossA?.[en] ?? null, p), scoreCell, scoreStyle(match.extraGrossB?.[en] ?? null, p)][ri];
       return [scoreStyle(match.extraGrossA?.[en] ?? null, p), scoreStyle(null, p), scoreCell, scoreStyle(match.extraGrossB?.[en] ?? null, p), scoreStyle(null, p)][ri];
     }
@@ -99,14 +99,14 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
       const hi = col.hi, p = par[hi] || 4;
       const s = (match.scores || [])[hi];
       let scoreCell;
-      if (s === null || s === undefined) scoreCell = <div style={{ fontSize: 9, color: "var(--faint)" }}>·</div>;
+      if (s === null || s === undefined) scoreCell = <div style={{ fontSize: 12, color: "var(--faint)" }}>·</div>;
       else scoreCell = standingCell(runLeads[hi] ?? 0);
       if (isSingles) return [scoreStyle(grossP1a[hi], p), scoreCell, scoreStyle(grossP2a[hi], p)][ri];
       return [scoreStyle(grossP1a[hi], p), scoreStyle(grossP1b[hi], p), scoreCell, scoreStyle(grossP2a[hi], p), scoreStyle(grossP2b[hi], p)][ri];
     }
     // out / in / tot — subtotal columns, blank on the SCORE row
     const dash = { val: "—", color: "var(--muted)", bg: "transparent", border: "none", radius: 2 };
-    const scoreDash = <div style={{ fontSize: 11, fontWeight: 900, color: "var(--faint)" }}></div>;
+    const scoreDash = <div style={{ fontSize: 12, fontWeight: 900, color: "var(--faint)" }}></div>;
     const from = col.type === "in" ? 9 : 0;
     const sum = (arr) => col.type === "tot" ? sum18(arr) : sum9(arr, from);
     if (isSingles) return [totalStyle(sum(grossP1a)), scoreDash, totalStyle(sum(grossP2a))][ri];
@@ -137,34 +137,34 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
     <div style={{ background: CARD, borderRadius: 10, border: `1px solid ${BORDER}`, overflow: "hidden" }}>
       {(longLabel || meta) && (
         <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "6px 10px", background: "var(--panel-b)", borderBottom: `1px solid ${BORDER}`, gap: 8 }}>
-          <div style={{ fontSize: 10, fontWeight: 800, color: statusColor || GOLD, fontFamily: "var(--mono)", textAlign: "center" }}>{longLabel}{sublabel ? ` · ${sublabel}` : ""}</div>
-          {meta && <div style={{ fontSize: 9, color: MUTED, fontFamily: "var(--mono)", textAlign: "center" }}>{meta}</div>}
+          <div style={{ fontSize: 12, fontWeight: 800, color: statusColor || GOLD, fontFamily: "var(--mono)", textAlign: "center" }}>{longLabel}{sublabel ? ` · ${sublabel}` : ""}</div>
+          {meta && <div style={{ fontSize: 12, color: MUTED, fontFamily: "var(--mono)", textAlign: "center" }}>{meta}</div>}
         </div>
       )}
       <div style={{ position: "relative" }}>
       <div onScroll={onScroll} style={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-        <table style={{ borderCollapse: "collapse", fontSize: 11, fontVariantNumeric: "tabular-nums" }}>
+        <table style={{ borderCollapse: "collapse", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
           <thead>
             <tr style={{ background: "var(--panel-a)", borderBottom: `1px solid ${BORDER}` }}>
-              <td style={{ padding: "5px 10px", fontSize: 8, whiteSpace: "nowrap", minWidth: 70, position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}></td>
+              <td style={{ padding: "5px 10px", fontSize: 12, whiteSpace: "nowrap", minWidth: 70, position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}></td>
               {cols.map((col, i) => (
-                <td key={i} style={{ textAlign: "center", padding: "5px 4px", fontSize: 8, color: col.type === "hole" && col.hi >= 18 ? GOLD : col.type !== "hole" ? "var(--text-b)" : "var(--muted2)", fontFamily: "var(--mono)", minWidth: col.type === "hole" ? 34 : 38, borderLeft: divider(col), fontWeight: col.type !== "hole" || col.hi === 0 ? "800" : "400" }}>
+                <td key={i} style={{ textAlign: "center", padding: "5px 4px", fontSize: 12, color: col.type === "hole" && col.hi >= 18 ? GOLD : col.type !== "hole" ? "var(--text-b)" : "var(--muted2)", fontFamily: "var(--mono)", minWidth: col.type === "hole" ? 34 : 38, borderLeft: divider(col), fontWeight: col.type !== "hole" || col.hi === 0 ? "800" : "400" }}>
                   {colHeader(col)}
-                  {col.type === "hole" && col.hi < 18 && (match.disputes || []).includes(col.hi) ? <span style={{ color: "#e55", fontSize: 7, marginLeft: 1 }}>🚩</span> : null}
+                  {col.type === "hole" && col.hi < 18 && (match.disputes || []).includes(col.hi) ? <span style={{ color: "#e55", fontSize: 12, marginLeft: 1 }}>🚩</span> : null}
                 </td>
               ))}
             </tr>
             <tr style={{ background: "var(--panel-a)", borderBottom: yardage ? undefined : `2px solid ${BORDER}` }}>
-              <td style={{ padding: "4px 10px", fontSize: 8, color: "var(--muted)", fontFamily: "var(--mono)", whiteSpace: "nowrap", position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}>PAR</td>
+              <td style={{ padding: "4px 10px", fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)", whiteSpace: "nowrap", position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}>PAR</td>
               {cols.map((col, i) => (
-                <td key={i} style={{ textAlign: "center", padding: "4px 4px", fontSize: 9, color: "var(--muted-b)", fontFamily: "var(--mono)", fontWeight: 700, borderLeft: divider(col) }}>{colPar(col)}</td>
+                <td key={i} style={{ textAlign: "center", padding: "4px 4px", fontSize: 12, color: "var(--muted-b)", fontFamily: "var(--mono)", fontWeight: 700, borderLeft: divider(col) }}>{colPar(col)}</td>
               ))}
             </tr>
             {yardage && (
               <tr style={{ background: "var(--panel-a)", borderBottom: `2px solid ${BORDER}` }}>
-                <td style={{ padding: "4px 10px", fontSize: 8, color: "var(--muted)", fontFamily: "var(--mono)", whiteSpace: "nowrap", position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}>YDS</td>
+                <td style={{ padding: "4px 10px", fontSize: 12, color: "var(--muted)", fontFamily: "var(--mono)", whiteSpace: "nowrap", position: "sticky", left: 0, background: "var(--panel-a)", zIndex: 1 }}>YDS</td>
                 {cols.map((col, i) => (
-                  <td key={i} style={{ textAlign: "center", padding: "4px 4px", fontSize: 9, color: "var(--muted-b)", fontFamily: "var(--mono)", fontWeight: 700, borderLeft: divider(col) }}>{colYardage(col) || "—"}</td>
+                  <td key={i} style={{ textAlign: "center", padding: "4px 4px", fontSize: 12, color: "var(--muted-b)", fontFamily: "var(--mono)", fontWeight: 700, borderLeft: divider(col) }}>{colYardage(col) || "—"}</td>
                 ))}
               </tr>
             )}
@@ -175,7 +175,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
               const nameColor = rowColors[ri] && teamInk(rowColors[ri]);
               return (
                 <tr key={ri} style={{ borderBottom: `1px solid ${BORDER}22`, background: isScoreRow ? "var(--panel-b)" : ri % 2 === 0 ? CARD : CARD2 }}>
-                  <td style={{ padding: "6px 10px", fontSize: isScoreRow ? 8 : 11, fontWeight: 700, color: isScoreRow ? "var(--muted)" : nameColor, whiteSpace: "nowrap", position: "sticky", left: 0, background: isScoreRow ? "var(--panel-b)" : ri % 2 === 0 ? CARD : CARD2, zIndex: 1, fontFamily: isScoreRow ? "var(--mono)" : "inherit", letterSpacing: isScoreRow ? 1 : 0 }}>{label}</td>
+                  <td style={{ padding: "6px 10px", fontSize: isScoreRow ? 12 : 12, fontWeight: 700, color: isScoreRow ? "var(--muted)" : nameColor, whiteSpace: "nowrap", position: "sticky", left: 0, background: isScoreRow ? "var(--panel-b)" : ri % 2 === 0 ? CARD : CARD2, zIndex: 1, fontFamily: isScoreRow ? "var(--mono)" : "inherit", letterSpacing: isScoreRow ? 1 : 0 }}>{label}</td>
                   {cols.map((col, i) => {
                     const cell = cellFor(col, ri);
                     return (
@@ -183,7 +183,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
                         {isScoreRow ? (
                           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 30 }}>{cell}</div>
                         ) : (
-                          <div style={{ width: 24, height: 24, boxSizing: "border-box", background: cell.bg, border: cell.border, borderRadius: cell.radius, display: "flex", alignItems: "center", justifyContent: "center", fontSize: cell.bold ? 11 : 10, fontWeight: cell.bold ? 900 : 700, color: cell.color, margin: "0 auto" }}>{cell.val}</div>
+                          <div style={{ width: 24, height: 24, boxSizing: "border-box", background: cell.bg, border: cell.border, borderRadius: cell.radius, display: "flex", alignItems: "center", justifyContent: "center", fontSize: cell.bold ? 12 : 12, fontWeight: cell.bold ? 900 : 700, color: cell.color, margin: "0 auto" }}>{cell.val}</div>
                         )}
                       </td>
                     );

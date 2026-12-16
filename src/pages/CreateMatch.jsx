@@ -272,7 +272,7 @@ export default function CreateMatch({ user }) {
       {/* Top bar */}
       <div style={{ background:"var(--glass-90)", backdropFilter:"blur(8px)", borderBottom:`1px solid ${BORDER}`, padding:"12px 16px", display:"flex", alignItems:"center", gap:12 }}>
         <button onClick={() => step > 1 ? setStep(s => s - 1) : nav("/")}
-          style={{ background:"none", border:`1px solid ${BORDER}`, borderRadius:8, padding:"5px 10px", color:MUTED, fontSize:11, cursor:"pointer" }}>
+          style={{ background:"none", border:`1px solid ${BORDER}`, borderRadius:8, padding:"5px 10px", color:MUTED, fontSize:12, cursor:"pointer" }}>
           ← Back
         </button>
         <div style={{ flex:1, textAlign:"center", fontSize:13, fontWeight:900, color:"var(--gold-text)", fontFamily:"var(--mono)", letterSpacing:1 }}>
@@ -291,7 +291,7 @@ export default function CreateMatch({ user }) {
         {step === 1 && (
           <div style={{ display:"flex", flexDirection:"column", gap:24 }}>
             <div>
-              <div style={{ fontSize:11, color:MUTED2, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:12 }}>FORMAT</div>
+              <div style={{ fontSize:12, color:MUTED2, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:12 }}>FORMAT</div>
               <div style={{ display:"flex", gap:8 }}>
                 {[["1v1","1v1"],["2v2","2v2 Best Ball"],["scramble","Scramble"],["shamble","Shamble"]].map(([key, label]) => (
                   <button key={key} onClick={() => setFormat(key)}
@@ -306,19 +306,19 @@ export default function CreateMatch({ user }) {
                 <input type="checkbox" checked={allowExtraHoles} onChange={e => setAllowExtraHoles(e.target.checked)} style={{ width:18, height:18, accentColor:GOLD }}/>
                 <div>
                   <div style={{ fontSize:13, fontWeight:700, color:TEXT }}>Play extra holes if tied</div>
-                  <div style={{ fontSize:11, color:MUTED, marginTop:2 }}>If all square through 18, go to sudden death instead of halving the match</div>
+                  <div style={{ fontSize:12, color:MUTED, marginTop:2 }}>If all square through 18, go to sudden death instead of halving the match</div>
                 </div>
               </label>
             )}
             <div>
-              <div style={{ fontSize:11, color:"#C8102E", fontFamily:"var(--mono)", letterSpacing:1, marginBottom:10 }}>SIDE A</div>
+              <div style={{ fontSize:12, color:"#C8102E", fontFamily:"var(--mono)", letterSpacing:1, marginBottom:10 }}>SIDE A</div>
               <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
                 {nameInput("a1", is2v2 ? "Player 1 name" : "Player name", "#C8102E")}
                 {is2v2 && nameInput("a2", "Player 2 name", "#C8102E")}
               </div>
             </div>
             <div>
-              <div style={{ fontSize:11, color:"#4A90D9", fontFamily:"var(--mono)", letterSpacing:1, marginBottom:10 }}>SIDE B</div>
+              <div style={{ fontSize:12, color:"#4A90D9", fontFamily:"var(--mono)", letterSpacing:1, marginBottom:10 }}>SIDE B</div>
               <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
                 {nameInput("b1", is2v2 ? "Player 1 name" : "Player name", "#4A90D9")}
                 {is2v2 && nameInput("b2", "Player 2 name", "#4A90D9")}
@@ -334,9 +334,9 @@ export default function CreateMatch({ user }) {
         {/* ── Step 2: Handicaps ───────────────────────────────────────────── */}
         {step === 2 && (
           <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
-            <div style={{ fontSize:11, color:MUTED, marginBottom:8 }}>Set each player's handicap index. Use + for a plus-handicap.{matchFormat === "Shamble" ? ` Shamble players get ${SHAMBLE_ALLOWANCE * 100}% of their course handicap.` : ""}</div>
+            <div style={{ fontSize:12, color:MUTED, marginBottom:8 }}>Set each player's handicap index. Use + for a plus-handicap.{matchFormat === "Shamble" ? ` Shamble players get ${SHAMBLE_ALLOWANCE * 100}% of their course handicap.` : ""}</div>
             <div style={{ background:"rgba(200,16,46,0.08)", border:`1px solid #C8102E44`, borderRadius:14, padding:"16px 16px" }}>
-              <div style={{ fontSize:10, color:"#C8102E", fontFamily:"var(--mono)", letterSpacing:1, marginBottom:12 }}>SIDE A</div>
+              <div style={{ fontSize:12, color:"#C8102E", fontFamily:"var(--mono)", letterSpacing:1, marginBottom:12 }}>SIDE A</div>
               <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
                 {[["a1",names.a1],["a2",names.a2]].filter(([k]) => k==="a1" || is2v2).map(([key, name]) => (
                   <div key={key} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12 }}>
@@ -347,7 +347,7 @@ export default function CreateMatch({ user }) {
               </div>
             </div>
             <div style={{ background:"rgba(74,144,217,0.08)", border:`1px solid #4A90D944`, borderRadius:14, padding:"16px 16px" }}>
-              <div style={{ fontSize:10, color:"#4A90D9", fontFamily:"var(--mono)", letterSpacing:1, marginBottom:12 }}>SIDE B</div>
+              <div style={{ fontSize:12, color:"#4A90D9", fontFamily:"var(--mono)", letterSpacing:1, marginBottom:12 }}>SIDE B</div>
               <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
                 {[["b1",names.b1],["b2",names.b2]].filter(([k]) => k==="b1" || is2v2).map(([key, name]) => (
                   <div key={key} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12 }}>
@@ -370,7 +370,7 @@ export default function CreateMatch({ user }) {
 
             {/* Previous courses dropdown */}
             <div>
-              <div style={{ fontSize:11, color:MUTED, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:8 }}>SELECT PREVIOUS COURSE</div>
+              <div style={{ fontSize:12, color:MUTED, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:8 }}>SELECT PREVIOUS COURSE</div>
               <select
                 value=""
                 onChange={e => {
@@ -390,7 +390,7 @@ export default function CreateMatch({ user }) {
 
             {/* Course search → pick the course; its tees are listed below */}
             <div>
-              <div style={{ fontSize:11, color:MUTED, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:8 }}>COURSE NAME</div>
+              <div style={{ fontSize:12, color:MUTED, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:8 }}>COURSE NAME</div>
               <CourseSearch large pickTee={false} query={courseName}
                 onQueryChange={v => { setCourseName(v); resetCourseData(); }}
                 onCourse={handleCourse}/>
@@ -399,7 +399,7 @@ export default function CreateMatch({ user }) {
             {/* Tee boxes */}
             {(tees.length > 0 || courseLoaded || courseNameOk) && (
               <div>
-                <div style={{ fontSize:11, color:MUTED, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:8 }}>
+                <div style={{ fontSize:12, color:MUTED, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:8 }}>
                   SELECT TEES {tees.length > 0 ? "" : "(add one below)"}
                 </div>
                 {tees.map((tee, i) => {
@@ -409,13 +409,13 @@ export default function CreateMatch({ user }) {
                       style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 14px", background:sel?`${GOLD}18`:CARD2, border:`1px solid ${sel?GOLD:BORDER}`, borderRadius:10, cursor:"pointer", marginBottom:6 }}>
                       <div style={{ flex:1 }}>
                         <div style={{ fontSize:13, fontWeight:700, color:sel?GOLD:TEXT }}>{tee.name}</div>
-                        <div style={{ fontSize:10, color:MUTED, fontFamily:"var(--mono)", marginTop:2 }}>
+                        <div style={{ fontSize:12, color:MUTED, fontFamily:"var(--mono)", marginTop:2 }}>
                           Rating {tee.rating} · Slope {tee.slope}{tee.yardage ? ` · ${tee.yardage} yds` : ""}
                         </div>
                       </div>
                       <div style={{ display:"flex", flexDirection:"column", gap:2, alignItems:"flex-end" }}>
                         {activePlayers.map(p => (
-                          <div key={p.key} style={{ fontSize:10, fontFamily:"var(--mono)", color:sel?p.color:MUTED, whiteSpace:"nowrap" }}>
+                          <div key={p.key} style={{ fontSize:12, fontFamily:"var(--mono)", color:sel?p.color:MUTED, whiteSpace:"nowrap" }}>
                             {p.name}: <span style={{ fontWeight:800, color:sel?GOLD:MUTED }}>{fmtHcp(calcCourseHcp(p.hi, tee.slope, tee.rating, teePar(tee)))}</span>
                           </div>
                         ))}
@@ -426,7 +426,7 @@ export default function CreateMatch({ user }) {
 
                 {/* Add tee manually */}
                 <div style={{ marginTop:8 }}>
-                  <div style={{ fontSize:10, color:MUTED, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:6 }}>ADD TEE BOX</div>
+                  <div style={{ fontSize:12, color:MUTED, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:6 }}>ADD TEE BOX</div>
                   <div style={{ display:"flex", gap:6 }}>
                     <input value={newTeeName} onChange={e => setNewTeeName(e.target.value)} placeholder="Tee name"
                       style={{ flex:2, padding:"10px 10px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:8, color:TEXT, fontSize:12, outline:"none" }}/>
@@ -460,19 +460,19 @@ export default function CreateMatch({ user }) {
 
             {showHoles && ["par","hcp","yardage"].map(field => (
               <div key={field} style={{ marginBottom:8 }}>
-                <div style={{ fontSize:10, color:MUTED, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:6 }}>
+                <div style={{ fontSize:12, color:MUTED, fontFamily:"var(--mono)", letterSpacing:1, marginBottom:6 }}>
                   {field === "par" ? "PAR PER HOLE" : field === "hcp" ? "HANDICAP INDEX" : "YARDAGE"}
                 </div>
                 <div style={{ overflowX:"auto", WebkitOverflowScrolling:"touch" }}>
                   <div style={{ display:"flex", gap:3, minWidth:"max-content" }}>
                     {Array.from({ length:18 }, (_, i) => (
                       <div key={i} style={{ textAlign:"center" }}>
-                        <div style={{ fontSize:8, color:MUTED, marginBottom:2, fontFamily:"var(--mono)" }}>{i+1}</div>
+                        <div style={{ fontSize:12, color:MUTED, marginBottom:2, fontFamily:"var(--mono)" }}>{i+1}</div>
                         <input type="number" min={field==="par"?3:field==="hcp"?1:1} max={field==="par"?5:field==="hcp"?18:700}
                           value={field==="par"?par[i]:field==="hcp"?hcp[i]:(yardage[i] ?? "")}
                           placeholder={field==="yardage"?"—":undefined}
                           onChange={e => updateHole(field, i, e.target.value)}
-                          style={{ width:field==="yardage"?38:30, height:30, background:CARD2, border:`1px solid ${BORDER}`, borderRadius:4, color:TEXT, fontSize:11, textAlign:"center", outline:"none", padding:0 }}/>
+                          style={{ width:field==="yardage"?38:30, height:30, background:CARD2, border:`1px solid ${BORDER}`, borderRadius:4, color:TEXT, fontSize:12, textAlign:"center", outline:"none", padding:0 }}/>
                       </div>
                     ))}
                   </div>

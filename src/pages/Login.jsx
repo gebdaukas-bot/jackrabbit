@@ -139,7 +139,7 @@ export default function Login() {
   const tabStyle = (t) => ({
     flex: 1, padding: "8px 4px", background: "none",
     border: "none", borderBottom: mode === t ? `2px solid ${GOLD}` : "2px solid transparent",
-    color: mode === t ? GOLD : "#4a6a5a", fontSize: 11, fontWeight: 800,
+    color: mode === t ? GOLD : "#4a6a5a", fontSize: 12, fontWeight: 800,
     cursor: "pointer", fontFamily: "var(--mono)", letterSpacing: 1, transition: "color 0.2s",
   });
 
@@ -193,7 +193,7 @@ export default function Login() {
           </div>
 
           {error && (
-            <div style={{ fontSize:11, color:"#e74c3c", marginBottom:14, padding:"8px 10px", background:"#e74c3c18", borderRadius:8, fontFamily:"var(--mono)", wordBreak:"break-all", border:"1px solid #e74c3c33" }}>
+            <div style={{ fontSize:12, color:"#e74c3c", marginBottom:14, padding:"8px 10px", background:"#e74c3c18", borderRadius:8, fontFamily:"var(--mono)", wordBreak:"break-all", border:"1px solid #e74c3c33" }}>
               {error}
             </div>
           )}
@@ -233,7 +233,7 @@ export default function Login() {
               <button onClick={handleEmail} disabled={loading} style={btnStyle(loading)}>
                 {loading ? "..." : isCreating ? "CREATE ACCOUNT" : "SIGN IN"}
               </button>
-              <button onClick={()=>{setIsCreating(c=>!c);setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"#4a6a5a", fontSize:11, cursor:"pointer", fontFamily:"var(--mono)" }}>
+              <button onClick={()=>{setIsCreating(c=>!c);setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"#4a6a5a", fontSize:12, cursor:"pointer", fontFamily:"var(--mono)" }}>
                 {isCreating ? "Already have an account? Sign in" : "No account? Create one"}
               </button>
             </div>
@@ -246,7 +246,7 @@ export default function Login() {
                 <>
                   <input type="tel" placeholder="+1 234 567 8900" value={phone} onChange={e=>setPhone(e.target.value)} style={inputStyle}
                     onKeyDown={e=>e.key==="Enter"&&handleSendOtp()}/>
-                  <div style={{ fontSize:10, color:"#4a6a5a", marginBottom:12, fontFamily:"var(--mono)" }}>Include country code (e.g. +1 for US)</div>
+                  <div style={{ fontSize:12, color:"#4a6a5a", marginBottom:12, fontFamily:"var(--mono)" }}>Include country code (e.g. +1 for US)</div>
                   <button onClick={handleSendOtp} disabled={loading} style={btnStyle(loading)}>
                     {loading ? "SENDING..." : "SEND CODE"}
                   </button>
@@ -260,7 +260,7 @@ export default function Login() {
                   <button onClick={handleVerifyOtp} disabled={loading} style={btnStyle(loading)}>
                     {loading ? "VERIFYING..." : "VERIFY CODE"}
                   </button>
-                  <button onClick={()=>{setConfirmResult(null);setOtp("");setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"#4a6a5a", fontSize:11, cursor:"pointer", fontFamily:"var(--mono)" }}>
+                  <button onClick={()=>{setConfirmResult(null);setOtp("");setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"#4a6a5a", fontSize:12, cursor:"pointer", fontFamily:"var(--mono)" }}>
                     ← Change number
                   </button>
                 </>
@@ -269,7 +269,7 @@ export default function Login() {
           )}
         </div>
 
-        <div style={{ textAlign:"center", marginTop:20, fontSize:10, color:"#3a5a4a", letterSpacing:1, fontFamily:"var(--mono)" }}>
+        <div style={{ textAlign:"center", marginTop:20, fontSize:12, color:"#3a5a4a", letterSpacing:1, fontFamily:"var(--mono)" }}>
           NO ACCOUNT NEEDED · JUST SIGN IN
         </div>
       </div>

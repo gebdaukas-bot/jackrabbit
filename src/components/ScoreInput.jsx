@@ -29,7 +29,7 @@ export default function ScoreInput({ label, hcp, value, onChange, color, labelCo
       {(() => {
         const total = Math.round(Number(hcp) || 0);
         return (
-          <div style={{fontSize:10,color:"var(--muted2)",fontFamily:"var(--mono)",height:12,lineHeight:"12px",whiteSpace:"nowrap"}}>
+          <div style={{fontSize:12,color:"var(--muted2)",fontFamily:"var(--mono)",height:12,lineHeight:"12px",whiteSpace:"nowrap"}}>
             {total === 0 ? "No strokes" : `${total} stroke${total === 1 ? "" : "s"}`}
             {labelColor && <span style={{color:"var(--gold-text)",fontWeight:800}}> · {strokes} here</span>}
           </div>
