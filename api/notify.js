@@ -28,6 +28,9 @@ export default async function handler(req, res) {
     const [cupSnap, memberSnap] = await Promise.all([db.ref(`cups/${cupId}`).get(), db.ref(`users/${uid}/cups/${cupId}`).get()]);
     const cup = cupSnap.val();
     if (!cup?.meta) return res.status(404).json({ error: "No such cup" });
+    // Demo and test cups set meta.pushOff so writing scores to them never
+    // notifies anyone.
+    if (cup.meta.pushOff) return res.status(200).json({ sent: 0, pushOff: true });
     if (!memberSnap.exists() && cup.meta.createdBy !== uid) return res.status(403).json({ error: "Not a member" });
 
     const events = cupEvents(cup.meta, assembleDays(cup.days, cup.matches, cup.scores), cup.contests);
