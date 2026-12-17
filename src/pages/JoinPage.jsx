@@ -73,12 +73,12 @@ function GetTheApp({ code, onBrowser }) {
       overflowY: "auto", background: "var(--bg)", backgroundImage: "radial-gradient(120% 60% at 50% -10%, rgba(46,92,170,0.22) 0%, transparent 60%)" }}>
       <div style={{ width: "100%", maxWidth: 400, margin: "auto", textAlign: "center", color: "#fff" }}>
         <div style={{ display: "flex", justifyContent: "center" }}><DormieMark size={64} /></div>
-        <div style={{ fontSize: 24, fontWeight: 900, marginTop: 18, lineHeight: 1.2 }}>You're invited to a cup</div>
+        <div style={{ fontSize: 24, fontWeight:800, marginTop: 18, lineHeight: 1.2 }}>You're invited to a cup</div>
         <div style={{ fontSize: 16, color: "var(--muted)", marginTop: 8, lineHeight: 1.45 }}>
           Get Dormie for live scores, your matches and notifications when points go up.
         </div>
         <a href={APP_STORE}
-          style={{ display: "block", marginTop: 26, padding: 16, background: "var(--accent)", borderRadius: 12, color:"var(--on-accent)", fontWeight: 900, fontSize: 14, textDecoration: "none" }}>
+          style={{ display: "block", marginTop: 26, padding: 16, background: "var(--accent)", borderRadius: 12, color:"var(--on-accent)", fontWeight:800, fontSize: 14, textDecoration: "none" }}>
           Get the app
         </a>
         {code && (
@@ -88,7 +88,7 @@ function GetTheApp({ code, onBrowser }) {
             </div>
             <button onClick={async () => { if (await copyText(code)) { setCopied(true); setTimeout(() => setCopied(false), 1800); } }}
               style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", background: "rgba(255,255,255,0.07)", border: `1px solid ${copied ? "var(--accent)" : "rgba(255,255,255,0.12)"}`, borderRadius: 12, cursor: "pointer" }}>
-              <span style={{ fontSize: 24, fontWeight: 900, color: "var(--accent)" }}>{code}</span>
+              <span style={{ fontSize: 24, fontWeight:800, color: "var(--accent)" }}>{code}</span>
               <span style={{ fontSize: 14, fontWeight: 700, color: copied ? "var(--accent)" : "var(--muted)" }}>{copied ? "Copied ✓" : "Copy code"}</span>
             </button>
           </div>

@@ -32,7 +32,7 @@ export default function OverflowMenu({ items }) {
       {asking && (
         <div style={{ position: "fixed", inset: 0, background: "#000000cc", zIndex: 300, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
           <div style={{ background: CARD, borderRadius: 12, padding: 24, maxWidth: 320, width: "100%", textAlign: "center" }}>
-            <div style={{ fontSize: 14, fontWeight: 900, color: "var(--accent)", marginBottom: 6 }}>{asking.confirm.title}</div>
+            <div style={{ fontSize: 14, fontWeight:800, color: "var(--accent)", marginBottom: 6 }}>{asking.confirm.title}</div>
             {asking.confirm.body && <div style={{ fontSize: 12, color: MUTED, marginBottom: 20 }}>{asking.confirm.body}</div>}
             <div style={{ display: "flex", gap: 10 }}>
               <button onClick={() => setAsking(null)} style={{ flex: 1, minHeight: 44, background: "none", border: `1px solid ${BORDER}`, borderRadius: 10, color: MUTED, fontSize: 14, cursor: "pointer" }}>Cancel</button>

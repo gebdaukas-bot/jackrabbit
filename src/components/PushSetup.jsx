@@ -3,8 +3,6 @@ import { StatusBar, Style } from "@capacitor/status-bar";
 import { DormieMark } from "./Icon";
 import { enablePushEverywhere, declinePushEverywhere } from "../utils/push";
 
-const GOLD = "var(--accent)";
-
 // Example notifications, so it's clear what saying yes gets you.
 const SAMPLES = [
   { title: "Team Blue secured a point", body: "Henry & Geb beat Spencer & Hunter 4&3" },
@@ -17,9 +15,9 @@ const SAMPLES = [
 export default function PushSetup({ uid, onDone }) {
   const [busy, setBusy] = useState(false);
 
-  // Navy page, so white status-bar text in either theme; put it back on the way out.
+  // Status-bar text follows the theme (the page is the theme background).
   useEffect(() => {
-    StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+    StatusBar.setStyle({ style: document.documentElement.dataset.theme === "light" ? Style.Light : Style.Dark }).catch(() => {});
     return () => {
       StatusBar.setStyle({ style: document.documentElement.dataset.theme === "light" ? Style.Light : Style.Dark }).catch(() => {});
     };
@@ -36,10 +34,10 @@ export default function PushSetup({ uid, onDone }) {
     <div style={{ position: "fixed", inset: 0, zIndex: 2001, display: "flex", flexDirection: "column", boxSizing: "border-box",
       padding: "max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom))",
       overflowX: "hidden", overflowY: "auto", overscrollBehavior: "none", background: "var(--bg)",
-      backgroundImage: "radial-gradient(120% 60% at 50% -10%, rgba(46,92,170,0.22) 0%, transparent 60%)", animation: "fadeIn .25s ease-out" }}>
+      animation: "fadeIn .25s ease-out" }}>
       <div style={{ width: "100%", maxWidth: 400, margin: "auto", textAlign: "center" }}>
         <div style={{ display: "flex", justifyContent: "center" }}><DormieMark size={56} /></div>
-        <div style={{ fontSize: 24, fontWeight: 900, color: "#fff", marginTop: 18, lineHeight: 1.2 }}>Don't miss a point</div>
+        <div style={{ fontSize: 24, fontWeight:800, color: "#fff", marginTop: 18, lineHeight: 1.2 }}>Don't miss a point</div>
         <div style={{ fontSize: 16, color: "var(--muted)", marginTop: 8, lineHeight: 1.45 }}>
           Get a notification the moment something happens in your cups, even when you're on another hole.
         </div>
@@ -57,7 +55,7 @@ export default function PushSetup({ uid, onDone }) {
         </div>
 
         <button onClick={turnOn} disabled={busy}
-          style={{ width: "100%", padding: 16, background: "var(--accent)", border: "none", borderRadius: 12, color:"var(--on-accent)", fontWeight: 900, fontSize: 14, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
+          style={{ width: "100%", padding: 16, background: "var(--accent)", border: "none", borderRadius: 12, color:"var(--on-accent)", fontWeight:800, fontSize: 14, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
           {busy ? "…" : "Turn on notifications"}
         </button>
         <button onClick={notNow} disabled={busy}

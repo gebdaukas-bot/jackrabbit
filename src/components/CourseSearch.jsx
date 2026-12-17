@@ -102,7 +102,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
           style={{ flex: 1, minWidth: 0, padding: pad, background: CARD2, border: `1px solid ${course ? "var(--live)" : BORDER}`, borderRadius: radius, color: TEXT, fontSize: large ? 14 : 14, outline: "none", boxSizing: "border-box" }}
         />
         <button onClick={search} disabled={!!busy || !q}
-          style={{ padding: large ? "14px 16px" : "9px 14px", background: "var(--accent)", border: "none", borderRadius: radius, color:"var(--on-accent)", fontWeight: 900, fontSize: large ? 12 : 12, cursor: busy || !q ? "default" : "pointer", flexShrink: 0, opacity: busy || !q ? 0.5 : 1 }}>
+          style={{ padding: large ? "14px 16px" : "9px 14px", background: "var(--accent)", border: "none", borderRadius: radius, color:"var(--on-accent)", fontWeight:800, fontSize: large ? 12 : 12, cursor: busy || !q ? "default" : "pointer", flexShrink: 0, opacity: busy || !q ? 0.5 : 1 }}>
           {busy === "search" ? "…" : "🔍 Search"}
         </button>
       </div>

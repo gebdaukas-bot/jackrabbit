@@ -108,7 +108,7 @@ function SetupChecklist({ days, teams, cupPlayers, meta, onOpen }) {
       {items.map((it, i) => (
         <div key={i} onClick={it.key ? () => onOpen(it.key) : undefined}
           style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? `1px solid ${BORDER}` : "none", cursor: it.key ? "pointer" : "default" }}>
-          <div style={{ width: 20, height: 20, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 900,
+          <div style={{ width: 20, height: 20, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight:800,
             background: it.done ? "color-mix(in srgb, var(--live) 13%, transparent)" : "none", border: `1.5px solid ${it.done ? "var(--live)" : MUTED}`, color: "var(--live)" }}>{it.done ? "✓" : ""}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: it.done ? MUTED : TEXT }}>{it.label}</div>
@@ -351,7 +351,7 @@ function AdminCourses({ initDays, onSave, onBack }) {
         ))}
         <div style={{textAlign:"center",paddingTop:18}}>
           <div style={{fontSize:12,color:MUTED}}>Par</div>
-          <div style={{fontSize:16,fontWeight:900,color:TEXT}}>{course.par?.reduce((a,b)=>a+b,0)||"—"}</div>
+          <div style={{fontSize:16,fontWeight:800,color:TEXT}}>{course.par?.reduce((a,b)=>a+b,0)||"—"}</div>
         </div>
       </div>
       {["par","hcp","yardage"].map(field=>(
@@ -663,7 +663,7 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
                         <input value={m.teeTime||""} onChange={e=>setField(di,m.id,"teeTime",e.target.value)} placeholder="Tee time"
                           style={{width:70,padding:"3px 6px",background:"none",border:`1px solid ${BORDER}`,borderRadius:4,color:TEXT,fontSize:12,outline:"none"}}/>
                         {/* The hole this match tees off on, for shotgun or split starts — not a
-                            group number. Anything other than hole 1 is called out in gold. */}
+                            group number. Anything other than hole 1 is called out in the accent color. */}
                         <label title="The hole this match starts on. Leave on hole 1 unless it's a shotgun or split start."
                           style={{display:"flex",alignItems:"center",gap:4,padding:"2px 4px 2px 6px",border:`1px solid ${(m.startHole||0)?"var(--accent)":BORDER}`,borderRadius:4,background:(m.startHole||0)?`color-mix(in srgb, var(--accent) 12%, transparent)`:"none"}}>
                           <span style={{fontSize:12,color:(m.startHole||0)?"var(--accent)":MUTED,whiteSpace:"nowrap"}}>Starts on</span>
@@ -1349,14 +1349,14 @@ export default function CupView({ user }) {
       <div style={{minHeight: "var(--page-h)", boxSizing: "border-box",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
         <LiveBackground/>
         <div style={{width:"100%",maxWidth:360,background:CARD,borderRadius:12,padding:24,textAlign:"center"}}>
-          <div style={{fontSize:20,fontWeight:900,color:"var(--accent)",marginBottom:6}}>{meta.name}</div>
+          <div style={{fontSize:20,fontWeight:800,color:"var(--accent)",marginBottom:6}}>{meta.name}</div>
           <div style={{fontSize:12,color:MUTED,marginBottom:16}}>Enter the cup's invite code to join. The organiser can share it from the cup's admin page.</div>
           <input value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())} onKeyDown={e=>{if(e.key==="Enter")submitJoin();}}
             placeholder="Invite code" autoCapitalize="characters"
             style={{width:"100%",padding:"12px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,color:TEXT,fontSize:16,textAlign:"center",outline:"none",boxSizing:"border-box"}}/>
           {joinError&&<div style={{fontSize:12,color:"var(--danger)",marginTop:8}}>{joinError}</div>}
           <button onClick={submitJoin} disabled={joining||!joinCode.trim()}
-            style={{width:"100%",marginTop:12,padding:"12px",background:"var(--accent)",border:"none",borderRadius:10,color:"var(--on-accent)",fontWeight:900,fontSize:14,cursor:"pointer",opacity:joining||!joinCode.trim()?0.5:1}}>
+            style={{width:"100%",marginTop:12,padding:"12px",background:"var(--accent)",border:"none",borderRadius:10,color:"var(--on-accent)",fontWeight:800,fontSize:14,cursor:"pointer",opacity:joining||!joinCode.trim()?0.5:1}}>
             {joining?"Joining…":"Join cup"}
           </button>
           <button onClick={()=>nav("/")} style={{width:"100%",marginTop:10,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"}}>← Back to home</button>
@@ -1424,7 +1424,7 @@ export default function CupView({ user }) {
             {meta.logoUrl
               ? <img src={meta.logoUrl} alt="logo" style={{height:60,objectFit:"contain",marginBottom:8}}/>
               : <div style={{marginBottom:8,display:"flex",justifyContent:"center"}}><DormieMark size={44}/></div>}
-            <div style={{fontSize:24,fontWeight:900,color:"var(--accent)"}}>{meta.name}</div>
+            <div style={{fontSize:24,fontWeight:800,color:"var(--accent)"}}>{meta.name}</div>
             <div style={{fontSize:12,color:MUTED,marginTop:6,display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:4}}>
               {teams.map((t,i)=>(
                 <span key={t.id}>
@@ -1585,7 +1585,7 @@ export default function CupView({ user }) {
     const seg=(t,p,extra,align="left")=>(
       <div key={t.id} style={{flex:1,minWidth:0,background:t.color,boxShadow:teamOutline(t.color,theme),color:contrastText(t.color),padding:"8px 12px",display:"flex",flexDirection:"column",justifyContent:"space-between",alignItems:align==="right"?"flex-end":"flex-start",textAlign:align}}>
         <span style={{fontSize:13,fontWeight:600,lineHeight:1.2,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",overflowWrap:"anywhere"}}>{t.name}</span>
-        <span key={p.actual} style={{fontSize:28,fontWeight:800,lineHeight:1.05,animation:"pop .45s ease-out"}}>{fmtPts(p.actual)}</span>
+        <span key={p.actual} style={{fontSize:teams.length>2?"clamp(22px, 7vw, 28px)":28,fontWeight:800,lineHeight:1.05,animation:"pop .45s ease-out"}}>{fmtPts(p.actual)}</span>
         {extra&&<span style={{fontSize:12,fontWeight:600,opacity:0.9}}>{extra}</span>}
       </div>
     );
@@ -1648,7 +1648,7 @@ export default function CupView({ user }) {
 
       {matchCelebration&&(
         <div style={{position:"fixed",inset:0,zIndex:1000,background:matchCelebration.color,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",animation:"celebFade 0.3s ease 1.2s forwards",pointerEvents:"none"}}>
-          <div style={{fontSize:42,fontWeight:900,color:"#fff",textAlign:"center",padding:"0 20px"}}>{matchCelebration.label}</div>
+          <div style={{fontSize:42,fontWeight:800,color:"#fff",textAlign:"center",padding:"0 20px"}}>{matchCelebration.label}</div>
           <div style={{fontSize:24,color:"rgba(255,255,255,0.85)",marginTop:10}}>{matchCelebration.sublabel}</div>
         </div>
       )}
@@ -1717,17 +1717,17 @@ export default function CupView({ user }) {
           return (
             <div style={{display:"flex",alignItems:"stretch"}}>
               <div style={{flex:1,background:cup.teamAColor,padding:"8px 10px",minWidth:0}}>
-                <div style={{fontSize:12,fontWeight:900,color:`${contrastText(cup.teamAColor)}cc`,lineHeight:1.2,wordBreak:"break-word"}}>{cup.teamAName}</div>
+                <div style={{fontSize:12,fontWeight:800,color:`${contrastText(cup.teamAColor)}cc`,lineHeight:1.2,wordBreak:"break-word"}}>{cup.teamAName}</div>
               </div>
               <div style={{background:"var(--panel-c)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 10px",borderLeft:`1px solid ${BORDER}`,borderRight:`1px solid ${BORDER}`,flexShrink:0,minWidth:80}}>
                 {!st||st.state==="pending"?<div style={{fontSize:12,color:"var(--muted)"}}>Not started</div>:null}
-                {st?.state==="live"&&<><div style={{fontSize:12,color:"var(--muted)"}}>Thru {st.holesPlayed}</div><div style={{fontSize:20,fontWeight:900,color:"#fff",lineHeight:1}}>{!st.leader?"AS":`${st.up}UP`}</div><div style={{width:5,height:5,borderRadius:"50%",background:"var(--live)",marginTop:3,animation:"pulse 1.5s infinite"}}/></>}
-                {st?.state==="complete"&&<><div style={{fontSize:12,color:"var(--accent)",fontWeight:700}}>Win</div><div style={{fontSize:14,fontWeight:900,color:"#fff"}}>{st.sublabel}</div></>}
-                {st?.state==="halved"&&<div style={{fontSize:12,fontWeight:900,color:"var(--muted-b)"}}>Halved</div>}
-                {st?.state==="extra"&&<><div style={{fontSize:12,color:"var(--accent)",fontWeight:700}}>Playoff</div><div style={{fontSize:12,fontWeight:900,color:"#fff"}}>{st.sublabel}</div></>}
+                {st?.state==="live"&&<><div style={{fontSize:12,color:"var(--muted)"}}>Thru {st.holesPlayed}</div><div style={{fontSize:20,fontWeight:800,color:"#fff",lineHeight:1}}>{!st.leader?"AS":`${st.up}UP`}</div><div style={{width:5,height:5,borderRadius:"50%",background:"var(--live)",marginTop:3,animation:"pulse 1.5s infinite"}}/></>}
+                {st?.state==="complete"&&<><div style={{fontSize:12,color:"var(--accent)",fontWeight:700}}>Win</div><div style={{fontSize:14,fontWeight:800,color:"#fff"}}>{st.sublabel}</div></>}
+                {st?.state==="halved"&&<div style={{fontSize:12,fontWeight:800,color:"var(--muted-b)"}}>Halved</div>}
+                {st?.state==="extra"&&<><div style={{fontSize:12,color:"var(--accent)",fontWeight:700}}>Playoff</div><div style={{fontSize:12,fontWeight:800,color:"#fff"}}>{st.sublabel}</div></>}
               </div>
               <div style={{flex:1,background:cup.teamBColor,padding:"8px 10px",minWidth:0,textAlign:"right"}}>
-                <div style={{fontSize:12,fontWeight:900,color:`${contrastText(cup.teamBColor)}cc`,lineHeight:1.2,wordBreak:"break-word"}}>{cup.teamBName}</div>
+                <div style={{fontSize:12,fontWeight:800,color:`${contrastText(cup.teamBColor)}cc`,lineHeight:1.2,wordBreak:"break-word"}}>{cup.teamBName}</div>
               </div>
             </div>
           );
@@ -1886,7 +1886,7 @@ export default function CupView({ user }) {
                     <div style={{fontSize:12,color:MUTED,marginBottom:8}}>Invite</div>
                     {/* Code display */}
                     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
-                      <div style={{flex:1,padding:"12px 14px",background:CARD2,borderRadius:10,fontSize:24,fontWeight:900,color:"var(--accent)",textAlign:"center"}}>{meta.inviteCode}</div>
+                      <div style={{flex:1,padding:"12px 14px",background:CARD2,borderRadius:10,fontSize:24,fontWeight:800,color:"var(--accent)",textAlign:"center"}}>{meta.inviteCode}</div>
                       <button onClick={()=>navigator.clipboard?.writeText(meta.inviteCode)} style={{padding:"12px 14px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,color:"var(--accent)",fontSize:12,cursor:"pointer",fontWeight:700}}>Code</button>
                     </div>
                     {/* Share link */}
@@ -2076,11 +2076,11 @@ export default function CupView({ user }) {
             const box={width:22,height:22,boxSizing:"border-box",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,margin:"0 auto"};
             if(gross===null) return <div style={{...box,fontSize:12,color:"var(--faint-b)"}}>·</div>;
             const d=gross-par;
-            if(d<=-2) return <div style={{...box,borderRadius:"50%",border:"3px double var(--accent)",fontWeight:900,color:"var(--accent)"}}>{gross}</div>;
-            if(d===-1) return <div style={{...box,borderRadius:"50%",border:"1.5px solid var(--live)",fontWeight:900,color:"var(--live)"}}>{gross}</div>;
+            if(d<=-2) return <div style={{...box,borderRadius:"50%",border:"3px double var(--accent)",fontWeight:800,color:"var(--accent)"}}>{gross}</div>;
+            if(d===-1) return <div style={{...box,borderRadius:"50%",border:"1.5px solid var(--live)",fontWeight:800,color:"var(--live)"}}>{gross}</div>;
             if(d===0) return <div style={{...box,fontWeight:700,color:"var(--text)"}}>{gross}</div>;
             if(d===1) return <div style={{...box,borderRadius:3,background:"var(--bogey-bg)",fontWeight:700,color:"var(--bogey-ink)"}}>{gross}</div>;
-            return <div style={{...box,borderRadius:3,background:"var(--double-bg)",fontWeight:900,color:"#fff"}}>{gross}</div>;
+            return <div style={{...box,borderRadius:3,background:"var(--double-bg)",fontWeight:800,color:"#fff"}}>{gross}</div>;
           };
           const course=lbDay.rounds?.[0]?.course||lbDay.course||{par:Array(18).fill(4)};
           return (

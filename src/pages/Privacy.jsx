@@ -12,7 +12,7 @@ export default function Privacy() {
     <div style={{ minHeight: "var(--page-h)", boxSizing: "border-box", background: "var(--bg)", padding: "24px 16px 48px" }}>
       <div style={{ maxWidth: 640, margin: "0 auto" }}>
         <button onClick={() => nav("/")} style={{ background: "none", border: "none", color: "var(--muted)", fontSize: 12, cursor: "pointer", padding: 0 }}>← Dormie</button>
-        <h1 style={{ fontSize: 24, fontWeight: 900, color: "var(--accent)", margin: "16px 0 4px" }}>Privacy policy</h1>
+        <h1 style={{ fontSize: 24, fontWeight:800, color: "var(--accent)", margin: "16px 0 4px" }}>Privacy policy</h1>
         <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>Last updated October 1, 2026</div>
 
         <p style={p}>Dormie is a scoring app for golf trips and matches. This page explains what it stores and why. We don't sell your data, show ads, or track you across other apps or websites.</p>

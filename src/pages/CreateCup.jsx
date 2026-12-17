@@ -777,7 +777,7 @@ function Step6({ data, setData }) {
             return (
               <button key={name} onClick={()=>toggleAdmin(name)} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px", background:checked?`color-mix(in srgb, var(--accent) 9%, transparent)`:CARD2, border:`1px solid ${checked?"var(--accent)":BORDER}`, borderRadius:10, cursor:"pointer", textAlign:"left" }}>
                 <div style={{ width:18, height:18, borderRadius:4, border:`2px solid ${checked?"var(--accent)":BORDER}`, background:checked?"var(--accent)":"none", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                  {checked&&<span style={{ fontSize:12, color:"#000", fontWeight:900, lineHeight:1 }}>✓</span>}
+                  {checked&&<span style={{ fontSize:12, color:"#000", fontWeight:800, lineHeight:1 }}>✓</span>}
                 </div>
                 <span style={{ fontSize:14, color:TEXT, fontWeight:600 }}>{name}</span>
               </button>
@@ -990,12 +990,12 @@ export default function CreateCup({ user }) {
         <div style={{ marginTop:14 }}>
           {step<STEPS.length?(
             <button onClick={()=>setStep(s=>s+1)} disabled={!canNext()}
-              style={{ width:"100%", padding:"15px", background:canNext()?"var(--accent)":BORDER, border:"none", borderRadius:12, color:canNext()?"var(--on-accent)":MUTED, fontWeight:900, fontSize:16, cursor:canNext()?"pointer":"not-allowed" }}>
+              style={{ width:"100%", padding:"15px", background:canNext()?"var(--accent)":BORDER, border:"none", borderRadius:12, color:canNext()?"var(--on-accent)":MUTED, fontWeight:800, fontSize:16, cursor:canNext()?"pointer":"not-allowed" }}>
               Next
             </button>
           ):(
             <button onClick={handleCreate} disabled={saving}
-              style={{ width:"100%", padding:"15px", background:"var(--accent)", border:"none", borderRadius:12, color:"var(--on-accent)", fontWeight:900, fontSize:16, cursor:"pointer" }}>
+              style={{ width:"100%", padding:"15px", background:"var(--accent)", border:"none", borderRadius:12, color:"var(--on-accent)", fontWeight:800, fontSize:16, cursor:"pointer" }}>
               {saving?"Creating...":"Create cup →"}
             </button>
           )}

@@ -14,8 +14,6 @@ import {
   RecaptchaVerifier,
 } from "firebase/auth";
 
-const GOLD = "var(--accent)";
-
 export default function Login() {
   const [mode, setMode] = useState("google"); // "google" | "email" | "phone"
   const [isCreating, setIsCreating] = useState(false);
@@ -29,10 +27,10 @@ export default function Login() {
   const recaptchaRef = useRef(null);
   const recaptchaVerifierRef = useRef(null);
 
-  // White status-bar text over the navy, even in the light theme; put it back on the way out.
+  // Status-bar text follows the theme (the page is the theme background).
   useEffect(() => {
     if (!isNative) return;
-    StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+    StatusBar.setStyle({ style: document.documentElement.dataset.theme === "light" ? Style.Light : Style.Dark }).catch(() => {});
     return () => {
       StatusBar.setStyle({ style: document.documentElement.dataset.theme === "light" ? Style.Light : Style.Dark }).catch(() => {});
     };

@@ -34,7 +34,7 @@ export default function SeedPage({ user }) {
   return (
     <div style={{minHeight: "var(--page-h)", boxSizing: "border-box",background:BG,color:TEXT,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24}}>
       <div style={{width:"100%",maxWidth:440}}>
-        <div style={{fontSize:20,fontWeight:900,color:"var(--accent)",marginBottom:4}}>CBS CUP 2027 SEED</div>
+        <div style={{fontSize:20,fontWeight:800,color:"var(--accent)",marginBottom:4}}>CBS CUP 2027 SEED</div>
         <div style={{fontSize:12,color:MUTED,marginBottom:24}}>Creates CBS Ryder Cup 2027 (Sea Pines) from src/seed/cbsCup2027.json. Re-run after the draft to load the new rosters and groups; it refuses once scores exist.</div>
 
         <div style={{background:CARD,borderRadius:12,padding:20,marginBottom:16}}>
@@ -56,12 +56,12 @@ export default function SeedPage({ user }) {
 
         {!done?(
           <button onClick={handleSeed} disabled={status==="running"}
-            style={{width:"100%",padding:"14px",background:status==="running"?CARD2:"var(--accent)",border:"none",borderRadius:12,color:status==="running"?MUTED:"var(--on-accent)",fontWeight:900,fontSize:14,cursor:status==="running"?"wait":"pointer"}}>
+            style={{width:"100%",padding:"14px",background:status==="running"?CARD2:"var(--accent)",border:"none",borderRadius:12,color:status==="running"?MUTED:"var(--on-accent)",fontWeight:800,fontSize:14,cursor:status==="running"?"wait":"pointer"}}>
             {status==="running"?"Seeding…":"Run seed"}
           </button>
         ):(
           <button onClick={()=>nav(`/cup/${CBS_2027_CUP_ID}`)}
-            style={{width:"100%",padding:"14px",background:"var(--accent)",border:"none",borderRadius:12,color:"var(--on-accent)",fontWeight:900,fontSize:14,cursor:"pointer"}}>
+            style={{width:"100%",padding:"14px",background:"var(--accent)",border:"none",borderRadius:12,color:"var(--on-accent)",fontWeight:800,fontSize:14,cursor:"pointer"}}>
             OPEN CBS CUP 2027 →
           </button>
         )}

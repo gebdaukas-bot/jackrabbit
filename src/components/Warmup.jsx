@@ -63,7 +63,7 @@ export function WarmupRound({ round, scores, teamColorOf, canScore, onOpen }) {
                     {t.thru > 0
                       ? <>
                           <div style={{ fontSize: 12, color: "var(--muted-b)" }}>{t.thru === 18 ? "F" : `thru ${t.thru}`}</div>
-                          <div style={{ fontSize: 12, fontWeight: 900, color: toParColor(t.toPar), minWidth: 30, textAlign: "right" }}>{fmtToPar(t.toPar)}</div>
+                          <div style={{ fontSize: 12, fontWeight:800, color: toParColor(t.toPar), minWidth: 30, textAlign: "right" }}>{fmtToPar(t.toPar)}</div>
                         </>
                       : <div style={{ fontSize: 12, color: "var(--muted)" }}>—</div>}
                   </div>
@@ -103,7 +103,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
   const stat = (label, value, color = "var(--text)") => (
     <div style={{ textAlign: "center" }}>
       <div style={{ fontSize: 12, color: "var(--muted)" }}>{label}</div>
-      <div style={{ fontSize: 32, fontWeight: 900, color, lineHeight: 1 }}>{value}</div>
+      <div style={{ fontSize: 32, fontWeight:800, color, lineHeight: 1 }}>{value}</div>
     </div>
   );
   const divider = <div style={{ width: 1, background: BORDER }} />;
@@ -122,7 +122,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
               <div key={n} style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--panel-f)", borderRadius: 10, padding: "5px 8px", minWidth: 0 }}>
                 <div style={{ width: 6, height: 6, borderRadius: "50%", background: teamColorOf(n), flexShrink: 0 }} />
                 <div style={{ flex: 1, fontSize: 12, fontWeight: 700, color: "var(--text-b)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n}</div>
-                <div style={{ fontSize: 12, fontWeight: 900, color: t.thru ? toParColor(t.toPar) : "var(--muted)" }}>{t.thru ? fmtToPar(t.toPar) : "—"}</div>
+                <div style={{ fontSize: 12, fontWeight:800, color: t.thru ? toParColor(t.toPar) : "var(--muted)" }}>{t.thru ? fmtToPar(t.toPar) : "—"}</div>
               </div>
             );
           })}
@@ -152,7 +152,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
         </div>
 
         <button onClick={save} disabled={saving}
-          style={{ width: "100%", padding: "15px", background: "var(--accent)", border: "none", borderRadius: 12, color:"var(--on-accent)", fontWeight: 900, fontSize: 16, cursor: "pointer", marginBottom: 20, opacity: saving ? 0.6 : 1 }}>
+          style={{ width: "100%", padding: "15px", background: "var(--accent)", border: "none", borderRadius: 12, color:"var(--on-accent)", fontWeight:800, fontSize: 16, cursor: "pointer", marginBottom: 20, opacity: saving ? 0.6 : 1 }}>
           {saving ? "Saving…" : hole < 17 ? `SAVE HOLE ${hole + 1} →` : "SAVE HOLE 18 ✓"}
         </button>
       </div>

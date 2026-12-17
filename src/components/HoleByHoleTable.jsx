@@ -35,7 +35,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
   // The match standing after a hole: "AS" when level, otherwise an arrow pointing
   // at the side that's ahead (side A's rows are above the SCORE row) with how many up.
   const standingCell = (lead) => {
-    if (lead === 0) return <div style={{ fontSize: 12, fontWeight: 900, color: "var(--muted-b)" }}>AS</div>;
+    if (lead === 0) return <div style={{ fontSize: 12, fontWeight:800, color: "var(--muted-b)" }}>AS</div>;
     const isA = lead > 0, num = Math.abs(lead);
     const col = isA ? teamAColor : teamBColor;
     return (
@@ -106,7 +106,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
     }
     // out / in / tot — subtotal columns, blank on the SCORE row
     const dash = { val: "—", color: "var(--muted)", bg: "transparent", border: "none", radius: 2 };
-    const scoreDash = <div style={{ fontSize: 12, fontWeight: 900, color: "var(--faint)" }}></div>;
+    const scoreDash = <div style={{ fontSize: 12, fontWeight:800, color: "var(--faint)" }}></div>;
     const from = col.type === "in" ? 9 : 0;
     const sum = (arr) => col.type === "tot" ? sum18(arr) : sum9(arr, from);
     if (isSingles) return [totalStyle(sum(grossP1a)), scoreDash, totalStyle(sum(grossP2a))][ri];

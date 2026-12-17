@@ -275,7 +275,7 @@ export default function CreateMatch({ user }) {
           style={{ background:"none", border:"none", minHeight:44, padding:"0 8px", color:TEXT, fontSize:15, cursor:"pointer" }}>
           ← Back
         </button>
-        <div style={{ flex:1, textAlign:"center", fontSize:14, fontWeight:900, color:"var(--accent)" }}>
+        <div style={{ flex:1, textAlign:"center", fontSize:14, fontWeight:800, color:"var(--accent)" }}>
           {STEPS[step - 1]}
         </div>
         <div style={{ display:"flex", gap:5 }}>
@@ -325,7 +325,7 @@ export default function CreateMatch({ user }) {
               </div>
             </div>
             <button onClick={() => setStep(2)} disabled={!namesOk}
-              style={{ padding:"16px", background:namesOk?"var(--accent)":"none", border:`1px solid ${namesOk?"var(--accent)":BORDER}`, borderRadius:12, color:namesOk?"var(--on-accent)":MUTED, fontWeight:900, fontSize:16, cursor:namesOk?"pointer":"default", opacity:namesOk?1:0.4 }}>
+              style={{ padding:"16px", background:namesOk?"var(--accent)":"none", border:`1px solid ${namesOk?"var(--accent)":BORDER}`, borderRadius:12, color:namesOk?"var(--on-accent)":MUTED, fontWeight:800, fontSize:16, cursor:namesOk?"pointer":"default", opacity:namesOk?1:0.4 }}>
               Next
             </button>
           </div>
@@ -358,7 +358,7 @@ export default function CreateMatch({ user }) {
               </div>
             </div>
             <button onClick={() => setStep(3)}
-              style={{ marginTop:8, padding:"16px", background:"var(--accent)", border:"none", borderRadius:12, color:"var(--on-accent)", fontWeight:900, fontSize:16, cursor:"pointer" }}>
+              style={{ marginTop:8, padding:"16px", background:"var(--accent)", border:"none", borderRadius:12, color:"var(--on-accent)", fontWeight:800, fontSize:16, cursor:"pointer" }}>
               Next
             </button>
           </div>
@@ -435,7 +435,7 @@ export default function CreateMatch({ user }) {
                     <input value={newTeeSlope} onChange={e => setNewTeeSlope(e.target.value)} placeholder="Slope" type="number"
                       style={{ flex:1, padding:"10px 6px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:12, outline:"none", textAlign:"center" }}/>
                     <button onClick={handleAddTee} disabled={!newTeeName.trim()||!newTeeSlope||!newTeeRating}
-                      style={{ padding:"10px 12px", background:"var(--accent)", border:"none", borderRadius:10, color:"var(--on-accent)", fontWeight:900, fontSize:12, cursor:"pointer", flexShrink:0 }}>
+                      style={{ padding:"10px 12px", background:"var(--accent)", border:"none", borderRadius:10, color:"var(--on-accent)", fontWeight:800, fontSize:12, cursor:"pointer", flexShrink:0 }}>
                       +
                     </button>
                   </div>
@@ -490,7 +490,7 @@ export default function CreateMatch({ user }) {
               </div>
             )}
             <button onClick={handleCreate} disabled={creating || !step3Ok}
-              style={{ padding:"16px", background:step3Ok?"var(--accent)":"none", border:`1px solid ${step3Ok?"var(--accent)":BORDER}`, borderRadius:12, color:step3Ok?"var(--on-accent)":MUTED, fontWeight:900, fontSize:16, cursor:(creating||!step3Ok)?"default":"pointer", boxShadow:step3Ok?`0 4px 18px color-mix(in srgb, var(--accent) 20%, transparent)`:"none", marginTop:4, opacity:step3Ok?1:0.4 }}>
+              style={{ padding:"16px", background:step3Ok?"var(--accent)":"none", border:`1px solid ${step3Ok?"var(--accent)":BORDER}`, borderRadius:12, color:step3Ok?"var(--on-accent)":MUTED, fontWeight:800, fontSize:16, cursor:(creating||!step3Ok)?"default":"pointer", boxShadow:step3Ok?`0 4px 18px color-mix(in srgb, var(--accent) 20%, transparent)`:"none", marginTop:4, opacity:step3Ok?1:0.4 }}>
               {creating ? "Creating..." : "Start match →"}
             </button>
           </div>
