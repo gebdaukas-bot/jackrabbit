@@ -244,13 +244,13 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
           {groupPlayHoles.map(i => {
             const done = matches.every(m => m.scores[i] != null), some = matches.some(m => m.scores[i] != null);
             const one = matches.length && matches[0].scores[i];
-            const fill = done ? (one === "A" ? sideOf(0).teamAColor : one === "B" ? sideOf(0).teamBColor : "var(--halved)") : "var(--card)";
+            const fill = done ? (one === "A" ? sideOf(0).teamAColor : one === "B" ? sideOf(0).teamBColor : "var(--halved)") : "transparent";
             const isAct = i === hole;
             return (
               <button key={i} onClick={() => setHole(i)} aria-label={`Hole ${i + 1}`} aria-current={isAct ? "true" : undefined}
                 style={{ height: 34, padding: 0, borderRadius: 2, cursor: "pointer", fontSize: 14, fontWeight: 500, border: "none",
                   background: fill, color: done && (one === "A" || one === "B") ? contrastText(fill) : TEXT,
-                  boxShadow: [!done ? (some ? "inset 0 0 0 2px var(--warn)" : null) : (one === "A" || one === "B") ? teamOutline(fill, theme) : null, isAct ? "inset 0 0 0 2px var(--text)" : null].filter(x => x && x !== "none").join(", ") || "none" }}>{i + 1}</button>
+                  boxShadow: [!done ? (some ? "inset 0 0 0 2px var(--warn)" : "inset 0 0 0 1px var(--divider)") : (one === "A" || one === "B") ? teamOutline(fill, theme) : null, isAct ? "inset 0 0 0 2px var(--text)" : null].filter(x => x && x !== "none").join(", ") || "none" }}>{i + 1}</button>
             );
           })}
         </div>

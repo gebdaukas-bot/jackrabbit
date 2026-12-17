@@ -227,14 +227,14 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(9, playHoles.length)}, 1fr)`, gap: 4, padding: "4px 4px 0", marginBottom: 8 }}>
           {playHoles.map(i => {
             const r = match.scores[i];
-            const fill = r === "A" ? teamAColor : r === "B" ? teamBColor : r === "H" ? "var(--halved)" : "var(--card)";
+            const fill = r === "A" ? teamAColor : r === "B" ? teamBColor : r === "H" ? "var(--halved)" : "transparent";
             const isAct = i === hole;
             const flag = (match.disputes || []).includes(i);
             return (
               <button key={i} onClick={() => setHole(i)} aria-label={`Hole ${i + 1}`} aria-current={isAct ? "true" : undefined}
                 style={{ position: "relative", height: 34, padding: 0, borderRadius: 2, cursor: "pointer", fontSize: 14, fontWeight: 500,
                   background: fill, color: r === "A" || r === "B" ? contrastText(fill) : TEXT,
-                  border: "none", boxShadow: [r == null ? null : r === "A" || r === "B" ? teamOutline(fill, theme) : null, isAct ? "inset 0 0 0 2px var(--text)" : null].filter(x => x && x !== "none").join(", ") || "none" }}>
+                  border: "none", boxShadow: [r == null ? "inset 0 0 0 1px var(--divider)" : r === "A" || r === "B" ? teamOutline(fill, theme) : null, isAct ? "inset 0 0 0 2px var(--text)" : null].filter(x => x && x !== "none").join(", ") || "none" }}>
                 {i + 1}{flag && <span aria-label="disputed" style={{ position: "absolute", top: 2, right: 2, color: "var(--warn)", display: "flex" }}><Icon name="flag" size={10} strokeWidth={2.5} /></span>}
               </button>
             );
