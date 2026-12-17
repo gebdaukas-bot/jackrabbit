@@ -231,7 +231,7 @@ function LiveDot() {
 function ScoreLine({ sum, big = false }) {
   const { TEXT, theme } = useTheme();
   const fmt = n => (Number.isInteger(n) ? String(n) : Number(n).toFixed(1));
-  const chip = t => <span style={{ display: "inline-block", width: 10, height: 10, borderRadius:2, background: t.color, boxShadow: teamOutline(t.color, theme), margin: "0 6px 0 0", verticalAlign: "-1px" }} />;
+  const chip = t => <span style={{ display: "inline-block", width: 10, height: 10, borderRadius:2, background: t.fill, boxShadow: teamOutline(t.fill), margin: "0 6px 0 0", verticalAlign: "-1px" }} />;
   const pts = Object.fromEntries(sum.rows.map(r => [r.team.id, r.actual]));
   const size = big ? 16 : 14;
   if (sum.teams.length === 2) {

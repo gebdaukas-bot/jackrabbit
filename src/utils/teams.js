@@ -11,7 +11,7 @@
 // getTeams() synthesizes the array from those, so old cups read correctly with
 // no migration and no re-seeding.
 
-import { inkOnLight, inkOnDark } from "./color.js";
+import { teamShade, onTeam, teamInkOnBg } from "./color.js";
 
 export const MAX_TEAMS = 4;
 export const TEAM_IDS = ["A", "B", "C", "D"];
@@ -19,9 +19,6 @@ export const TEAM_IDS = ["A", "B", "C", "D"];
 // Default fill colors for teams 1–4. The first two match the long-standing
 // red/navy defaults so existing cups keep the exact colors they had.
 export const DEFAULT_TEAM_COLORS = ["#C8102E", "#003087", "#1B5E20", "#E65100"];
-// Navy renders too dark for small text on the dark board, so team B's *default*
-// has a lighter display variant. A color the user actually picked is used as-is.
-const DEFAULT_DISP_COLORS = ["#C8102E", "#4A90D9", "#2E7D32", "#F57F17"];
 
 export const DEFAULT_TEAM_NAMES = ["Team A", "Team B", "Team C", "Team D"];
 
@@ -32,13 +29,9 @@ export function autoShort(name, fallback = "") {
   return s || fallback;
 }
 
-// ThemeContext keeps <html data-theme> current, which lets team colors adapt without
-// threading the theme through every getTeams() caller.
-const lightTheme = () => typeof document !== "undefined" && document.documentElement.dataset.theme === "light";
-
-// A team color as text on the current theme: deepened on light, lifted on dark.
+// A team color as text on the green background (see teamShade in color.js).
 export function teamInk(hex) {
-  return lightTheme() ? inkOnLight(hex) : inkOnDark(hex);
+  return teamInkOnBg(teamShade(hex));
 }
 
 function normalizeTeam(t, i) {
@@ -53,15 +46,15 @@ function normalizeTeam(t, i) {
     // adjusted on a collision, a name the organiser typed never does.
     autoShort: !t?.short,
     color,
-    // colorDisp is the color used for text/accents: adjusted to stay readable on
-    // the current theme's background (and a brighter shade for the defaults, see
-    // DEFAULT_DISP_COLORS).
     // Points the team starts the cup with (e.g. a half point each), counted in
     // the standings like points won.
     bonus: Number(t?.bonus) || 0,
-    colorDisp: lightTheme()
-      ? inkOnLight(t?.color || DEFAULT_TEAM_COLORS[i] || color)
-      : t?.color ? inkOnDark(t.color) : DEFAULT_DISP_COLORS[i] || inkOnDark(color),
+    // color is what the cup stores (and what gets written back); fill is the
+    // shade drawn on screen, onFill the text on it, colorDisp the shade as text
+    // or a thin bar on the background.
+    fill: teamShade(color),
+    onFill: onTeam(teamShade(color)),
+    colorDisp: teamInkOnBg(teamShade(color)),
   };
 }
 
@@ -110,8 +103,8 @@ export function matchTeams(teams, match) {
 export function cupSidesFor(teams, match) {
   const { a, b } = matchTeams(teams, match);
   return {
-    teamAId: a.id, teamAName: a.name, teamAShort: a.short, teamAColor: a.color, teamAColorDisp: a.colorDisp,
-    teamBId: b.id, teamBName: b.name, teamBShort: b.short, teamBColor: b.color, teamBColorDisp: b.colorDisp,
+    teamAId: a.id, teamAName: a.name, teamAShort: a.short, teamAColor: a.fill, teamAColorDisp: a.colorDisp, teamAStored: a.color,
+    teamBId: b.id, teamBName: b.name, teamBShort: b.short, teamBColor: b.fill, teamBColorDisp: b.colorDisp, teamBStored: b.color,
   };
 }
 

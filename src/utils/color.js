@@ -1,17 +1,10 @@
 // Picks readable text color for a given background color, so a team color that's set to
 // white (or any other light color) doesn't render white-on-white/light-on-light text.
-export function contrastText(hex, { dark = "#0d1929", light = "#ffffff" } = {}) {
-  if (!hex) return light;
-  let h = hex.replace("#", "");
-  if (h.length === 3) h = h.split("").map(c => c + c).join("");
-  if (h.length !== 6) return light;
-  const r = parseInt(h.slice(0, 2), 16);
-  const g = parseInt(h.slice(2, 4), 16);
-  const b = parseInt(h.slice(4, 6), 16);
-  if ([r, g, b].some(Number.isNaN)) return light;
-  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-  return yiq >= 150 ? dark : light;
+export function contrastText(hex) {
+  if (!hex) return "#FFFFFF";
+  return onTeam(hex);
 }
+
 
 function toHsl(hex) {
   let h = hex.replace("#", "");
@@ -32,25 +25,7 @@ function fromHsl(hue, S, L) {
   return "#" + [R, G, B].map(v => Math.round((v + m) * 255).toString(16).padStart(2, "0")).join("");
 }
 
-// Team colors are also used as text. A pale one (fine on the dark theme) is unreadable
-// on the light theme's white cards, so there it's deepened: same hue, lower lightness.
-export function inkOnLight(hex) {
-  if (!hex || contrastText(hex) !== "#0d1929") return hex; // already dark enough
-  const c = toHsl(hex);
-  if (!c) return hex;
-  // Near-greys stay grey; anything with a hue keeps it, made rich enough to read.
-  return fromHsl(c.hue, c.sat < 0.08 ? c.sat : Math.max(c.sat, 0.55), 0.36);
-}
 
-// The reverse on the dark theme: a deep color (navy, black) disappears on the dark
-// background, so it's lifted; colors that already read fine are left alone. Greys are lifted on a sliding scale rather than to one
-// floor, so a Black team and a Grey team still read as two different shades.
-export function inkOnDark(hex) {
-  const c = hex && toHsl(hex);
-  if (!c) return hex;
-  if (c.sat < 0.08) return c.l >= 0.9 ? hex : fromHsl(c.hue, c.sat, 0.5 + 0.45 * c.l);
-  return luminance(hex) >= 0.1 ? hex : fromHsl(c.hue, Math.min(c.sat, 0.8), 0.62);
-}
 
 // WCAG relative luminance (0 black – 1 white). Below ~0.1 a color is too dim to read
 // as text on the dark theme's navy background.
@@ -64,12 +39,63 @@ export function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-// Team colors are shown as they really are, so a white team gets a 1px grey
-// outline on the light theme and a black team one on the dark theme, where they
-// would otherwise vanish into the page. Returns a box-shadow.
-export function teamOutline(hex, theme) {
-  const l = luminance(hex);
-  if (theme !== "light" && l < 0.02) return "inset 0 0 0 1px #8A938D";
-  if (theme === "light" && l > 0.8) return "inset 0 0 0 1px #8A938D";
-  return "none";
+// Blend: the shade a team color is shown in on the green background. The stored
+// color never changes; this only picks what's drawn. Blues, greys, greens and
+// whites go to tuned shades that read on #132821; black stays near-black with an
+// outline; anything else keeps its hue, adjusted so white or #13231B text on it
+// passes 4.5:1 and it doesn't sink into the background.
+export const ON_LIGHT = "#13231B", ON_DARK = "#FFFFFF";
+const BG = "#132821";
+export function contrast(a, b) {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+const shadeCache = new Map();
+export function teamShade(hex) {
+  if (!hex) return "#676C69";
+  if (shadeCache.has(hex)) return shadeCache.get(hex);
+  const c = toHsl(hex);
+  let out = hex;
+  if (!c) out = "#676C69";
+  else {
+    const l = luminance(hex);
+    if (l < 0.012) out = "#0B0D0C";
+    else if (l > 0.75 && c.sat < 0.35) out = "#F4F5F1";
+    else if (c.sat < 0.12) out = "#676C69";
+    else if (c.hue >= 195 && c.hue < 255) out = "#2B62C6";
+    else if (c.hue >= 75 && c.hue < 170) out = "#2A7F36";
+    else {
+      // Keep the hue; lift it off the background, then make sure one text color passes.
+      let L = c.l, S = Math.min(Math.max(c.sat, 0.45), 0.85);
+      out = fromHsl(c.hue, S, L);
+      for (let i = 0; i < 40 && contrast(out, BG) < 1.8; i++) { L = Math.min(0.9, L + 0.02); out = fromHsl(c.hue, S, L); }
+      for (let i = 0; i < 40 && Math.max(contrast(out, ON_DARK), contrast(out, ON_LIGHT)) < 4.5; i++) {
+        L = contrast(out, ON_DARK) >= contrast(out, ON_LIGHT) ? L - 0.02 : L + 0.02; out = fromHsl(c.hue, S, L);
+      }
+    }
+  }
+  shadeCache.set(hex, out);
+  return out;
+}
+
+// Text on a team shade: white or #13231B, whichever reads better (4.5:1 or more
+// for every shade teamShade returns).
+export function onTeam(fill) {
+  return contrast(fill, ON_DARK) >= contrast(fill, ON_LIGHT) ? ON_DARK : ON_LIGHT;
+}
+
+// A team shade used as text or a thin bar on the green background: lifted when
+// it would be too dim (black, grey).
+export function teamInkOnBg(fill) {
+  let out = fill;
+  const c = toHsl(fill);
+  if (!c) return fill;
+  for (let L = c.l, i = 0; i < 40 && contrast(out, BG) < 4.5; i++) { L = Math.min(0.95, L + 0.03); out = fromHsl(c.hue, c.sat, L); }
+  return out;
+}
+
+// Black is the one shade lost on the background: it gets a 1px #7F8B84 outline.
+// Returns a box-shadow (the second argument is unused, kept for old callers).
+export function teamOutline(hex) {
+  return hex && luminance(hex) < 0.012 ? "inset 0 0 0 1px #7F8B84" : "none";
 }

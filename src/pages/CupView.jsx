@@ -1263,7 +1263,7 @@ export default function CupView({ user }) {
   const anyScore = days.some(d=>d.matches.some(m=>(m.scores||[]).some(v=>v!=null)));
   const gaps = teamRows.length>2&&anyScore ? leaderGaps(teamRows) : {};
   const teamColorOf = id => teams.find(t=>t.id===id)?.colorDisp || MUTED;
-  const teamFillOf = id => teams.find(t=>t.id===id)?.color || "#8A938D";
+  const teamFillOf = id => teams.find(t=>t.id===id)?.fill || "#676C69";
 
   const totalMatches = days.reduce((s,d)=>s+d.matches.length,0);
   const doneMatches  = days.reduce((s,d)=>s+d.matches.filter(m=>["complete","halved"].includes(computeMatchStatus(m.scores,undefined,undefined,m.startHole||0,d.rounds?.[m.roundIdx??0]?.totalHoles||18).state)).length,0);
@@ -1275,7 +1275,7 @@ export default function CupView({ user }) {
   useEffect(()=>{
     if (winner&&!prevWinnerRef.current&&!confettiFired.current){
       confettiFired.current=true;
-      confetti({particleCount:200,spread:120,origin:{y:0.35},colors:[winnerTeam?.color||"var(--accent)",winnerTeam?.colorDisp||"var(--accent)","var(--accent)","#fff"]});
+      confetti({particleCount:200,spread:120,origin:{y:0.35},colors:[winnerTeam?.fill||"var(--accent)",winnerTeam?.colorDisp||"var(--accent)","var(--accent)","#fff"]});
     }
     prevWinnerRef.current=winner;
   },[winner]);
@@ -1584,7 +1584,7 @@ export default function CupView({ user }) {
   const scorePanel = () => {
     if (meta.eventType==="live_match") return null;
     const seg=(t,p,extra,align="left")=>(
-      <div key={t.id} style={{flex:1,minWidth:0,background:t.color,boxShadow:teamOutline(t.color,theme),color:contrastText(t.color),padding:"8px 12px",display:"flex",flexDirection:"column",justifyContent:"space-between",alignItems:align==="right"?"flex-end":"flex-start",textAlign:align}}>
+      <div key={t.id} style={{flex:1,minWidth:0,background:t.fill,boxShadow:teamOutline(t.fill),color:t.onFill,padding:"8px 12px",display:"flex",flexDirection:"column",justifyContent:"space-between",alignItems:align==="right"?"flex-end":"flex-start",textAlign:align}}>
         <span style={{fontSize:13,fontWeight:600,lineHeight:1.2,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",overflowWrap:"anywhere"}}>{t.name}</span>
         <span key={p.actual} style={{fontSize:teams.length>2?"clamp(22px, 7vw, 28px)":28,fontWeight:700,lineHeight:1.05,animation:"pop .45s ease-out"}}>{fmtPts(p.actual)}</span>
         {extra&&<span style={{fontSize:12,fontWeight:600,opacity:0.9}}>{extra}</span>}
@@ -1622,7 +1622,7 @@ export default function CupView({ user }) {
   const playerTeamFill=(()=>{
     const p=cupPlayers.find(x=>x.name===currentPlayer);
     const t=p&&teams.find(x=>x.id===p.team);
-    if (t) return t.color;
+    if (t) return t.fill;
     for(const d of days)for(const m of d.matches){
       const sd=cupSidesOf(m);
       if([m.player1a,m.player1b].includes(currentPlayer))return sd.teamAColor;
