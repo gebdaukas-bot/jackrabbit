@@ -76,7 +76,7 @@ export default function ContestPrompt({ hole, types, players, current, onSubmit,
             </div>
             {!beats && <div style={{ fontSize: 12, color: "#e88", textAlign: "center", marginTop: 10 }}>That's not closer than {fmtFeet(lead.inches)}.</div>}
             <button disabled={!beats || saving} onClick={() => save(picked)}
-              style={{ width: "100%", marginTop: 14, padding: 14, background: beats ? "var(--accent)" : CARD2, border: "none", borderRadius: 12, color: beats ? "var(--on-accent)" : MUTED, fontWeight:800, fontSize: 14, cursor: beats ? "pointer" : "default" }}>
+              style={{ width: "100%", marginTop: 14, padding: 14, background: beats ?"var(--primary)" : CARD2, border: "none", borderRadius: 12, color: beats ? "var(--on-primary)" : MUTED, fontWeight:800, fontSize: 14, cursor: beats ? "pointer" : "default" }}>
               {saving ? "Saving…" : `Save ${fmtFeet(total)} for ${picked.name.split(" ")[0]}`}
             </button>
           </>
@@ -119,7 +119,7 @@ export function ContestHeadsUp({ hole, types, current, teams, onDone }) {
             </div>
           );
         })}
-        <button onClick={onDone} style={{ width: "100%", marginTop: 18, padding: 14, background: "var(--accent)", border: "none", borderRadius: 12, color:"var(--on-accent)", fontWeight:800, fontSize: 14, cursor: "pointer" }}>Let'S go</button>
+        <button onClick={onDone} style={{ width: "100%", marginTop: 18, padding: 14, background: "var(--primary)", border: "none", borderRadius: 12, color:"var(--on-primary)", fontWeight:800, fontSize: 14, cursor: "pointer" }}>Let'S go</button>
       </div>
     </div>
   );

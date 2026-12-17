@@ -56,12 +56,12 @@ export default function SeedPage({ user }) {
 
         {!done?(
           <button onClick={handleSeed} disabled={status==="running"}
-            style={{width:"100%",padding:"14px",background:status==="running"?CARD2:"var(--accent)",border:"none",borderRadius:12,color:status==="running"?MUTED:"var(--on-accent)",fontWeight:800,fontSize:14,cursor:status==="running"?"wait":"pointer"}}>
+            style={{width:"100%",padding:"14px",background:status==="running"?CARD2:"var(--accent)",border:"none",borderRadius:12,color:status==="running"?MUTED:"var(--on-primary)",fontWeight:800,fontSize:14,cursor:status==="running"?"wait":"pointer"}}>
             {status==="running"?"Seeding…":"Run seed"}
           </button>
         ):(
           <button onClick={()=>nav(`/cup/${CBS_2027_CUP_ID}`)}
-            style={{width:"100%",padding:"14px",background:"var(--accent)",border:"none",borderRadius:12,color:"var(--on-accent)",fontWeight:800,fontSize:14,cursor:"pointer"}}>
+            style={{width:"100%",padding:"14px",background:"var(--primary)",border:"none",borderRadius:12,color:"var(--on-primary)",fontWeight:800,fontSize:14,cursor:"pointer"}}>
             OPEN CBS CUP 2027 →
           </button>
         )}

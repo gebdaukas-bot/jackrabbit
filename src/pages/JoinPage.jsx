@@ -55,7 +55,7 @@ export default function JoinPage({ user }) {
           <>
             <div style={{ fontSize:32, marginBottom:12 }}>⚠️</div>
             <div style={{ fontSize:14, color:"var(--danger)", marginBottom:20 }}>{error}</div>
-            <button onClick={()=>nav("/")} style={{ padding:"10px 24px", background:"var(--accent)", border:"none", borderRadius:10, color:"var(--on-accent)", fontWeight:800, fontSize:14, cursor:"pointer" }}>
+            <button onClick={()=>nav("/")} style={{ padding:"10px 24px", background:"var(--primary)", border:"none", borderRadius:10, color:"var(--on-primary)", fontWeight:800, fontSize:14, cursor:"pointer" }}>
               Go Home
             </button>
           </>
@@ -78,7 +78,7 @@ function GetTheApp({ code, onBrowser }) {
           Get Dormie for live scores, your matches and notifications when points go up.
         </div>
         <a href={APP_STORE}
-          style={{ display: "block", marginTop: 26, padding: 16, background: "var(--accent)", borderRadius: 12, color:"var(--on-accent)", fontWeight:800, fontSize: 14, textDecoration: "none" }}>
+          style={{ display: "block", marginTop: 26, padding: 16, background: "var(--primary)", borderRadius: 12, color:"var(--on-primary)", fontWeight:800, fontSize: 14, textDecoration: "none" }}>
           Get the app
         </a>
         {code && (

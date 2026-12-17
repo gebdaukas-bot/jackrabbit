@@ -275,7 +275,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
       <div style={{ flexShrink: 0, padding: "4px 12px 12px", background: BG }}>
         {firstGap != null && hole !== firstGap
           ? <button onClick={() => setHole(firstGap)} style={{ width: "100%", minHeight: 52, background: "none", border: "1px solid var(--warn)", borderRadius: 12, color: "var(--warn)", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>Enter hole {firstGap + 1} first</button>
-          : <button onClick={handleConfirm} style={{ width: "100%", minHeight: 52, background: "var(--accent)", border: "none", borderRadius: 12, color: "var(--on-accent)", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>{noneTouched ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`}</button>}
+          : <button onClick={handleConfirm} style={{ width: "100%", minHeight: 52, background: "var(--primary)", border: "none", borderRadius: 12, color: "var(--on-primary)", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>{noneTouched ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`}</button>}
       </div>
     </div>
   );

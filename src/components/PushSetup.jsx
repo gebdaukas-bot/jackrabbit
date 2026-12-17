@@ -17,9 +17,9 @@ export default function PushSetup({ uid, onDone }) {
 
   // Status-bar text follows the theme (the page is the theme background).
   useEffect(() => {
-    StatusBar.setStyle({ style: document.documentElement.dataset.theme === "light" ? Style.Light : Style.Dark }).catch(() => {});
+    StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
     return () => {
-      StatusBar.setStyle({ style: document.documentElement.dataset.theme === "light" ? Style.Light : Style.Dark }).catch(() => {});
+      StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
     };
   }, []);
 
@@ -55,7 +55,7 @@ export default function PushSetup({ uid, onDone }) {
         </div>
 
         <button onClick={turnOn} disabled={busy}
-          style={{ width: "100%", padding: 16, background: "var(--accent)", border: "none", borderRadius: 12, color:"var(--on-accent)", fontWeight:800, fontSize: 14, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
+          style={{ width: "100%", padding: 16, background: "var(--primary)", border: "none", borderRadius: 12, color:"var(--on-primary)", fontWeight:800, fontSize: 14, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
           {busy ? "…" : "Turn on notifications"}
         </button>
         <button onClick={notNow} disabled={busy}

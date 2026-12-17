@@ -37,7 +37,7 @@ export default function OverflowMenu({ items }) {
             <div style={{ display: "flex", gap: 10 }}>
               <button onClick={() => setAsking(null)} style={{ flex: 1, minHeight: 44, background: "none", border: `1px solid ${BORDER}`, borderRadius: 10, color: MUTED, fontSize: 14, cursor: "pointer" }}>Cancel</button>
               <button onClick={() => { const it = asking; setAsking(null); it.onSelect(); }}
-                style={{ flex: 1, minHeight: 44, background: asking.danger ? "var(--danger)" : "var(--accent)", border: "none", borderRadius: 10, color: asking.danger ? "#fff" : "var(--on-accent)", fontWeight: 800, fontSize: 14, cursor: "pointer" }}>{asking.confirm.cta}</button>
+                style={{ flex: 1, minHeight: 44, background: asking.danger ? "var(--danger)" : "var(--accent)", border: "none", borderRadius: 10, color: asking.danger ? "#fff" : "var(--on-primary)", fontWeight: 800, fontSize: 14, cursor: "pointer" }}>{asking.confirm.cta}</button>
             </div>
           </div>
         </div>

@@ -216,7 +216,7 @@ function AdminHeader({ title, onBack, onSave, saving }) {
     <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,paddingBottom:12,borderBottom:`1px solid ${BORDER}`}}>
       <button onClick={onBack} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:10,padding:"5px 10px",color:MUTED,fontSize:12,cursor:"pointer",flexShrink:0}}>← Back</button>
       <div style={{fontSize:14,fontWeight:800,color:TEXT,flex:1}}>{title}</div>
-      {onSave&&<button onClick={onSave} disabled={saving} style={{padding:"8px 16px",background:"var(--accent)",border:"none",borderRadius:10,color:"var(--on-accent)",fontWeight:800,fontSize:12,cursor:saving?"wait":"pointer",flexShrink:0}}>{saving?"Saving…":"Save"}</button>}
+      {onSave&&<button onClick={onSave} disabled={saving} style={{padding:"8px 16px",background:"var(--primary)",border:"none",borderRadius:10,color:"var(--on-primary)",fontWeight:800,fontSize:12,cursor:saving?"wait":"pointer",flexShrink:0}}>{saving?"Saving…":"Save"}</button>}
     </div>
   );
 }
@@ -290,8 +290,8 @@ function AdminCourses({ initDays, onSave, onBack }) {
   return (
     <div>
       <AdminHeader title="Edit Courses" onBack={onBack} onSave={handleSave} saving={saving}/>
-      {days.length>1&&<div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap"}}>{days.map((d,di)=><button key={di} onClick={()=>{setSelDay(di);setSelRound(0);}} style={{padding:"4px 10px",background:selDay===di?"var(--accent)":"none",border:`1px solid ${selDay===di?"var(--accent)":BORDER}`,borderRadius:10,color:selDay===di?"var(--on-accent)":MUTED,fontSize:12,cursor:"pointer"}}>{d.label}</button>)}</div>}
-      {days[selDay]?.rounds.length>1&&<div style={{display:"flex",gap:6,marginBottom:10}}>{days[selDay].rounds.map((_,ri)=><button key={ri} onClick={()=>setSelRound(ri)} style={{padding:"4px 10px",background:selRound===ri?"var(--accent)":"none",border:`1px solid ${selRound===ri?"var(--accent)":BORDER}`,borderRadius:10,color:selRound===ri?"var(--on-accent)":MUTED,fontSize:12,cursor:"pointer"}}>Round {ri+1}</button>)}</div>}
+      {days.length>1&&<div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap"}}>{days.map((d,di)=><button key={di} onClick={()=>{setSelDay(di);setSelRound(0);}} style={{padding:"4px 10px",background:selDay===di?"var(--primary)":"none",border:`1px solid ${selDay===di?"var(--accent)":BORDER}`,borderRadius:10,color:selDay===di?"var(--on-primary)":MUTED,fontSize:12,cursor:"pointer"}}>{d.label}</button>)}</div>}
+      {days[selDay]?.rounds.length>1&&<div style={{display:"flex",gap:6,marginBottom:10}}>{days[selDay].rounds.map((_,ri)=><button key={ri} onClick={()=>setSelRound(ri)} style={{padding:"4px 10px",background:selRound===ri?"var(--primary)":"none",border:`1px solid ${selRound===ri?"var(--accent)":BORDER}`,borderRadius:10,color:selRound===ri?"var(--on-primary)":MUTED,fontSize:12,cursor:"pointer"}}>Round {ri+1}</button>)}</div>}
       <div style={{marginBottom:12}}>
         <div style={{fontSize:12,color:MUTED,marginBottom:4}}>Course name</div>
         <CourseSearch key={`${selDay}-${selRound}`} query={course.name||""} onQueryChange={name=>updateCourse({name})}
@@ -323,7 +323,7 @@ function AdminCourses({ initDays, onSave, onBack }) {
           <div style={{display:"flex",gap:6}}>
             {[18,9].map(n=>(
               <button key={n} onClick={()=>updateRoundField("totalHoles",n===18?undefined:n)}
-                style={{flex:1,padding:"8px 0",background:(round.totalHoles||18)===n?"var(--accent)":CARD2,border:`1px solid ${(round.totalHoles||18)===n?"var(--accent)":BORDER}`,borderRadius:10,color:(round.totalHoles||18)===n?"var(--on-accent)":TEXT,fontSize:14,fontWeight:700,cursor:"pointer"}}>{n}</button>
+                style={{flex:1,padding:"8px 0",background:(round.totalHoles||18)===n?"var(--primary)":CARD2,border:`1px solid ${(round.totalHoles||18)===n?"var(--accent)":BORDER}`,borderRadius:10,color:(round.totalHoles||18)===n?"var(--on-primary)":TEXT,fontSize:14,fontWeight:700,cursor:"pointer"}}>{n}</button>
             ))}
           </div>
         </div>
@@ -427,7 +427,7 @@ function AdminRounds({ initDays, cupPlayers, onSave, onBack }) {
   const setGroup = (di, ri, gi, fn) => setRound(di, ri, r=>({...r, groups:r.groups.map((g,k)=>k!==gi?g:fn(g))}));
   const togglePlayer = (di, ri, gi, name) => setGroup(di, ri, gi, g=>({...g, players:g.players.includes(name)?g.players.filter(n=>n!==name):[...g.players,name]}));
 
-  const chip = on => ({padding:"5px 9px",background:on?"var(--accent)":"none",border:`1px solid ${on?"var(--accent)":BORDER}`,borderRadius:10,color:on?"var(--on-accent)":MUTED,fontSize:12,cursor:"pointer",fontWeight:on?800:400});
+  const chip = on => ({padding:"5px 9px",background:on?"var(--primary)":"none",border:`1px solid ${on?"var(--accent)":BORDER}`,borderRadius:10,color:on?"var(--on-primary)":MUTED,fontSize:12,cursor:"pointer",fontWeight:on?800:400});
   const dashed = {flex:1,padding:"8px",background:"none",border:`1px dashed ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"};
 
   return (
@@ -473,7 +473,7 @@ function AdminRounds({ initDays, cupPlayers, onSave, onBack }) {
               <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
                 {["2v2 Best Ball","Singles","Scramble","Shamble"].map(f=>(
                   <button key={f} onClick={()=>setDays(ds=>ds.map((d,i)=>i!==di?d:{...d,rounds:d.rounds.map((x,j)=>j!==ri?x:{...x,format:f})}))}
-                    style={{padding:"6px 12px",background:r.format===f?"var(--accent)":"none",border:`1px solid ${r.format===f?"var(--accent)":BORDER}`,borderRadius:10,color:r.format===f?"var(--on-accent)":MUTED,fontSize:12,cursor:"pointer",fontWeight:r.format===f?800:400}}>
+                    style={{padding:"6px 12px",background:r.format===f?"var(--primary)":"none",border:`1px solid ${r.format===f?"var(--accent)":BORDER}`,borderRadius:10,color:r.format===f?"var(--on-primary)":MUTED,fontSize:12,cursor:"pointer",fontWeight:r.format===f?800:400}}>
                     {f}
                   </button>
                 ))}
@@ -760,7 +760,7 @@ function AdminAdmins({ allPlayers, initAdminPlayers, onSave, onBack }) {
           <div key={name} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:`1px solid ${BORDER}`}}>
             <div style={{fontSize:14,color:TEXT,fontWeight:600}}>{name}</div>
             <button onClick={()=>toggle(name)}
-              style={{padding:"5px 16px",background:isOn?"var(--accent)":"none",border:`1px solid ${isOn?"var(--accent)":BORDER}`,borderRadius:10,color:isOn?"var(--on-accent)":MUTED,fontSize:12,fontWeight:800,cursor:"pointer"}}>
+              style={{padding:"5px 16px",background:isOn?"var(--primary)":"none",border:`1px solid ${isOn?"var(--accent)":BORDER}`,borderRadius:10,color:isOn?"var(--on-primary)":MUTED,fontSize:12,fontWeight:800,cursor:"pointer"}}>
               {isOn?"Admin":"player"}
             </button>
           </div>
@@ -799,7 +799,7 @@ function AdminScores({ days, onOpenMatch, onBack }) {
 export default function CupView({ user }) {
   const { cupId } = useParams();
   const nav = useNavigate();
-  const { BG, CARD, CARD2, BORDER, TEXT, MUTED, MUTED2, theme, toggle } = useTheme();
+  const { BG, CARD, CARD2, BORDER, TEXT, MUTED, MUTED2, theme } = useTheme();
 
   const [meta, setMeta] = useState(null);
   const [days, setDays] = useState([]);
@@ -1356,7 +1356,7 @@ export default function CupView({ user }) {
             style={{width:"100%",padding:"12px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,color:TEXT,fontSize:16,textAlign:"center",outline:"none",boxSizing:"border-box"}}/>
           {joinError&&<div style={{fontSize:12,color:"var(--danger)",marginTop:8}}>{joinError}</div>}
           <button onClick={submitJoin} disabled={joining||!joinCode.trim()}
-            style={{width:"100%",marginTop:12,padding:"12px",background:"var(--accent)",border:"none",borderRadius:10,color:"var(--on-accent)",fontWeight:800,fontSize:14,cursor:"pointer",opacity:joining||!joinCode.trim()?0.5:1}}>
+            style={{width:"100%",marginTop:12,padding:"12px",background:"var(--primary)",border:"none",borderRadius:10,color:"var(--on-primary)",fontWeight:800,fontSize:14,cursor:"pointer",opacity:joining||!joinCode.trim()?0.5:1}}>
             {joining?"Joining…":"Join cup"}
           </button>
           <button onClick={()=>nav("/")} style={{width:"100%",marginTop:10,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"}}>← Back to home</button>
@@ -1682,7 +1682,6 @@ export default function CupView({ user }) {
               <div style={{padding:"10px 16px",fontSize:12,color:MUTED,borderBottom:`1px solid ${BORDER}`}}>Signed in as <b style={{color:TEXT}}>{currentPlayer}</b></div>
               {[
                 {label:"Switch player",on:()=>setCurrentPlayer("")},
-                {label:theme==="dark"?"Light mode":"Dark mode",on:toggle},
                 pushSupported&&{label:pushState==="on"?"Turn off notifications":"Turn on notifications",on:()=>togglePush(pushState!=="on")},
                 isAdmin&&{label:tab==="admin"?"Back to standings":"Cup settings",on:()=>{setTab(tab==="admin"?"scoreboard":"admin");setAdminSection(null);}},
               ].filter(Boolean).map((it,i)=>(
@@ -1702,7 +1701,7 @@ export default function CupView({ user }) {
       {pushSupported&&pushState===null&&(
         <div style={{display:"flex",alignItems:"center",gap:8,margin:"12px 12px 0",padding:"8px 8px 8px 12px",borderRadius:12,background:"var(--card)"}}>
           <div style={{flex:1,fontSize:13,color:TEXT,lineHeight:1.35}}>Get notified as each match finishes, with standings at the end of every day.</div>
-          <button onClick={()=>togglePush(true)} style={{minHeight:40,fontSize:13,fontWeight:700,padding:"0 12px",background:"var(--accent)",border:"none",borderRadius:10,color:"var(--on-accent)",cursor:"pointer",whiteSpace:"nowrap"}}>Turn on</button>
+          <button onClick={()=>togglePush(true)} style={{minHeight:40,fontSize:13,fontWeight:700,padding:"0 12px",background:"var(--primary)",border:"none",borderRadius:10,color:"var(--on-primary)",cursor:"pointer",whiteSpace:"nowrap"}}>Turn on</button>
           <button onClick={()=>togglePush(false)} aria-label="No thanks" style={{minWidth:40,minHeight:40,fontSize:14,background:"none",border:"none",color:MUTED,cursor:"pointer"}}>✕</button>
         </div>
       )}
@@ -1816,7 +1815,7 @@ export default function CupView({ user }) {
                         <div style={{padding:"0 12px 12px"}}><HoleStrip match={m} teams={teams} round={round}/></div>
                         <div style={{padding:"0 12px 12px"}}>
                           <button onClick={()=>openForScoring(shownMatch.dayIdx,m.id)}
-                            style={{display:"block",width:"100%",minHeight:52,background:"var(--accent)",border:"none",borderRadius:12,color:"var(--on-accent)",fontWeight:700,fontSize:16,cursor:"pointer"}}>
+                            style={{display:"block",width:"100%",minHeight:52,background:"var(--primary)",border:"none",borderRadius:12,color:"var(--on-primary)",fontWeight:700,fontSize:16,cursor:"pointer"}}>
                             {label}{companion?" for the group":""}
                           </button>
                         </div>

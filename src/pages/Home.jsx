@@ -11,7 +11,7 @@ import { teamOutline } from "../utils/color";
 import { DormieMark } from "../components/Icon";
 
 export default function Home({ user }) {
-  const { BG, CARD, CARD2, BORDER, TEXT, MUTED, MUTED2, theme, toggle } = useTheme();
+  const { BG, CARD, CARD2, BORDER, TEXT, MUTED, MUTED2, theme } = useTheme();
   const nav = useNavigate();
   const [cups, setCups] = useState([]);
   const [joinCode, setJoinCode] = useState("");
@@ -110,8 +110,7 @@ export default function Home({ user }) {
           <DormieMark size={28} />
           <h1 style={{ flex: 1, margin: "0 0 0 8px", fontSize: 16, fontWeight: 700, color: TEXT }}>Dormie</h1>
           <button onClick={() => setNewOpen(o => !o)} aria-label="New cup or match" aria-expanded={newOpen}
-            style={{ minWidth: 44, minHeight: 44, background: "var(--accent)", border: "none", borderRadius: 10, color: "var(--on-accent)", fontSize: 24, fontWeight: 600, lineHeight: 1, cursor: "pointer" }}>+</button>
-          <button onClick={toggle} aria-label={theme === "dark" ? "Light mode" : "Dark mode"} style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: TEXT, fontSize: 18, cursor: "pointer" }}>{theme === "dark" ? "☀" : "☾"}</button>
+            style={{ minWidth: 44, minHeight: 44, background: "var(--primary)", border: "none", borderRadius: 10, color: "var(--on-primary)", fontSize: 24, fontWeight: 600, lineHeight: 1, cursor: "pointer" }}>+</button>
           <button onClick={handleSignOut} style={{ minHeight: 44, padding: "0 8px", background: "none", border: "none", color: MUTED, fontSize: 14, cursor: "pointer" }}>Sign out</button>
         </div>
         {newOpen && (
@@ -147,7 +146,7 @@ export default function Home({ user }) {
             <input value={joinCode} onChange={e => setJoinCode(e.target.value.toUpperCase())} onKeyDown={e => e.key === "Enter" && handleJoin()}
               placeholder="Invite code" maxLength={8} aria-label="Invite code"
               style={{ flex: 1, minWidth: 0, minHeight: 44, padding: "0 12px", background: "var(--stepper)", border: "none", borderRadius: 10, color: TEXT, fontSize: 16, outline: "none" }} />
-            <button onClick={handleJoin} disabled={joining} style={{ minHeight: 44, padding: "0 16px", background: "var(--accent)", border: "none", borderRadius: 10, color: "var(--on-accent)", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
+            <button onClick={handleJoin} disabled={joining} style={{ minHeight: 44, padding: "0 16px", background: "var(--primary)", border: "none", borderRadius: 10, color: "var(--on-primary)", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
               {joining ? "…" : "Join"}
             </button>
           </div>

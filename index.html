@@ -31,20 +31,22 @@
     <meta name="twitter:title" content="Dormie | Live Golf Scoring" />
     <meta name="twitter:description" content="Match play scoring for your crew" />
     <meta name="twitter:image" content="https://dormie-golf.vercel.app/og.png" />
-    <meta name="theme-color" content="#1D2B24" />
+    <meta name="theme-color" content="#132821" />
     <style>
       /* In the iOS app (and home-screen web app) the page runs under the status bar and home
          indicator; these insets are 0 in a normal browser tab. The ::before strip keeps
          scrolled content from showing through behind the clock. */
-      /* Theme colors for the shades screens hard-code. Dark values are the app's original
-         colors; [data-theme="light"] (set by ThemeContext) swaps in light equivalents. */
-      /* Fairway. Dark is the default; [data-theme="light"] (set by ThemeContext)
-         swaps in the light values. Older variable names map onto the same palette. */
+      /* Blend: one green theme (no light mode). --accent is the light green for
+         text, rings and underlines; --primary is the solid button green. Older
+         variable names map onto the same palette. */
       :root {
-        --bg: #1D2B24; --card: #2A3B32; --divider: #40544A; --text: #F3F7F4; --muted: #B9C5BD;
-        --accent: #97DAB4; --on-accent: #0E2318; --stepper: #3A4E43; --halved: #4A6054; --outline: #8A938D;
-        --danger: #FF9B8F; --on-danger: #2B0D09; --live: #97DAB4; --warn: #F2B872;
-        --bogey-bg: rgba(242,150,130,0.20); --bogey-ink: #F7BCAE; --double-bg: #A8461F; --double-ink: #F7A27C;
+        color-scheme: dark;
+        --bg: #132821; --card: #21392F; --divider: #365047; --text: #F4F5F0; --muted: #AEBEB5;
+        --accent: #A2CEB3; --primary: #2C7A58; --on-primary: #FFFFFF; --on-accent: #FFFFFF;
+        --stepper: #21392F; --halved: #46635A; --outline: #7F8B84; --stroke-gold: #E0BC5A;
+        --live: #A2CEB3; --warn: #E8B27C; --danger: #E79A84; --on-danger: #FFFFFF; --danger-fill: #A8412C;
+        --birdie: #A2CEB3; --bogey: #E79A84;
+        --bogey-bg: transparent; --bogey-ink: #E79A84; --double-bg: transparent; --double-ink: #E79A84;
         /* aliases */
         --bg-b: var(--bg); --glow: transparent; --bg-grad: none;
         --panel-a: var(--card); --panel-b: var(--card); --panel-c: var(--card); --panel-d: var(--card); --panel-e: var(--bg); --panel-f: var(--stepper);
@@ -53,12 +55,6 @@
         --muted-b: var(--muted); --muted2: var(--muted); --muted2-b: var(--muted); --name-dim: var(--muted); --strong-dim: var(--muted);
         --faint: var(--halved); --faint-b: var(--halved); --faint-c: var(--halved);
         --gold-text: var(--accent); --gold-dim: var(--accent); --on-gold: var(--on-accent); --sep: var(--divider);
-      }
-      :root[data-theme="light"] {
-        --bg: #EFF3EF; --card: #FFFFFF; --divider: #DDE4DE; --text: #14211A; --muted: #566159;
-        --accent: #12512F; --on-accent: #FFFFFF; --stepper: #E4EAE5; --halved: #D3DCD5;
-        --danger: #B3261E; --on-danger: #FFFFFF; --live: #12512F; --warn: #8A4B00;
-        --bogey-bg: rgba(179,38,30,0.10); --bogey-ink: #9C2F1C; --double-bg: #A8461F; --double-ink: #8C3512;
       }
       /* On a desktop the app reads as a page, not a stretched phone: content
          caps at 1200px and centers (full-screen panels cap in JS). */

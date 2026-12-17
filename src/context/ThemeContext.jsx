@@ -1,37 +1,22 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect } from "react";
 import { Capacitor } from "@capacitor/core";
 import { StatusBar, Style } from "@capacitor/status-bar";
 
-const DARK  = { BG:"#1D2B24", CARD:"#2A3B32", CARD2:"#3A4E43", BORDER:"#40544A", TEXT:"#F3F7F4", MUTED:"#B9C5BD", MUTED2:"#B9C5BD" };
-const LIGHT = { BG:"#EFF3EF", CARD:"#FFFFFF", CARD2:"#E4EAE5", BORDER:"#DDE4DE", TEXT:"#14211A", MUTED:"#566159", MUTED2:"#566159" };
+// Blend: one green theme for everyone, whatever the phone is set to. The same
+// values live as CSS variables in index.html; screens use either.
+const GREEN = { BG:"#132821", CARD:"#21392F", CARD2:"#21392F", BORDER:"#365047", TEXT:"#F4F5F0", MUTED:"#AEBEB5", MUTED2:"#AEBEB5" };
 
 const ThemeContext = createContext(null);
+const VALUE = { ...GREEN, theme: "dark" };
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem("jr_theme") || "dark"; } catch { return "dark"; }
-  });
-  const t = theme === "light" ? LIGHT : DARK;
-  // Set during render (not just in the effect) so getTeams() sees the new theme on this pass.
-  if (typeof document !== "undefined") document.documentElement.dataset.theme = theme;
-
-  // Screens also use CSS variables (defined in index.html) for shades they hard-code;
-  // this flips them, and in the iOS app the status bar text to match.
+  // Light text on the status bar, always; and drop the old light/dark setting.
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    if (Capacitor.isNativePlatform())
-      StatusBar.setStyle({ style: theme === "light" ? Style.Light : Style.Dark }).catch(() => {});
-  }, [theme]);
-  const toggle = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    try { localStorage.setItem("jr_theme", next); } catch {}
-  };
-  return (
-    <ThemeContext.Provider value={{ ...t, theme, toggle }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+    try { localStorage.removeItem("jr_theme"); } catch {}
+    delete document.documentElement.dataset.theme;
+    if (Capacitor.isNativePlatform()) StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+  }, []);
+  return <ThemeContext.Provider value={VALUE}>{children}</ThemeContext.Provider>;
 }
 
 export const useTheme = () => useContext(ThemeContext);

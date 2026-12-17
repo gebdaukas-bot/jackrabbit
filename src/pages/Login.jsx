@@ -30,9 +30,9 @@ export default function Login() {
   // Status-bar text follows the theme (the page is the theme background).
   useEffect(() => {
     if (!isNative) return;
-    StatusBar.setStyle({ style: document.documentElement.dataset.theme === "light" ? Style.Light : Style.Dark }).catch(() => {});
+    StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
     return () => {
-      StatusBar.setStyle({ style: document.documentElement.dataset.theme === "light" ? Style.Light : Style.Dark }).catch(() => {});
+      StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
     };
   }, []);
 
@@ -148,8 +148,8 @@ export default function Login() {
   };
 
   const btnStyle = (disabled) => ({
-    width: "100%", padding: "14px 16px", background: "var(--accent)", opacity: disabled ? 0.6 : 1,
-    border: "none", borderRadius: 12, color: "var(--on-accent)", minHeight: 52,
+    width: "100%", padding: "14px 16px", background: "var(--primary)", opacity: disabled ? 0.6 : 1,
+    border: "none", borderRadius: 12, color: "var(--on-primary)", minHeight: 52,
     fontWeight: 700, fontSize: 16, cursor: disabled ? "wait" : "pointer",
     
   });

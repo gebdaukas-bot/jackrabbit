@@ -28,7 +28,7 @@ export default class ErrorBoundary extends Component {
           </div>
           <button
             onClick={() => { this.setState({ error: null }); window.location.reload(); }}
-            style={{ padding: "12px 24px", background: "var(--accent)", border: "none", borderRadius: 10, color:"var(--on-accent)", fontWeight: 800, fontSize: 14, cursor: "pointer" }}
+            style={{ padding: "12px 24px", background: "var(--primary)", border: "none", borderRadius: 10, color:"var(--on-primary)", fontWeight: 800, fontSize: 14, cursor: "pointer" }}
           >
             Reload
           </button>

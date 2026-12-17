@@ -292,7 +292,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
               <ScoreInput label={match.player1a} hcp={hcpA} value={extraGross.a} onChange={v => setExtraGross(x => ({ ...x, a: v }))} color={teamAColor} par={pPar} />
               <ScoreInput label={match.player2a} hcp={hcpB} value={extraGross.b} onChange={v => setExtraGross(x => ({ ...x, b: v }))} color={teamBColor} par={pPar} />
             </div>
-            <button onClick={confirmExtra} style={{ width: "100%", minHeight: 52, background: "var(--accent)", border: "none", borderRadius: 12, color: "var(--on-accent)", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>Confirm playoff hole {extraNum}</button>
+            <button onClick={confirmExtra} style={{ width: "100%", minHeight: 52, background: "var(--primary)", border: "none", borderRadius: 12, color: "var(--on-primary)", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>Confirm playoff hole {extraNum}</button>
             {match.extra?.length > 0 && (
               <button onClick={undoExtra} style={{ width: "100%", marginTop: 8, minHeight: 44, background: "none", border: "1px solid var(--divider)", borderRadius: 10, color: MUTED, fontSize: 14, cursor: "pointer" }}>Undo playoff hole {extraNum - 1}</button>
             )}
@@ -308,7 +308,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
           <div style={{ fontSize: 14, fontWeight: 600, color: noneTouched ? MUTED : TEXT, textAlign: "center", margin: "0 0 8px", minHeight: 18 }}>{noneTouched ? "No scores yet" : hwLabel}</div>
           {cur.state === "gap" && hole !== nextNeededHole
             ? <button onClick={() => setHole(nextNeededHole)} style={{ width: "100%", minHeight: 52, background: "none", border: "1px solid var(--warn)", borderRadius: 12, color: "var(--warn)", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>Enter hole {nextNeededHole + 1} first</button>
-            : <button onClick={handleConfirm} style={{ width: "100%", minHeight: 52, background: "var(--accent)", border: "none", borderRadius: 12, color: "var(--on-accent)", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>{allPars() ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`}</button>}
+            : <button onClick={handleConfirm} style={{ width: "100%", minHeight: 52, background: "var(--primary)", border: "none", borderRadius: 12, color: "var(--on-primary)", fontWeight: 700, fontSize: 16, cursor: "pointer" }}>{allPars() ? `Confirm all pars · hole ${hole + 1}` : `Confirm hole ${hole + 1}`}</button>}
         </div>
       )}
     </div>

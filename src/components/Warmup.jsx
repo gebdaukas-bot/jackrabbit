@@ -132,7 +132,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
       {/* Hole strip: filled once every player in the group has a score */}
       <div style={{ padding: "8px 10px 10px", display: "flex", gap: 2 }}>
         {Array.from({ length: 18 }, (_, i) => (
-          <div key={i} onClick={() => goTo(i)} style={{ flex: 1, height: i === hole ? 26 : 20, background: holeDone(i) ? "var(--accent)" : CARD2, borderRadius: 3, cursor: "pointer", border: i === hole ? `2px solid var(--accent)` : "2px solid transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "var(--muted)" }}>{i + 1}</div>
+          <div key={i} onClick={() => goTo(i)} style={{ flex: 1, height: i === hole ? 26 : 20, background: holeDone(i) ?"var(--primary)" : CARD2, borderRadius: 3, cursor: "pointer", border: i === hole ? `2px solid var(--accent)` : "2px solid transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "var(--muted)" }}>{i + 1}</div>
         ))}
       </div>
 
@@ -152,7 +152,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
         </div>
 
         <button onClick={save} disabled={saving}
-          style={{ width: "100%", padding: "15px", background: "var(--accent)", border: "none", borderRadius: 12, color:"var(--on-accent)", fontWeight:800, fontSize: 16, cursor: "pointer", marginBottom: 20, opacity: saving ? 0.6 : 1 }}>
+          style={{ width: "100%", padding: "15px", background: "var(--primary)", border: "none", borderRadius: 12, color:"var(--on-primary)", fontWeight:800, fontSize: 16, cursor: "pointer", marginBottom: 20, opacity: saving ? 0.6 : 1 }}>
           {saving ? "Saving…" : hole < 17 ? `SAVE HOLE ${hole + 1} →` : "SAVE HOLE 18 ✓"}
         </button>
       </div>
