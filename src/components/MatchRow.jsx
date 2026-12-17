@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 import { computeMatchStatus } from "../utils/scoring";
 import { cupSidesFor } from "../utils/teams";
-import { onTeam, teamOutline } from "../utils/color";
+import { onTeam, teamOutline, tieBlend } from "../utils/color";
 
 // A long name as initial + last name ("Raman Ananthanpillai" → "R. Ananthanpillai").
 export function shortName(n) {
@@ -59,11 +59,11 @@ export function fitName(name, avail, size = 15, weight = 400, family) {
 }
 
 // One match row (Blend), edge to edge: the A side left, the B side right, a thin
-// team bar on each outer edge and a 76px center. Live with a leader: the score
-// and "Thru 9" in an arrow block in the leader's shade, pointing at them, and
-// their names semibold. Tied: plain "Tied". Final: a solid box in the winner's
-// shade behind their names, the result plain in the center. Upcoming: the tee
-// time. Every golfer's strokes in brackets, (0) included; names 15px, one line.
+// team bar on each outer edge and a 76px center block. A leader, live or final:
+// the score and "Thru 9" or "Final" in an arrow block in their shade, pointing at
+// them, and their names semibold. Tied or halved: a block pointed at both ends,
+// blending from the left team's shade to the right's (tieBlend). Upcoming: only
+// the tee time. Every golfer's strokes in brackets, (0) included; 15px, one line.
 export default function MatchRow({ match, teams, onOpen, canEdit = true, round, divider = true, hideTee = false, teeLabel = false }) {
   const { TEXT, MUTED } = useTheme();
   const sides = cupSidesFor(teams, match);
@@ -103,28 +103,27 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
   const final = st.state === "complete" || st.state === "halved";
   const live = st.state === "live" || st.state === "gap" || st.state === "extra";
   const winner = st.state === "complete" ? st.leader : null;
-  const leader = live ? st.leader : null;
+  const leader = live ? st.leader : winner;
+  const level = (live && !st.leader) || st.state === "halved";
   // Each side: 12px from the edge, 4px gap to the center, less the bar.
   const sideW = rowW ? (rowW - CENTER) / 2 - 12 - 6 : 0;
 
   const side = s => {
     const color = s === "A" ? sides.teamAColor : sides.teamBColor;
-    const filled = winner === s, lead = leader === s;
-    const ink = filled ? onTeam(color) : TEXT;
-    const sub = filled ? onTeam(color) : MUTED;
+    const lead = leader === s;
+    const ink = TEXT, sub = MUTED;
     const right = s === "B";
-    const weight = filled || lead ? 600 : 400;
+    const weight = lead ? 600 : 400;
     const players = s === "A" ? [["player1a", "hcp1a"], ...(isSingles ? [] : [["player1b", "hcp1b"]])] : [["player2a", "hcp2a"], ...(isSingles ? [] : [["player2b", "hcp2b"]])];
     return (
       <div style={{ position: "relative", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 2,
-        padding: right ? "6px 12px 6px 4px" : "6px 4px 6px 12px", alignItems: right ? "flex-end" : "flex-start", textAlign: right ? "right" : "left",
-        background: filled ? color : "transparent", boxShadow: filled ? teamOutline(color) : "none" }}>
+        padding: right ? "6px 12px 6px 4px" : "6px 4px 6px 12px", alignItems: right ? "flex-end" : "flex-start", textAlign: right ? "right" : "left" }}>
         {/* The team's shade as a thin bar on the outer edge. */}
-        {!filled && <span aria-hidden style={{ position: "absolute", top: 0, bottom: 0, [right ? "right" : "left"]: 0, width: 3, background: color, boxShadow: teamOutline(color) }} />}
+        <span aria-hidden style={{ position: "absolute", top: 0, bottom: 0, [right ? "right" : "left"]: 0, width: 3, background: color, boxShadow: teamOutline(color) }} />
         {players.map(([pk, hk]) => {
           const stk = `(${strokes(hk, s)})`;
           const f = fitName(match[pk], sideW ? sideW - textWidth(stk, 13, 400) - 5 : 0, NAME, weight);
-          const sk = <span style={{ color: sub, opacity: filled ? 0.85 : 1, fontSize: 13, fontWeight: 400, whiteSpace: "nowrap", flexShrink: 0 }}>{stk}</span>;
+          const sk = <span style={{ color: sub, fontSize: 13, fontWeight: 400, whiteSpace: "nowrap", flexShrink: 0 }}>{stk}</span>;
           const nm = <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{f.text}</span>;
           return (
             <div key={pk} style={{ display: "flex", alignItems: "baseline", gap: 5, maxWidth: "100%", minWidth: 0, fontSize: NAME, lineHeight: "20px", fontWeight: weight, color: ink }}>
@@ -146,12 +145,18 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
     return { big, small: `Thru ${st.holesPlayed}` };
   })();
   const block = leader === "A" ? sides.teamAColor : leader === "B" ? sides.teamBColor : null;
-  const blockInk = block ? onTeam(block) : TEXT;
+  const tie = level ? tieBlend(sides.teamAColor, sides.teamBColor) : null;
+  const blockInk = block ? onTeam(block) : tie ? tie.text : TEXT;
+  const gid = useId().replace(/:/g, "");
   // The arrow block: a pointed shape in the leader's shade, outlined for black.
-  const arrowShape = block && (
+  // Level: pointed at both ends, the two shades blended across it.
+  const arrowShape = (block || tie) && (
     <svg aria-hidden width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: "absolute", inset: 0 }}>
-      <polygon points={leader === "A" ? `${ARROW},0 100,0 100,100 ${ARROW},100 0,50` : `0,0 ${100 - ARROW},0 100,50 ${100 - ARROW},100 0,100`}
-        fill={block} stroke={teamOutline(block) !== "none" ? "#7F8B84" : "none"} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      {tie && <defs><linearGradient id={gid} x1="0" y1="0" x2="1" y2="0">
+        <stop offset={tie.s0} stopColor={sides.teamAColor} /><stop offset={tie.s1} stopColor={sides.teamBColor} />
+      </linearGradient></defs>}
+      <polygon points={tie ? `${ARROW},0 ${100 - ARROW},0 100,50 ${100 - ARROW},100 ${ARROW},100 0,50` : leader === "A" ? `${ARROW},0 100,0 100,100 ${ARROW},100 0,50` : `0,0 ${100 - ARROW},0 100,50 ${100 - ARROW},100 0,100`}
+        fill={tie ? `url(#${gid})` : block} stroke={(tie ? tie.outline : teamOutline(block) !== "none") ? "#7F8B84" : "none"} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 
@@ -161,10 +166,10 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
       aria-label={`${match.player1a || "TBD"}${match.player1b ? ` and ${match.player1b}` : ""} versus ${match.player2a || "TBD"}${match.player2b ? ` and ${match.player2b}` : ""}${leader ? `, ${leader === "A" ? "left" : "right"} side leads` : ""}`}
       style={{ display: "flex", alignItems: "stretch", minHeight: 54, cursor: canEdit ? "pointer" : "default", borderBottom: divider ? "1px solid var(--divider)" : "none", animation: flash ? "flash 1.2s ease-out" : "none" }}>
       {side("A")}
-      <div style={{ position: "relative", width: CENTER, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", lineHeight: 1.1, padding: leader === "A" ? "4px 0 4px 8px" : leader === "B" ? "4px 8px 4px 0" : "4px 0" }}>
+      <div style={{ position: "relative", width: CENTER, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", lineHeight: 1.1, padding: tie ? "4px 6px" : leader === "A" ? "4px 0 4px 8px" : leader === "B" ? "4px 8px 4px 0" : "4px 0" }}>
         {arrowShape}
-        <span key={c.big} style={{ position: "relative", fontSize: c.word || c.quiet ? 16 : 19, fontWeight: c.quiet ? 500 : 700, color: block ? blockInk : TEXT, whiteSpace: "nowrap", animation: live || final ? "pop .45s ease-out" : "none" }}>{c.big}</span>
-        {c.small && <span style={{ position: "relative", fontSize: 12, color: block ? blockInk : c.warn ? "var(--warn)" : MUTED, fontWeight: c.warn ? 600 : 400, marginTop: 2, lineHeight: 1.15 }}>{c.small}</span>}
+        <span key={c.big} style={{ position: "relative", fontSize: c.word || c.quiet ? 16 : 19, fontWeight: c.quiet ? 500 : 700, color: blockInk, whiteSpace: "nowrap", animation: live || final ? "pop .45s ease-out" : "none" }}>{c.big}</span>
+        {c.small && <span style={{ position: "relative", fontSize: 12, color: block || tie ? blockInk : MUTED, fontWeight: c.warn ? 600 : 400, marginTop: 2, lineHeight: 1.15 }}>{c.small}</span>}
       </div>
       {side("B")}
     </div>
