@@ -20,7 +20,7 @@ import { CONTEST_LABEL, contestKey, contestsOnHole, fmtFeet } from "../utils/con
 import Icon, { DormieMark } from "../components/Icon";
 import CopyField from "../components/CopyField";
 import ScoreShape from "../components/ScoreShape";
-import MatchRow, { shortName, clockTime, fmtStrokes, Swatch, HoleStrip } from "../components/MatchRow";
+import MatchRow, { shortName, clockTime, fmtStrokes, Swatch, HoleStrip, FitName } from "../components/MatchRow";
 import { countLive, leaderGaps, rankPlayers } from "../utils/board";
 import { bestBallWording } from "../utils/labels";
 import ReportProblem from "../components/ReportProblem";
@@ -2172,7 +2172,7 @@ export default function CupView({ user }) {
                                     <div style={{display:"flex",alignItems:"center",gap:6,minWidth:0}}>
                                       <span style={{width:4,alignSelf:"stretch",minHeight:28,borderRadius:2,background:teamFillOf(row.team),boxShadow:teamOutline(teamFillOf(row.team),theme),flexShrink:0}}/>
                                       <div style={{minWidth:0}}>
-                                        <div style={{fontSize:14,fontWeight:500,color:TEXT,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{row.name}</div>
+                                        <FitName name={row.name} width={holes.length?84:140} style={{color:TEXT}}/>
                                         <div style={{fontSize:12,color:MUTED}}>{row.final||row.holesPlayed>=18?"F":`Thru ${row.holesPlayed}`}{multiRound?` · R${row.roundIdx+1}`:""}</div>
                                       </div>
                                     </div>

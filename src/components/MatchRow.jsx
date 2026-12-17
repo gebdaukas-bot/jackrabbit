@@ -58,6 +58,14 @@ export function fitName(name, avail, size = 15, weight = 400, family) {
   return { text: short, size };
 }
 
+// A name fitted to `width` px by the same rule as the board's rows (full name,
+// "J. Novak", the first half of a double last name, then "..."), for places
+// with a fixed width such as the scorecards.
+export function FitName({ name, width, size = 14, weight = 500, style }) {
+  const f = fitName(name, width, size, weight);
+  return <div title={name} style={{ width, fontSize: size, fontWeight: weight, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...style }}>{f.text}</div>;
+}
+
 // One match row (Blend), edge to edge: the A side left, the B side right, a thin
 // team bar on each outer edge and a 76px center block. A leader, live or final:
 // the score and "Thru 9" or "Final" in an arrow block in their shade, pointing at
@@ -105,8 +113,9 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
   const winner = st.state === "complete" ? st.leader : null;
   const leader = live ? st.leader : winner;
   const level = (live && !st.leader) || st.state === "halved";
-  // Each side: 12px from the edge, 4px gap to the center, less the bar.
-  const sideW = rowW ? (rowW - CENTER) / 2 - 12 - 6 : 0;
+  // Each side: 12px from the edge and only 2px from the center column, so the
+  // space beside the center goes to the names ("M. O'Shaughnessy" fits at 390).
+  const sideW = rowW ? (rowW - CENTER) / 2 - 12 - 2 : 0;
 
   const side = s => {
     const color = s === "A" ? sides.teamAColor : sides.teamBColor;
@@ -118,16 +127,16 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
     const players = s === "A" ? [["player1a", "hcp1a"], ...(isSingles ? [] : [["player1b", "hcp1b"]])] : [["player2a", "hcp2a"], ...(isSingles ? [] : [["player2b", "hcp2b"]])];
     return (
       <div style={{ position: "relative", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 2,
-        padding: right ? "6px 12px 6px 4px" : "6px 4px 6px 12px", alignItems: right ? "flex-end" : "flex-start", textAlign: right ? "right" : "left" }}>
+        padding: right ? "6px 12px 6px 2px" : "6px 2px 6px 12px", alignItems: right ? "flex-end" : "flex-start", textAlign: right ? "right" : "left" }}>
         {/* The team's shade as a thin bar on the outer edge. */}
         {!won && <span aria-hidden style={{ position: "absolute", top: 0, bottom: 0, [right ? "right" : "left"]: 0, width: 3, background: color, boxShadow: teamOutline(color) }} />}
         {players.map(([pk, hk]) => {
           const stk = `(${strokes(hk, s)})`;
-          const f = fitName(match[pk], sideW ? sideW - textWidth(stk, 13, 400) - 5 : 0, NAME, weight);
+          const f = fitName(match[pk], sideW ? sideW - textWidth(stk, 13, 400) - 4.5 : 0, NAME, weight);
           const sk = <span style={{ color: sub, fontSize: 13, fontWeight: 400, whiteSpace: "nowrap", flexShrink: 0 }}>{stk}</span>;
           const nm = <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{f.text}</span>;
           return (
-            <div key={pk} style={{ display: "flex", alignItems: "baseline", gap: 5, maxWidth: "100%", minWidth: 0, fontSize: NAME, lineHeight: "20px", fontWeight: weight, color: ink }}>
+            <div key={pk} style={{ display: "flex", alignItems: "baseline", gap: 4, maxWidth: "100%", minWidth: 0, fontSize: NAME, lineHeight: "20px", fontWeight: weight, color: ink }}>
               {right ? <>{sk}{nm}</> : <>{nm}{sk}</>}
             </div>
           );
