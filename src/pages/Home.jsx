@@ -145,7 +145,7 @@ export default function Home({ user }) {
           <div style={{ display: "flex", gap: 8 }}>
             <input value={joinCode} onChange={e => setJoinCode(e.target.value.toUpperCase())} onKeyDown={e => e.key === "Enter" && handleJoin()}
               placeholder="Invite code" maxLength={8} aria-label="Invite code"
-              style={{ flex: 1, minWidth: 0, minHeight: 44, padding: "0 12px", background: "var(--stepper)", border: "none", borderRadius:2, color: TEXT, fontSize: 16, outline: "none" }} />
+              style={{ flex: 1, minWidth: 0, minHeight: 44, padding: "0 12px", background: "var(--bg)", border: "1px solid var(--divider)", borderRadius:2, color: TEXT, fontSize: 16, outline: "none" }} />
             <button onClick={handleJoin} disabled={joining} style={{ minHeight: 44, padding: "0 16px", background: "var(--primary)", border: "none", borderRadius:2, color: "var(--on-primary)", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
               {joining ? "…" : "Join"}
             </button>
@@ -175,8 +175,8 @@ export default function Home({ user }) {
                         <div style={{ background: CARD, borderRadius:2, padding: 12, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                           <div style={{ fontSize: 14, color: TEXT, fontWeight: 600 }}>Remove “{cup.name}” from your list?</div>
                           <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                            <button onClick={() => setConfirmDelete(null)} style={{ minHeight: 40, padding: "0 12px", background: "var(--stepper)", border: "none", borderRadius:2, color: TEXT, fontSize: 14, cursor: "pointer" }}>Cancel</button>
-                            <button onClick={() => handleDelete(cup.id)} style={{ minHeight: 40, padding: "0 12px", background: "var(--danger)", border: "none", borderRadius:2, color: "var(--on-danger)", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>Remove</button>
+                            <button onClick={() => setConfirmDelete(null)} style={{ minHeight: 40, padding: "0 12px", background: "none", border: "1px solid var(--divider)", border: "none", borderRadius:2, color: TEXT, fontSize: 14, cursor: "pointer" }}>Cancel</button>
+                            <button onClick={() => handleDelete(cup.id)} style={{ minHeight: 40, padding: "0 12px", background:"var(--danger-fill)", border: "none", borderRadius:2, color: "var(--on-danger)", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>Remove</button>
                           </div>
                         </div>
                       ) : (
@@ -206,7 +206,7 @@ export default function Home({ user }) {
               <div style={{ color: TEXT, marginBottom: 10 }}>Delete your Dormie account? Your cup list goes away; scores in shared cups stay for your group.</div>
               <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
                 <button onClick={() => { setConfirmDeleteAccount(false); setAccountError(""); }} style={{ minHeight: 40, padding: "0 12px", background: "none", border: `1px solid ${BORDER}`, borderRadius:2, color: MUTED, fontSize: 12, cursor: "pointer" }}>Cancel</button>
-                <button onClick={handleDeleteAccount} style={{ minHeight: 40, padding: "0 12px", background: "var(--danger)", border: "none", borderRadius:2, color: "var(--on-danger)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Delete account</button>
+                <button onClick={handleDeleteAccount} style={{ minHeight: 40, padding: "0 12px", background:"var(--danger-fill)", border: "none", borderRadius:2, color: "var(--on-danger)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Delete account</button>
               </div>
               {accountError && <div style={{ color: "var(--danger)", marginTop: 10 }}>{accountError}</div>}
             </div>

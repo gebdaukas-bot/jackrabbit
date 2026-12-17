@@ -8,6 +8,7 @@ import Login from "./Login";
 import { isNative } from "../firebase";
 import { copyText } from "../components/CopyField";
 
+import Icon from "../components/Icon";
 const APP_STORE = "https://apps.apple.com/app/id6828221822";
 // iPhone or iPad Safari (iPadOS reports itself as a Mac with touch).
 const onIOSWeb = () => !isNative && typeof navigator !== "undefined" &&
@@ -53,7 +54,7 @@ export default function JoinPage({ user }) {
         )}
         {status === "error" && (
           <>
-            <div style={{ fontSize:32, marginBottom:12 }}>⚠️</div>
+            <div style={{ marginBottom:12, color:"var(--warn)" }}><Icon name="warn" size={32} /></div>
             <div style={{ fontSize:14, color:"var(--danger)", marginBottom:20 }}>{error}</div>
             <button onClick={()=>nav("/")} style={{ padding:"10px 24px", background:"var(--primary)", border:"none", borderRadius:2, color:"var(--on-primary)", fontWeight:700, fontSize:14, cursor:"pointer" }}>
               Go Home
@@ -89,7 +90,7 @@ function GetTheApp({ code, onBrowser }) {
             <button onClick={async () => { if (await copyText(code)) { setCopied(true); setTimeout(() => setCopied(false), 1800); } }}
               style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", background: "rgba(255,255,255,0.07)", border: `1px solid ${copied ? "var(--accent)" : "rgba(255,255,255,0.12)"}`, borderRadius:2, cursor: "pointer" }}>
               <span style={{ fontSize: 24, fontWeight:700, color: "var(--accent)" }}>{code}</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: copied ? "var(--accent)" : "var(--muted)" }}>{copied ? "Copied ✓" : "Copy code"}</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: copied ? "var(--accent)" : "var(--muted)" }}>{copied ? "Copied" : "Copy code"}</span>
             </button>
           </div>
         )}

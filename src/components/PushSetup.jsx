@@ -7,7 +7,7 @@ import { enablePushEverywhere, declinePushEverywhere } from "../utils/push";
 const SAMPLES = [
   { title: "Team Blue secured a point", body: "Henry & Geb beat Spencer & Hunter 4&3" },
   { title: "End of Day 1", body: "Blue 4.5 · Red 3.5" },
-  { title: "🎯 Closest to the pin on 6", body: "Cy Cole takes the lead at 6′ 1″" },
+  { title: "Closest to the pin on 6", body: "Cy Cole takes the lead at 6′ 1″" },
 ];
 
 // Shown once after signing in in the iOS app, while iOS would still show its
@@ -62,7 +62,7 @@ export default function PushSetup({ uid, onDone }) {
           style={{ width: "100%", marginTop: 8, padding: 14, background: "none", border: "none", color: "var(--muted)", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
           Not now
         </button>
-        <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>You can change this for each cup with the 🔔 at the top.</div>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>You can change this for each cup from its menu at the top.</div>
       </div>
     </div>
   );

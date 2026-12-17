@@ -289,6 +289,6 @@ function clinchTarget(r, rows, left, leftVs) {
 export function sentenceLabel(s) {
   return String(s || "")
     .replace(/\bWIN\b/g, "wins").replace(/\bUP\b/g, "up")
-    .replace(/\bALL SQUARE\b/g, "All square").replace(/\bHALVED\b/g, "Halved").replace(/\bPLAYOFF\b/g, "Playoff")
+    .replace(/\bALL SQUARE\b/g, "Tied").replace(/\bHALVED\b/g, "Halved").replace(/\bPLAYOFF\b/g, "Playoff")
     .replace(/\bNot Started\b/g, "Not started").replace(/\bMissing Score\b/g, "Missing score");
 }

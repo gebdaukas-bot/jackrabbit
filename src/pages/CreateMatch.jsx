@@ -9,6 +9,7 @@ import LiveBackground from "../components/LiveBackground";
 import CourseSearch from "../components/CourseSearch";
 import { courseFromTee } from "../utils/courseLookup";
 
+import Icon from "../components/Icon";
 const DEFAULT_PAR = [4,4,3,4,5,4,3,4,4, 4,3,4,5,3,4,4,5,4];
 const DEFAULT_HCP = [1,3,17,9,5,13,15,7,11, 2,18,8,4,16,12,6,14,10];
 const fmtHcp = v => v < 0 ? `+${Math.abs(v)}` : `${v}`;
@@ -306,7 +307,7 @@ export default function CreateMatch({ user }) {
                 <input type="checkbox" checked={allowExtraHoles} onChange={e => setAllowExtraHoles(e.target.checked)} style={{ width:18, height:18, accentColor:"var(--accent)" }}/>
                 <div>
                   <div style={{ fontSize:14, fontWeight:700, color:TEXT }}>Play extra holes if tied</div>
-                  <div style={{ fontSize:12, color:MUTED, marginTop:2 }}>If all square through 18, go to sudden death instead of halving the match</div>
+                  <div style={{ fontSize:12, color:MUTED, marginTop:2 }}>If tied through 18, go to sudden death instead of halving the match</div>
                 </div>
               </label>
             )}
@@ -445,7 +446,7 @@ export default function CreateMatch({ user }) {
 
             {/* Scan button */}
             <label style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"14px", background:scanned?"color-mix(in srgb, var(--accent) 18%, transparent)":CARD2, border:`1px solid ${scanned?"var(--live)":BORDER}`, borderRadius:2, cursor:scanned||scanning?"default":"pointer", color:scanned?"var(--live)":scanning?MUTED:TEXT, fontWeight:700, fontSize:14 }}>
-              {scanning ? "Scanning…" : scanned ? "✓ Course Imported" : "📷 Scan Scorecard"}
+              {scanning ? "Scanning…" : <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}><Icon name={scanned ? "check" : "camera"} size={16} />{scanned ? "Course imported" : "Scan scorecard"}</span>}
               <input type="file" accept="image/*" style={{ display:"none" }} disabled={scanning||scanned}
                 onChange={e => handleScan(e.target.files?.[0])}/>
             </label>

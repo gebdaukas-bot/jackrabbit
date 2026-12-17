@@ -142,8 +142,8 @@ export default function Login() {
   });
 
   const inputStyle = {
-    width: "100%", minHeight: 48, padding: "0 14px", background: "var(--stepper)",
-    border: "none", borderRadius:2, color: "var(--text)",
+    width: "100%", minHeight: 48, padding: "0 14px", background: "var(--bg)",
+    border: "1px solid var(--divider)", borderRadius:2, color: "var(--text)",
     fontSize: 16, outline: "none", boxSizing: "border-box", marginBottom: 10,
   };
 
@@ -193,7 +193,7 @@ export default function Login() {
 
           {/* Google */}
           {mode === "google" && (
-            <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", minHeight:52, display:"flex", alignItems:"center", justifyContent:"center", gap:12, padding:"0 16px", background:"var(--stepper)", border:"none", borderRadius:2, color:"var(--text)", fontSize:16, fontWeight:700, cursor:loading?"wait":"pointer" }}>
+            <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", minHeight:52, display:"flex", alignItems:"center", justifyContent:"center", gap:12, padding:"0 16px", background:"none", border:"1px solid var(--text)", borderRadius:2, color:"var(--text)", fontSize:16, fontWeight:700, cursor:loading?"wait":"pointer" }}>
               {loading ? (
                 <div style={{ width:20, height:20, border:"2px solid var(--divider)", borderTop:`2px solid var(--accent)`, borderRadius:"50%", animation:"cardFloat 0.8s linear infinite" }}/>
               ) : (

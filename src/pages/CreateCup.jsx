@@ -10,6 +10,7 @@ import CourseSearch from "../components/CourseSearch";
 import { isWarmup } from "../components/Warmup";
 import { courseFromTee } from "../utils/courseLookup";
 
+import Icon from "../components/Icon";
 const FORMATS   = ["2v2 Best Ball", "Singles", "Scramble", "Shamble"];
 const DEFAULT_PAR = [4,4,3,4,5,4,3,4,4, 4,3,4,5,3,4,4,5,4];
 const DEFAULT_HCP = [1,3,17,9,5,13,15,7,11, 2,18,8,4,16,12,6,14,10];
@@ -456,7 +457,7 @@ function Step4({ data, setData, prevCourses }) {
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
         <div style={{ fontSize:12, color:MUTED }}>par and handicap index for <strong style={{ color:TEXT }}>{day.label}</strong></div>
         <label style={{ display:"flex", alignItems:"center", gap:5, fontSize:12, fontWeight:700, color:scanning?MUTED:"var(--accent)", cursor:scanning?"wait":"pointer", flexShrink:0, marginLeft:10 }}>
-          {scanning ? "Scanning..." : "📷 Scan"}
+          {scanning ? "Scanning…" : <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}><Icon name="camera" size={16} />Scan</span>}
           <input type="file" accept="image/*" style={{ display:"none" }} disabled={scanning}
             onChange={e => handleScan(e.target.files?.[0])}/>
         </label>
@@ -777,7 +778,7 @@ function Step6({ data, setData }) {
             return (
               <button key={name} onClick={()=>toggleAdmin(name)} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px", background:checked?`color-mix(in srgb, var(--accent) 9%, transparent)`:CARD2, border:`1px solid ${checked?"var(--accent)":BORDER}`, borderRadius:2, cursor:"pointer", textAlign:"left" }}>
                 <div style={{ width:18, height:18, borderRadius:2, border:`2px solid ${checked?"var(--accent)":BORDER}`, background:checked?"var(--primary)":"none", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                  {checked&&<span style={{ fontSize:12, color:"#000", fontWeight:700, lineHeight:1 }}>✓</span>}
+                  {checked&&<span style={{ color:"#fff", display:"flex" }}><Icon name="check" size={12} strokeWidth={3} /></span>}
                 </div>
                 <span style={{ fontSize:14, color:TEXT, fontWeight:600 }}>{name}</span>
               </button>
@@ -801,7 +802,7 @@ function StepType({ onPick }) {
 
       <button onClick={() => onPick("cup")}
         style={{ display:"flex", alignItems:"center", gap:16, width:"100%", padding:"18px 16px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, cursor:"pointer", textAlign:"left" }}>
-        <div style={{ fontSize:32, lineHeight:1, flexShrink:0 }}>🏆</div>
+        <div style={{ lineHeight:1, flexShrink:0, color:"var(--accent)" }}><Icon name="trophy" size={30} /></div>
         <div>
           <div style={{ fontSize:16, fontWeight:700, color:TEXT, marginBottom:3 }}>Ryder Cup</div>
           <div style={{ fontSize:12, color:MUTED, lineHeight:1.4 }}>Multi-day team event with rosters, pairings, and a full scoreboard</div>
@@ -810,7 +811,7 @@ function StepType({ onPick }) {
 
       <button onClick={() => onPick("match")}
         style={{ display:"flex", alignItems:"center", gap:16, width:"100%", padding:"18px 16px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, cursor:"pointer", textAlign:"left" }}>
-        <div style={{ fontSize:32, lineHeight:1, flexShrink:0 }}>⚡</div>
+        <div style={{ lineHeight:1, flexShrink:0, color:"var(--accent)" }}><Icon name="bolt" size={30} /></div>
         <div>
           <div style={{ fontSize:16, fontWeight:700, color:TEXT, marginBottom:3 }}>Live Match</div>
           <div style={{ fontSize:12, color:MUTED, lineHeight:1.4 }}>A single 1v1 or 2v2 match — pick players, set the course, start scoring</div>

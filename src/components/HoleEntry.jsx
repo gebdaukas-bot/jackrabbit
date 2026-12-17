@@ -11,6 +11,7 @@ import HcpModal from "./HcpModal";
 import HoleToast from "./HoleToast";
 import { holeSummary } from "../utils/holeSummary";
 
+import Icon from "./Icon";
 export default function HoleEntry({ match, isSingles, course, cup, onSave, onClose, onHoleConfirmed }) {
   const { BG, CARD, CARD2, BORDER, TEXT, MUTED, theme } = useTheme();
   const { teamAColor, teamAColorDisp, teamAShort, teamAName, teamBColor, teamBColorDisp, teamBShort, teamBName } = cup;
@@ -177,19 +178,19 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
           <div role="dialog" aria-label="End match early" style={{ background: CARD, borderRadius:2, padding: 20, maxWidth: 340, width: "100%", textAlign: "center" }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, marginBottom: 8 }}>End match early?</div>
             <div style={{ fontSize: 14, color: TEXT, marginBottom: 4 }}>
-              {cur.state === "pending" ? "The match is all square, so it will be halved." :
+              {cur.state === "pending" ? "The match is tied, so it will be halved." :
                cur.leader ? `${cur.leader === "A" ? nameA : nameB} lead ${cur.up} up after ${cur.holesPlayed} holes.` :
-               `All square after ${cur.holesPlayed} holes, so it will be halved.`}
+               `Tied after ${cur.holesPlayed} holes, so it will be halved.`}
             </div>
             <div style={{ fontSize: 13, color: MUTED, marginBottom: 16 }}>The holes left are recorded as halved.</div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setShowEndEarly(false)} style={{ flex: 1, minHeight: 44, background: "var(--stepper)", border: "none", borderRadius:2, color: TEXT, fontSize: 15, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
+              <button onClick={() => setShowEndEarly(false)} style={{ flex: 1, minHeight: 44, background: "none", border: "1px solid var(--divider)", borderRadius:2, color: TEXT, fontSize: 15, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
               <button onClick={() => {
                 const ns = [...match.scores];
                 for (const i of playHoles) { if (ns[i] === null || ns[i] === undefined) ns[i] = "H"; }
                 onSave({ ...match, scores: ns });
                 setShowEndEarly(false); onClose();
-              }} style={{ flex: 1, minHeight: 44, background: "var(--danger)", border: "none", borderRadius:2, color: "var(--on-danger)", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>End match</button>
+              }} style={{ flex: 1, minHeight: 44, background:"var(--danger-fill)", border: "none", borderRadius:2, color: "var(--on-danger)", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>End match</button>
             </div>
           </div>
         </div>
@@ -234,7 +235,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
                 style={{ position: "relative", height: 34, padding: 0, borderRadius: 2, cursor: "pointer", fontSize: 14, fontWeight: 500,
                   background: fill, color: r === "A" || r === "B" ? contrastText(fill) : TEXT,
                   border: "none", boxShadow: [r == null ? null : r === "A" || r === "B" ? teamOutline(fill, theme) : null, isAct ? "inset 0 0 0 2px var(--text)" : null].filter(x => x && x !== "none").join(", ") || "none" }}>
-                {i + 1}{flag && <span aria-label="disputed" style={{ position: "absolute", top: 1, right: 3, fontSize: 9 }}>🚩</span>}
+                {i + 1}{flag && <span aria-label="disputed" style={{ position: "absolute", top: 2, right: 2, color: "var(--warn)", display: "flex" }}><Icon name="flag" size={10} strokeWidth={2.5} /></span>}
               </button>
             );
           })}
@@ -287,7 +288,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
         return (
           <div style={{ marginBottom: 8, background: CARD, borderRadius:2, padding: 12 }}>
             <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, marginBottom: 2 }}>Playoff · hole {extraNum}</div>
-            <div style={{ fontSize: 13, color: MUTED, marginBottom: 10 }}>All square through {totalHoles}: sudden death, replaying hole 1 (par {pPar})</div>
+            <div style={{ fontSize: 13, color: MUTED, marginBottom: 10 }}>Tied through {totalHoles}: sudden death, replaying hole 1 (par {pPar})</div>
             <div style={{ display: "flex", gap: 12, marginBottom: 10 }}>
               <ScoreInput label={match.player1a} hcp={hcpA} value={extraGross.a} onChange={v => setExtraGross(x => ({ ...x, a: v }))} color={teamAColor} par={pPar} />
               <ScoreInput label={match.player2a} hcp={hcpB} value={extraGross.b} onChange={v => setExtraGross(x => ({ ...x, b: v }))} color={teamBColor} par={pPar} />

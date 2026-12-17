@@ -219,11 +219,11 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
             <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, marginBottom: 8 }}>End both matches early?</div>
             <div style={{ fontSize: 13, color: MUTED, marginBottom: 16 }}>The holes left are recorded as halved in both matches.</div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setShowEndEarly(false)} style={{ flex: 1, minHeight: 44, background: "var(--stepper)", border: "none", borderRadius:2, color: TEXT, fontSize: 15, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
+              <button onClick={() => setShowEndEarly(false)} style={{ flex: 1, minHeight: 44, background: "none", border: "1px solid var(--divider)", borderRadius:2, color: TEXT, fontSize: 15, fontWeight: 600, cursor: "pointer" }}>Cancel</button>
               <button onClick={() => {
                 matches.forEach((m, mi) => { const ns = [...m.scores]; for (const i of groupPlayHoles) { if (ns[i] === null || ns[i] === undefined) ns[i] = "H"; } save(mi, { ...m, scores: ns }); });
                 setShowEndEarly(false); onClose();
-              }} style={{ flex: 1, minHeight: 44, background: "var(--danger)", border: "none", borderRadius:2, color: "var(--on-danger)", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>End matches</button>
+              }} style={{ flex: 1, minHeight: 44, background:"var(--danger-fill)", border: "none", borderRadius:2, color: "var(--on-danger)", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>End matches</button>
             </div>
           </div>
         </div>

@@ -3,10 +3,12 @@ import { useTheme } from "../context/ThemeContext";
 import { contrastText } from "../utils/color";
 import { sentenceLabel } from "../utils/scoring";
 import { teamInk } from "../utils/teams";
+import ScoreShape from "./ScoreShape";
 
+import Icon from "./Icon";
 // Full hole-by-hole scorecard for a single match: PAR + YARDAGE header rows,
 // one row per player with birdie/par/bogey-styled gross scores plus OUT/IN/TOT
-// subtotals, and a SCORE row showing the match standing after every hole: AS, or
+// subtotals, and a Score row showing the match standing after every hole: Tied, or
 // an arrow pointing at whoever's ahead with how many up. Shared by the in-app BOARD tab and the
 // no-login view-only page so they can't drift out of sync with each other.
 export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAColor, teamBColor, longLabel, sublabel, statusColor, meta }) {
@@ -19,24 +21,14 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
   const extraCount = match.extra?.length || 0;
   const startHole = match.startHole || 0;
 
-  // Scores are tiered by shape as well as color, so over-par holes don't all
-  // shout: par plain, bogey a soft tint, double or worse a solid red box,
-  // birdie a circle, eagle a double circle.
-  const scoreStyle = (gross, par) => {
-    if (gross === null || gross === undefined) return { val: "·", color: "var(--faint)", bg: "transparent", border: "none", radius: 2 };
-    const d = gross - par;
-    if (d <= -2) return { val: gross, color: "var(--accent)", bg: "transparent", border: "3px double var(--accent)", radius: "50%", bold: true };
-    if (d === -1) return { val: gross, color: "var(--live)", bg: "transparent", border: "1.5px solid var(--live)", radius: "50%", bold: true };
-    if (d === 0) return { val: gross, color: "var(--text)", bg: "transparent", border: "none", radius: 2 };
-    if (d === 1) return { val: gross, color: "var(--bogey-ink)", bg: "var(--bogey-bg)", border: "none", radius: 3 };
-    return { val: gross, color: "#fff", bg: "var(--double-bg)", border: "none", radius: 3, bold: true };
-  };
+  // Each gross score in the shared score shapes, scaled down (see ScoreShape).
+  const scoreStyle = (gross, par) => ({ shape: true, gross, par });
   const totalStyle = (val) => ({ val: val ?? "—", color: val != null ? "var(--strong)" : "var(--muted)", bg: "transparent", border: "none", radius: 2, bold: true });
 
-  // The match standing after a hole: "AS" when level, otherwise an arrow pointing
+  // The match standing after a hole: "Tied" when level, otherwise an arrow pointing
   // at the side that's ahead (side A's rows are above the SCORE row) with how many up.
   const standingCell = (lead) => {
-    if (lead === 0) return <div style={{ fontSize: 12, fontWeight:700, color: "var(--muted-b)" }}>AS</div>;
+    if (lead === 0) return <div style={{ fontSize: 12, fontWeight: 500, color: "var(--muted)" }}>Tied</div>;
     const isA = lead > 0, num = Math.abs(lead);
     const col = isA ? teamAColor : teamBColor;
     return (
@@ -151,7 +143,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
               {cols.map((col, i) => (
                 <td key={i} style={{ textAlign: "center", padding: "5px 4px", fontSize: 12, color: col.type === "hole" && col.hi >= 18 ? "var(--accent)" : col.type !== "hole" ? "var(--text-b)" : "var(--muted2)", minWidth: col.type === "hole" ? 34 : 38, borderLeft: divider(col), fontWeight: col.type !== "hole" || col.hi === 0 ? "800" : "400" }}>
                   {colHeader(col)}
-                  {col.type === "hole" && col.hi < 18 && (match.disputes || []).includes(col.hi) ? <span style={{ color: "var(--danger)", fontSize: 12, marginLeft: 1 }}>🚩</span> : null}
+                  {col.type === "hole" && col.hi < 18 && (match.disputes || []).includes(col.hi) ? <span style={{ color: "var(--danger)", fontSize: 12, marginLeft: 1, display: "inline-flex", verticalAlign: "-2px" }}><Icon name="flag" size={12} /></span> : null}
                 </td>
               ))}
             </tr>
@@ -184,6 +176,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
                         {isScoreRow ? (
                           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 30 }}>{cell}</div>
                         ) : (
+                          cell.shape ? <div style={{ display: "flex", justifyContent: "center" }}><ScoreShape gross={cell.gross} par={cell.par} size={24} fontSize={13} weight={500} /></div> :
                           <div style={{ width: 24, height: 24, boxSizing: "border-box", background: cell.bg, border: cell.border, borderRadius: cell.radius, display: "flex", alignItems: "center", justifyContent: "center", fontSize: cell.bold ? 12 : 12, fontWeight: cell.bold ? 900 : 700, color: cell.color, margin: "0 auto" }}>{cell.val}</div>
                         )}
                       </td>

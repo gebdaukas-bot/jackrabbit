@@ -10,6 +10,7 @@ import LiveBackground from "../components/LiveBackground";
 import HoleByHoleTable from "../components/HoleByHoleTable";
 import { courseLabel } from "../utils/courses";
 
+import Icon from "../components/Icon";
 // Read-only spectator view for a standalone 1v1/2v2 match — no login, no join,
 // no scoring. Just the live status, for sharing with people who only want to watch.
 export default function WatchPage() {
@@ -52,7 +53,7 @@ export default function WatchPage() {
       <div style={{ minHeight: "var(--page-h)", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, color: TEXT }}>
         <LiveBackground/>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 32, marginBottom: 12 }}>⚠️</div>
+          <div style={{ marginBottom: 12, color: "var(--warn)" }}><Icon name="warn" size={32} /></div>
           <div style={{ fontSize: 14, color: MUTED }}>This match link isn't valid, or the match was removed.</div>
         </div>
       </div>
@@ -89,11 +90,11 @@ export default function WatchPage() {
           </div>
           <div style={{ background: "var(--panel-c)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 14px", flexShrink: 0, minWidth: 100 }}>
             {st.state === "pending" && <div style={{ fontSize: 12, color: "var(--muted)" }}>Not started</div>}
-            {st.state === "live" && <><div style={{ fontSize: 12, color: "var(--muted)" }}>Thru {st.holesPlayed}</div><div style={{ fontSize: 24, fontWeight:700 }}>{!st.leader ? "AS" : `${st.up}UP`}</div></>}
+            {st.state === "live" && <><div style={{ fontSize: 12, color: "var(--muted)" }}>Thru {st.holesPlayed}</div><div style={{ fontSize: 24, fontWeight:700 }}>{!st.leader ? "Tied" : `${st.up} up`}</div></>}
             {st.state === "extra" && <><div style={{ fontSize: 12, color: "var(--accent)" }}>Playoff</div><div style={{ fontSize: 14, fontWeight:700 }}>{st.sublabel}</div></>}
             {st.state === "halved" && <div style={{ fontSize: 12, fontWeight:700, color: "var(--muted-b)" }}>Halved</div>}
             {st.state === "complete" && <><div style={{ fontSize: 12, color: "var(--accent)", fontWeight: 700 }}>Final</div><div style={{ fontSize: 16, fontWeight:700 }}>{st.sublabel}</div></>}
-            {st.state === "gap" && <div style={{ fontSize: 12, color: "var(--warn)" }}>⚠ Missing</div>}
+            {st.state === "gap" && <div style={{ fontSize: 12, color: "var(--warn)" }}>Missing</div>}
           </div>
           <div style={{ flex: 1, background: sides.teamBColor, padding: "12px 14px", minWidth: 0, textAlign: "right" }}>
             <div style={{ fontSize: 12, fontWeight:700, color: `${contrastText(sides.teamBColor)}cc` }}>{sides.teamBName}</div>

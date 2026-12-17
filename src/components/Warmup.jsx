@@ -113,7 +113,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
       <div style={{ background: CARD, borderBottom: `1px solid ${BORDER}`, padding: "10px 12px", position: "sticky", top: 0, zIndex: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
           <button onClick={onClose} style={{ background: "none", border: `1px solid ${BORDER}`, borderRadius:2, color: "var(--muted2)", padding: "5px 10px", cursor: "pointer", fontSize: 12 }}>← Back</button>
-          <div style={{ fontSize: 12, color: "var(--accent)", fontWeight:700 }}>WARMUP{group.teeTime ? ` · ${group.teeTime}` : ""}</div>
+          <div style={{ fontSize: 12, color: "var(--accent)", fontWeight:600 }}>Warmup{group.teeTime ? ` · ${group.teeTime}` : ""}</div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}>
           {players.map(n => {
@@ -153,7 +153,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
 
         <button onClick={save} disabled={saving}
           style={{ width: "100%", padding: "15px", background: "var(--primary)", border: "none", borderRadius:2, color:"var(--on-primary)", fontWeight:700, fontSize: 16, cursor: "pointer", marginBottom: 20, opacity: saving ? 0.6 : 1 }}>
-          {saving ? "Saving…" : hole < 17 ? `SAVE HOLE ${hole + 1} →` : "SAVE HOLE 18 ✓"}
+          {saving ? "Saving…" : hole < 17 ? `Save hole ${hole + 1}` : "Save hole 18"}
         </button>
       </div>
     </div>

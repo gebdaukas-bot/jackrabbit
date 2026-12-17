@@ -37,7 +37,7 @@ export default function CopyField({ value, title, share = true }) {
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
         <button onClick={copy} style={{ ...btn, flex: 1, color: copied ? "var(--on-primary)" : btn.color, background: copied ?"var(--primary)" : CARD2 }}>
-          {copied ? "Copied ✓" : "Copy link"}
+          {copied ? "Copied" : "Copy link"}
         </button>
         {canShare && (
           <button onClick={() => navigator.share({ url: value, title }).catch(() => {})} style={{ ...btn, flex: 1 }}>↗ Share</button>

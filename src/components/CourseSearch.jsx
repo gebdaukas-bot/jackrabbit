@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTheme } from "../context/ThemeContext";
+import Icon from "./Icon";
 import { searchCourses, fetchCourse, estimateCourse, LIMIT_MESSAGE } from "../utils/courseLookup";
 
 // Search a course by name → pick the matching course → pick a tee box.
@@ -103,7 +104,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
         />
         <button onClick={search} disabled={!!busy || !q}
           style={{ padding: large ? "14px 16px" : "9px 14px", background: "var(--primary)", border: "none", borderRadius: radius, color:"var(--on-primary)", fontWeight:700, fontSize: large ? 12 : 12, cursor: busy || !q ? "default" : "pointer", flexShrink: 0, opacity: busy || !q ? 0.5 : 1 }}>
-          {busy === "search" ? "…" : "🔍 Search"}
+          {busy === "search" ? "…" : <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="search" size={16} />Search</span>}
         </button>
       </div>
 
@@ -144,7 +145,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
       {course && (
         <div style={{ marginTop: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "var(--live)", minWidth: 0 }}>✓ {course.name}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "var(--live)", minWidth: 0 }}><Icon name="check" size={14} style={{ verticalAlign: "-2px", marginRight: 4 }} />{course.name}</div>
             <div style={{ fontSize: 12, color: MUTED, flexShrink: 0 }}>{course.tees?.length || 0} tee{course.tees?.length === 1 ? "" : "s"}</div>
           </div>
           {course.source === "claude" && (
