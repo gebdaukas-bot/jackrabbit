@@ -128,8 +128,14 @@ function SetupChecklist({ days, teams, cupPlayers, meta, onOpen }) {
 
 
 // A short course name for headings: "Cedar Ridge Golf Club - Blue Tees" → "Cedar Ridge".
+// A course name for a round heading. "Resort - Course" names the specific course
+// after the dash ("Sea Pines Resort - Atlantic Dunes" → "Atlantic Dunes"); then
+// a trailing "Golf Club" and the like is dropped.
 function courseShort(c) {
-  return (c?.name || "").replace(/\s*[-–]\s*.*$/, "").replace(/\s+(golf club|golf links|country club|golf course|golf resort|resort)$/i, "").trim();
+  const name = (c?.name || "").trim();
+  const parts = name.split(/\s+[-–]\s+/);
+  const pick = parts.length > 1 && parts[parts.length - 1] ? parts[parts.length - 1] : parts[0];
+  return pick.replace(/\s+(golf club|golf links|country club|golf course|golf resort|resort)$/i, "").trim();
 }
 function teeLabel(c) {
   const t = (c?.teeName || c?.selectedTee?.name || "").replace(/\s*\((m|w|men|women)\)\s*$/i, "").replace(/\s*tees?$/i, "").trim();
