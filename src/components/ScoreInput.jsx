@@ -1,46 +1,32 @@
 import { useTheme } from "../context/ThemeContext";
-import { GOLD } from "../utils/scoring";
 
-// `untouched`: the value is still the par default nobody has changed, so it's
-// shown faded until someone taps − or +.
-export default function ScoreInput({ label, hcp, value, onChange, color, labelColor, par, strokes = 1, untouched = false }) {
-  const { BG, CARD2, BORDER } = useTheme();
+// One golfer's score on a hole (Fairway): name, their strokes ("13 strokes, 1
+// here" when one falls on this hole), and a − / + stepper. The stepper is 76px
+// tall, 52px on short screens (index.html --stepper-h), so Confirm stays on
+// screen. `untouched`: still the par default nobody has set, drawn faded.
+export default function ScoreInput({ label, hcp, value, onChange, color, par, strokes = 0, untouched = false }) {
+  const { TEXT, MUTED } = useTheme();
+  const total = Math.max(0, Math.round(Number(hcp) || 0));
+  const here = strokes > 0 && total > 0;
   const diff = value - (par || 4);
-
-  // Same tiers as the scorecards: par plain, bogey a soft tint, double or worse a
-  // solid red box, birdie a circle, eagle a double circle — shape as well as color.
-  const box = { width: 42, height: 42, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 900, fontVariantNumeric: "tabular-nums" };
-  let scoreDisplay;
-  if (diff <= -2) scoreDisplay = <div style={{ ...box, borderRadius: "50%", border: "4px double var(--accent)", color: "var(--accent)" }}>{value}</div>;
-  else if (diff === -1) scoreDisplay = <div style={{ ...box, borderRadius: "50%", border: "2px solid var(--live)", color: "var(--live)" }}>{value}</div>;
-  else if (diff === 0) scoreDisplay = <div style={{ ...box, color: "var(--strong)" }}>{value}</div>;
-  else if (diff === 1) scoreDisplay = <div style={{ ...box, borderRadius: 4, background: "var(--bogey-bg)", color: "var(--bogey-ink)" }}>{value}</div>;
-  else scoreDisplay = <div style={{ ...box, borderRadius: 4, background: "var(--double-bg)", color: "#fff" }}>{value}</div>;
-
+  const btn = { flex: "0 0 auto", width: "34%", height: "var(--stepper-h)", border: "none", borderRadius: 10, background: "var(--stepper)", color: TEXT, fontSize: 26, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" };
   return (
-    <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:5}}>
-      {/* Names get a fixed two-line slot and the handicap line is always reserved, so
-          the steppers side by side line up even when only one name wraps. */}
-      <div style={{fontSize:14,fontWeight:700,color:labelColor||color,textAlign:"center",maxWidth:130,lineHeight:"13px",height:26,display:"flex",alignItems:"flex-end",justifyContent:"center",overflow:"hidden"}}>
-        <span style={{display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{labelColor ? `${"★".repeat(strokes)} ${label}` : label}</span>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+        {color && <span style={{ width: 4, height: 16, borderRadius: 2, background: color, boxShadow: "0 0 0 1px color-mix(in srgb, #8A938D 60%, transparent)", flexShrink: 0 }} />}
+        <span style={{ fontSize: 15, fontWeight: 700, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{label}</span>
       </div>
-      {/* Strokes in this match (the course-handicap difference to the low man, which
-          is what the match stores), and how many fall on this hole. */}
-      {(() => {
-        const total = Math.round(Number(hcp) || 0);
-        return (
-          <div style={{fontSize:12,color:"var(--muted2)",height:12,lineHeight:"12px",whiteSpace:"nowrap"}}>
-            {total === 0 ? "No strokes" : `${total} stroke${total === 1 ? "" : "s"}`}
-            {labelColor && <span style={{color:"var(--gold-text)",fontWeight:800}}> · {strokes} here</span>}
-          </div>
-        );
-      })()}
-      <div style={{display:"flex",alignItems:"center",gap:0}}>
-        <button onClick={()=>onChange(Math.max(1,value-1))} style={{width:48,height:52,fontSize:24,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"7px 0 0 7px",color:"var(--muted2-b)",cursor:"pointer"}}>−</button>
-        <div style={{width:52,height:52,background:BG,border:`1px solid ${BORDER}`,borderTop:`3px solid ${color}`,display:"flex",alignItems:"center",justifyContent:"center"}}>
-          <div style={{opacity:untouched?0.3:1,transition:"opacity .15s"}}>{scoreDisplay}</div>
+      <div style={{ fontSize: 12, color: here ? "var(--accent)" : MUTED, fontWeight: here ? 700 : 500, margin: "2px 0 6px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        {total} stroke{total === 1 ? "" : "s"}{here ? `, ${strokes} here` : ""}
+      </div>
+      <div role="group" aria-label={`${label} score`} style={{ display: "flex", alignItems: "stretch", gap: 4 }}>
+        <button aria-label={`One less for ${label}`} onClick={() => onChange(Math.max(1, value - 1))} style={btn}>−</button>
+        <div aria-live="polite" style={{ flex: 1, height: "var(--stepper-h)", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 10,
+          fontSize: 28, fontWeight: 800, color: untouched ? MUTED : TEXT, opacity: untouched ? 0.55 : 1,
+          boxShadow: untouched ? "inset 0 0 0 1px var(--divider)" : diff < 0 ? "inset 0 0 0 2px var(--accent)" : diff > 0 ? "inset 0 0 0 2px var(--bogey-ink)" : "inset 0 0 0 1px var(--divider)" }}>
+          {value}
         </div>
-        <button onClick={()=>onChange(Math.min(12,value+1))} style={{width:48,height:52,fontSize:24,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:"0 7px 7px 0",color:"var(--muted2-b)",cursor:"pointer"}}>+</button>
+        <button aria-label={`One more for ${label}`} onClick={() => onChange(Math.min(15, value + 1))} style={btn}>+</button>
       </div>
     </div>
   );

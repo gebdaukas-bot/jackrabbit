@@ -69,6 +69,10 @@
       .tab-body { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
       .fade-row::-webkit-scrollbar { display: none; }
       @media (max-width: 359px) { .hide-narrow { display: none; } }
+      /* Score steppers: 76px, shorter on short screens so Confirm never scrolls away. */
+      :root { --stepper-h: 76px; }
+      @media (max-height: 840px) { :root { --stepper-h: 64px; } }
+      @media (max-height: 740px) { :root { --stepper-h: 52px; } }
       /* Content is one centered column; the scoreboard runs the full width. */
       .fw-col { max-width: 720px; margin: 0 auto; box-sizing: border-box; }
       @media (min-width: 900px) {
