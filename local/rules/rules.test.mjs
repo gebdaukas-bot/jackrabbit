@@ -137,3 +137,9 @@ test("someone who never joined can't write scores; signed-out can only read", as
 test("adminUids values must be true", async () => {
   await assertFails(set(p(as("creator"), `${C}/meta/adminUids/x`), "yes"));
 });
+
+test("1.5: join saves the typed code; a stale code is refused", async () => {
+  const db = as("newbie2");
+  await assertSucceeds(set(p(db, `users/newbie2/cups/${CUP}`), { name: "Cup X", inviteCode: CODE }));
+  await assertFails(set(p(as("newbie3"), `users/newbie3/cups/${CUP}`), { name: "Cup X", inviteCode: "OLDCODE1" }));
+});

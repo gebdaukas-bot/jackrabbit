@@ -145,7 +145,7 @@ export default function Home({ user }) {
           <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, marginBottom: 8 }}>Join a cup</div>
           <div style={{ display: "flex", gap: 8 }}>
             <input value={joinCode} onChange={e => setJoinCode(e.target.value.toUpperCase())} onKeyDown={e => e.key === "Enter" && handleJoin()}
-              placeholder="Invite code" maxLength={8} aria-label="Invite code"
+              placeholder="Invite code" maxLength={16} aria-label="Invite code"
               style={{ flex: 1, minWidth: 0, minHeight: 44, padding: "0 12px", background: "var(--bg)", border: "1px solid var(--divider)", borderRadius:2, color: TEXT, fontSize: 16, outline: "none" }} />
             <button onClick={handleJoin} disabled={joining} style={{ minHeight: 44, padding: "0 16px", background: "var(--primary)", border: "none", borderRadius:2, color: "var(--on-primary)", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
               {joining ? "…" : "Join"}
