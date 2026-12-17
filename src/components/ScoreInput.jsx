@@ -1,32 +1,31 @@
 import { useTheme } from "../context/ThemeContext";
+import ScoreShape from "./ScoreShape";
 
-// One golfer's score on a hole (Fairway): name, their strokes ("13 strokes, 1
-// here" when one falls on this hole), and a − / + stepper. The stepper is 76px
-// tall, 52px on short screens (index.html --stepper-h), so Confirm stays on
-// screen. `untouched`: still the par default nobody has set, drawn faded.
-export default function ScoreInput({ label, hcp, value, onChange, color, par, strokes = 0, untouched = false }) {
+// One golfer's score on a hole (Blend): the name, gold with "1 stroke" or "2
+// strokes" under it when they get strokes on this hole (the line is kept empty
+// otherwise, so steppers line up), then one joined − / number / + control, 60px
+// tall (less on short screens, --stepper-h). The number sits in its score shape
+// once touched; until then it's the par default, faded.
+export default function ScoreInput({ label, value, onChange, par, strokes = 0, untouched = false }) {
   const { TEXT, MUTED } = useTheme();
-  const total = Math.max(0, Math.round(Number(hcp) || 0));
-  const here = strokes > 0 && total > 0;
-  const diff = value - (par || 4);
-  const btn = { flex: "0 0 auto", width: "34%", height: "var(--stepper-h)", border: "none", borderRadius:2, background: "var(--stepper)", color: TEXT, fontSize: 26, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" };
+  const here = strokes > 0;
+  const gold = "var(--stroke-gold)";
+  const btn = { flex: "0 0 34%", height: "100%", border: "none", background: "var(--stepper)", color: TEXT, fontSize: 26, fontWeight: 500, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 };
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-        {color && <span style={{ width: 4, height: 16, borderRadius: 2, background: color, boxShadow: "0 0 0 1px color-mix(in srgb, #8A938D 60%, transparent)", flexShrink: 0 }} />}
-        <span style={{ fontSize: 15, fontWeight: 700, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>{label}</span>
+      <div style={{ fontSize: 15, fontWeight: 500, color: here ? gold : TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</div>
+      <div style={{ fontSize: 12, height: 16, lineHeight: "16px", color: gold, margin: "1px 0 6px", whiteSpace: "nowrap" }}>
+        {here ? `${strokes} stroke${strokes === 1 ? "" : "s"}` : ""}
       </div>
-      <div style={{ fontSize: 12, color: here ? "var(--accent)" : MUTED, fontWeight: here ? 700 : 500, margin: "2px 0 6px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        {total} stroke{total === 1 ? "" : "s"}{here ? `, ${strokes} here` : ""}
-      </div>
-      <div role="group" aria-label={`${label} score`} style={{ display: "flex", alignItems: "stretch", gap: 4 }}>
-        <button aria-label={`One less for ${label}`} onClick={() => onChange(Math.max(1, value - 1))} style={btn}>−</button>
-        <div aria-live="polite" style={{ flex: 1, height: "var(--stepper-h)", display: "flex", alignItems: "center", justifyContent: "center", borderRadius:2,
-          fontSize: 28, fontWeight:700, color: untouched ? MUTED : TEXT, opacity: untouched ? 0.55 : 1,
-          boxShadow: untouched ? "inset 0 0 0 1px var(--divider)" : diff < 0 ? "inset 0 0 0 2px var(--accent)" : diff > 0 ? "inset 0 0 0 2px var(--bogey-ink)" : "inset 0 0 0 1px var(--divider)" }}>
-          {value}
+      <div role="group" aria-label={`${label} score${here ? `, ${strokes} stroke${strokes === 1 ? "" : "s"} here` : ""}`}
+        style={{ display: "flex", alignItems: "stretch", height: "var(--stepper-h)", border: "1px solid var(--divider)", borderRadius: 2, overflow: "hidden" }}>
+        <button aria-label={`One less for ${label}`} onClick={() => onChange(Math.max(1, value - 1))} style={{ ...btn, borderRight: "1px solid var(--divider)" }}>−</button>
+        <div aria-live="polite" style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)" }}>
+          {untouched
+            ? <span style={{ fontSize: 24, fontWeight: 500, color: MUTED, opacity: 0.7 }}>{value}</span>
+            : <ScoreShape gross={value} par={par || 4} size={42} fontSize={24} weight={500} />}
         </div>
-        <button aria-label={`One more for ${label}`} onClick={() => onChange(Math.min(15, value + 1))} style={btn}>+</button>
+        <button aria-label={`One more for ${label}`} onClick={() => onChange(Math.min(15, value + 1))} style={{ ...btn, borderLeft: "1px solid var(--divider)" }}>+</button>
       </div>
     </div>
   );

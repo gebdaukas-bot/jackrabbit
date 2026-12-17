@@ -147,11 +147,11 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
     const A = side === "A", color = A ? teamAColor : teamBColor, name = A ? nameA : nameB;
     const best = A ? teamANet : teamBNet;
     return (
-      <div style={{ background: CARD, borderRadius:2, padding: "10px 12px 12px", marginBottom: 8 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-          <span style={{ width: 12, height: 12, borderRadius:2, background: color, boxShadow: teamOutline(color, theme), flexShrink: 0 }} />
-          <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
-          {!isSingles && <span style={{ fontSize: 13, color: MUTED, whiteSpace: "nowrap" }}>Best net <b style={{ color: TEXT, fontWeight:700 }}>{noneTouched ? "–" : best}</b></span>}
+      <div style={{ border: "1px solid var(--divider)", borderRadius: 2, padding: "10px 12px 12px", marginBottom: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+          <span style={{ width: 12, height: 12, borderRadius: 2, background: color, boxShadow: teamOutline(color), flexShrink: 0 }} />
+          <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
+          {!isSingles && <span style={{ fontSize: 13, color: MUTED, whiteSpace: "nowrap" }}>Best net <b style={{ color: TEXT, fontWeight: 600 }}>{noneTouched ? "–" : best}</b></span>}
         </div>
         <div style={{ display: "flex", gap: 12 }}>
           {isScramble
@@ -197,7 +197,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
       {/* Title, with back and the rarely-used actions. */}
       <div style={{ display: "flex", alignItems: "center", height: 48, padding: "0 4px", flexShrink: 0 }}>
         <button onClick={onClose} aria-label="Back" style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", color: TEXT, fontSize: 26, cursor: "pointer" }}>‹</button>
-        <div className="serif" style={{ flex: 1, textAlign: "center", fontSize: 19, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{isScramble ? "Scramble" : isSingles ? "Singles" : "Best ball"}{match.teeTime ? ` · ${match.teeTime.replace(/\s*[ap]\.?m\.?$/i, "")}` : ""}</div>
+        <div className="serif" style={{ flex: 1, textAlign: "center", fontSize: 19, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{isScramble ? "Scramble" : isSingles ? "Singles" : "Best Ball"}{match.teeTime ? ` · ${match.teeTime.replace(/\s*[ap]\.?m\.?$/i, "")}` : ""}</div>
         <OverflowMenu items={[
           { label: "Edit handicaps", onSelect: () => setShowHcp(true) },
           posInRotation > 0 && { label: `Undo hole ${prevHole + 1}`, onSelect: handleUndo, confirm: { title: `Undo hole ${prevHole + 1}?`, body: "Its scores are cleared and you go back to that hole.", cta: "Undo" } },
@@ -208,15 +208,15 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
 
       <div style={{ flex: 1, overflowY: "auto", padding: "0 12px 8px" }}>
         {/* Team strip: both teams in their colors, the match status between. */}
-        <div style={{ display: "flex", borderRadius:2, overflow: "hidden", background: CARD, minHeight: 52, marginBottom: 8 }}>
+        <div style={{ display: "flex", overflow: "hidden", background: CARD, minHeight: 52, margin: "0 -12px 8px" }}>
           {[["A", teamAColor, nameA, [match.player1a, match.player1b]], null, ["B", teamBColor, nameB, [match.player2a, match.player2b]]].map((t, i) => t ? (
-            <div key={i} style={{ flex: 1, minWidth: 0, background: t[1], boxShadow: teamOutline(t[1], theme), color: contrastText(t[1]), padding: "6px 10px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: t[0] === "B" ? "flex-end" : "flex-start", textAlign: t[0] === "B" ? "right" : "left" }}>
+            <div key={i} style={{ flex: 1, minWidth: 0, background: t[1], boxShadow: teamOutline(t[1]), color: contrastText(t[1]), padding: "6px 12px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: t[0] === "B" ? "flex-end" : "flex-start", textAlign: t[0] === "B" ? "right" : "left" }}>
               <span style={{ fontSize: 15, fontWeight: 700, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t[2]}</span>
               <span style={{ fontSize: 12, opacity: 0.9, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t[3].filter(Boolean).map(last).join(" & ")}</span>
             </div>
           ) : (
             <div key={i} style={{ width: 84, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1.1 }}>
-              <span style={{ fontSize: 21, fontWeight:700, color: TEXT, whiteSpace: "nowrap" }}>{isComplete ? (cur.state === "halved" ? "Halved" : (cur.sublabel || "").replace(/\bUP\b/, "up")) : runLeader ? `${runAbs} up` : posInRotation ? "AS" : "–"}</span>
+              <span style={{ fontSize: 21, fontWeight:700, color: TEXT, whiteSpace: "nowrap" }}>{isComplete ? (cur.state === "halved" ? "Halved" : (cur.sublabel || "").replace(/\bUP\b/, "up")) : runLeader ? `${runAbs} up` : posInRotation ? "Tied" : "–"}</span>
               <span style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>{isComplete ? "Final" : posInRotation ? `Thru ${posInRotation}` : "Not started"}</span>
             </div>
           ))}
@@ -226,14 +226,14 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(9, playHoles.length)}, 1fr)`, gap: 4, padding: "4px 4px 0", marginBottom: 8 }}>
           {playHoles.map(i => {
             const r = match.scores[i];
-            const fill = r === "A" ? teamAColor : r === "B" ? teamBColor : r === "H" ? "var(--halved)" : "transparent";
+            const fill = r === "A" ? teamAColor : r === "B" ? teamBColor : r === "H" ? "var(--halved)" : "var(--card)";
             const isAct = i === hole;
             const flag = (match.disputes || []).includes(i);
             return (
               <button key={i} onClick={() => setHole(i)} aria-label={`Hole ${i + 1}`} aria-current={isAct ? "true" : undefined}
-                style={{ position: "relative", height: 34, padding: 0, borderRadius:2, cursor: "pointer", fontSize: 13, fontWeight: 700,
+                style={{ position: "relative", height: 34, padding: 0, borderRadius: 2, cursor: "pointer", fontSize: 14, fontWeight: 500,
                   background: fill, color: r === "A" || r === "B" ? contrastText(fill) : TEXT,
-                  border: "none", boxShadow: [r == null ? "inset 0 0 0 1px var(--divider)" : r === "A" || r === "B" ? teamOutline(fill, theme) : null, isAct ? "0 0 0 2px var(--bg), 0 0 0 4px var(--accent)" : null].filter(x => x && x !== "none").join(", ") || "none" }}>
+                  border: "none", boxShadow: [r == null ? null : r === "A" || r === "B" ? teamOutline(fill, theme) : null, isAct ? "inset 0 0 0 2px var(--text)" : null].filter(x => x && x !== "none").join(", ") || "none" }}>
                 {i + 1}{flag && <span aria-label="disputed" style={{ position: "absolute", top: 1, right: 3, fontSize: 9 }}>🚩</span>}
               </button>
             );
@@ -241,11 +241,11 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
         </div>
 
         {/* This hole. */}
-        <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center", background: CARD, borderRadius:2, padding: "6px 8px", marginBottom: 8 }}>
+        <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center", padding: "2px 8px", marginBottom: 8 }}>
           {[["Hole", hole + 1], ["Par", holePar], ["Index", holeHcp], ["Yards", holeYardage || "–"]].map(([k, v]) => (
             <div key={k} style={{ textAlign: "center", minWidth: 56 }}>
               <div style={{ fontSize: 12, color: MUTED }}>{k}</div>
-              <div style={{ fontSize: 20, fontWeight:700, color: TEXT, lineHeight: 1.15 }}>{v}</div>
+              <div style={{ fontSize: 20, fontWeight: 500, color: TEXT, lineHeight: 1.15 }}>{v}</div>
             </div>
           ))}
         </div>

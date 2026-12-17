@@ -15,7 +15,7 @@ export default function OverflowMenu({ items }) {
   return (
     <>
       <button onClick={() => setOpen(o => !o)} aria-label="More actions" aria-expanded={open}
-        style={{ minWidth: 44, minHeight: 44, background: "none", border: `1px solid ${BORDER}`, borderRadius:2, color: "var(--muted2)", fontSize: 20, lineHeight: 1, cursor: "pointer", flexShrink: 0 }}>⋯</button>
+        style={{ minWidth: 44, minHeight: 44, background: "none", border: "none", borderRadius: 2, color: "var(--text)", fontSize: 20, lineHeight: 1, cursor: "pointer", flexShrink: 0 }}>⋯</button>
       {open && (
         <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 290 }}>
           <div onClick={e => e.stopPropagation()} role="menu"

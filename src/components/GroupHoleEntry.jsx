@@ -176,7 +176,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
     const st = statuses[mi];
     if (st.state === "complete" || st.state === "halved") return { big: st.state === "halved" ? "Halved" : (st.sublabel || "").replace(/\bUP\b/, "up"), small: "Final" };
     if (!groupPosInRotation) return { big: "–", small: "Not started" };
-    return { big: lead ? `${Math.abs(lead)} up` : "AS", small: `Thru ${groupPosInRotation}`, who: lead > 0 ? "A" : lead < 0 ? "B" : null };
+    return { big: lead ? `${Math.abs(lead)} up` : "Tied", small: `Thru ${groupPosInRotation}`, who: lead > 0 ? "A" : lead < 0 ? "B" : null };
   };
   // One card per match: its status in the header, the two golfers side by side
   // in their team colors, and what this hole comes to.
@@ -195,7 +195,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
       : hw === "B" ? `${last(m.player2a)} wins the hole · net ${net("p2a", "b")} v ${net("p1a", "a")}`
       : `Halved · both net ${net("p1a", "a")}`;
     return (
-      <div key={mi} style={{ background: CARD, borderRadius:2, padding: "10px 12px 10px", marginBottom: 8 }}>
+      <div key={mi} style={{ border: "1px solid var(--divider)", borderRadius: 2, padding: "10px 12px 10px", marginBottom: 8 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
           <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{last(m.player1a)} v {last(m.player2a)}</span>
           <span style={{ fontSize: 15, fontWeight:700, color: TEXT, whiteSpace: "nowrap" }}>{leaderName ? `${leaderName} ${st.big}` : st.big}</span>
@@ -244,21 +244,21 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
           {groupPlayHoles.map(i => {
             const done = matches.every(m => m.scores[i] != null), some = matches.some(m => m.scores[i] != null);
             const one = matches.length && matches[0].scores[i];
-            const fill = done ? (one === "A" ? sideOf(0).teamAColor : one === "B" ? sideOf(0).teamBColor : "var(--halved)") : "transparent";
+            const fill = done ? (one === "A" ? sideOf(0).teamAColor : one === "B" ? sideOf(0).teamBColor : "var(--halved)") : "var(--card)";
             const isAct = i === hole;
             return (
               <button key={i} onClick={() => setHole(i)} aria-label={`Hole ${i + 1}`} aria-current={isAct ? "true" : undefined}
-                style={{ height: 34, padding: 0, borderRadius:2, cursor: "pointer", fontSize: 13, fontWeight: 700, border: "none",
+                style={{ height: 34, padding: 0, borderRadius: 2, cursor: "pointer", fontSize: 14, fontWeight: 500, border: "none",
                   background: fill, color: done && (one === "A" || one === "B") ? contrastText(fill) : TEXT,
-                  boxShadow: [!done ? `inset 0 0 0 ${some ? 2 : 1}px ${some ? "var(--warn)" : "var(--divider)"}` : (one === "A" || one === "B") ? teamOutline(fill, theme) : null, isAct ? "0 0 0 2px var(--bg), 0 0 0 4px var(--accent)" : null].filter(x => x && x !== "none").join(", ") || "none" }}>{i + 1}</button>
+                  boxShadow: [!done ? (some ? "inset 0 0 0 2px var(--warn)" : null) : (one === "A" || one === "B") ? teamOutline(fill, theme) : null, isAct ? "inset 0 0 0 2px var(--text)" : null].filter(x => x && x !== "none").join(", ") || "none" }}>{i + 1}</button>
             );
           })}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-around", background: CARD, borderRadius:2, padding: "6px 8px", marginBottom: 8 }}>
+        <div style={{ display: "flex", justifyContent: "space-around", padding: "2px 8px", marginBottom: 8 }}>
           {[["Hole", hole + 1], ["Par", holePar], ["Index", holeHcp], ["Yards", course.yardage?.[hole] || "–"]].map(([k, v]) => (
             <div key={k} style={{ textAlign: "center", minWidth: 56 }}>
               <div style={{ fontSize: 12, color: MUTED }}>{k}</div>
-              <div style={{ fontSize: 20, fontWeight:700, color: TEXT, lineHeight: 1.15 }}>{v}</div>
+              <div style={{ fontSize: 20, fontWeight: 500, color: TEXT, lineHeight: 1.15 }}>{v}</div>
             </div>
           ))}
         </div>
