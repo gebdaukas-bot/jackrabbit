@@ -181,7 +181,8 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, warmupScores, tea
               {line1 && <h3 className="serif" style={{ fontSize: 19, color: TEXT, margin: 0 }}>{line1}</h3>}
               <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{line2}</div>
             </div>
-            <div style={{ borderRadius:2, overflow: "hidden", background: CARD }}>
+            {/* Rows run edge to edge with 1px lines, no card. */}
+            <div style={{ margin: "0 -12px", borderTop: "1px solid var(--divider)", borderBottom: "1px solid var(--divider)" }}>
               {list.map((m, i) => {
                 const g = groups.find(x => x.includes(m));
                 return (
@@ -1577,41 +1578,40 @@ export default function CupView({ user }) {
     ...(meta.eventType!=="live_match"?[["leaderboard","Scorecards","card"]]:[]),
   ];
 
-  // The big score / leaderboard. `desk`: the desktop left column, which never collapses.
-  // The scoreboard: one joined, rounded strip in the team colors. Two teams:
-  // left vs right with the points to win in the middle. Three or four: a
-  // segment each, ordered by points once scoring starts.
+  // The scoreboard, edge to edge in the team shades: name, points, then the
+  // projected points (hidden before the first score and once the cup is
+  // decided). Two teams: left vs right with the points to win in the middle.
+  // Three or four: a segment each, ordered by points once scoring starts.
   const scorePanel = () => {
     if (meta.eventType==="live_match") return null;
+    const showProj=anyScore&&!winnerTeam;
     const seg=(t,p,extra,align="left")=>(
       <div key={t.id} style={{flex:1,minWidth:0,background:t.fill,boxShadow:teamOutline(t.fill),color:t.onFill,padding:"8px 12px",display:"flex",flexDirection:"column",justifyContent:"space-between",alignItems:align==="right"?"flex-end":"flex-start",textAlign:align}}>
-        <span style={{fontSize:13,fontWeight:600,lineHeight:1.2,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",overflowWrap:"anywhere"}}>{t.name}</span>
-        <span key={p.actual} style={{fontSize:teams.length>2?"clamp(22px, 7vw, 28px)":28,fontWeight:700,lineHeight:1.05,animation:"pop .45s ease-out"}}>{fmtPts(p.actual)}</span>
-        {extra&&<span style={{fontSize:12,fontWeight:600,opacity:0.9}}>{extra}</span>}
+        <span style={{fontSize:13,fontWeight:500,lineHeight:1.2,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",overflowWrap:"anywhere"}}>{t.name}</span>
+        <span key={p.actual} style={{fontSize:teams.length>2?"clamp(22px, 7vw, 28px)":32,fontWeight:700,lineHeight:1.1,animation:"pop .45s ease-out"}}>{fmtPts(p.actual)}</span>
+        {extra&&<span style={{fontSize:12,fontWeight:500}}>{extra}</span>}
       </div>
     );
     if (twoTeam) {
       const [a,b]=teams, pa=ptsOf(a.id), pb=ptsOf(b.id);
       return (
-        <div className="fw-board" style={{display:"flex",margin:"12px 12px 0",borderRadius:2,overflow:"hidden",minHeight:76,background:"var(--card)"}}>
-          {seg(a,pa)}
-          <div style={{flexShrink:0,width:96,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,padding:"4px",textAlign:"center"}}>
-            {winner?<span style={{fontSize:13,fontWeight:700,color:TEXT}}>Final</span>:<>
-              <span style={{fontSize:16,fontWeight:700,color:TEXT}}>{fmtPts(winTarget)}</span>
+        <div className="fw-board" style={{display:"flex",minHeight:88,background:"var(--card)"}}>
+          {seg(a,pa,showProj?`Proj ${fmtPts(pa.proj)}`:null)}
+          <div style={{flexShrink:0,width:92,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,padding:"4px",textAlign:"center"}}>
+            {winner?<span style={{fontSize:14,fontWeight:600,color:TEXT}}>Final</span>:<>
+              <span style={{fontSize:20,fontWeight:700,color:TEXT}}>{fmtPts(winTarget)}</span>
               <span style={{fontSize:12,color:MUTED}}>to win</span>
             </>}
           </div>
-          {seg(b,pb,null,"right")}
+          {seg(b,pb,showProj?`Proj ${fmtPts(pb.proj)}`:null,"right")}
         </div>
       );
     }
     const rows=anyScore?teamRows:teams.map(t=>teamRows.find(r=>r.team.id===t.id));
-    const top=Math.max(...teamRows.map(r=>r.actual));
     return (
-      <div className="fw-board" style={{display:"flex",margin:"12px 12px 0",borderRadius:2,overflow:"hidden",minHeight:80}}>
+      <div className="fw-board" style={{display:"flex",minHeight:80}}>
         {rows.map(r=>{
-          const g=gaps[r.team.id];
-          const extra=!anyScore?null:g?.clinched?"Clinched":r.actual<top?`-${fmtPts(top-r.actual)}`:"Leads";
+          const extra=gaps[r.team.id]?.clinched?"Clinched":showProj?`Proj ${fmtPts(r.proj)}`:null;
           return seg(r.team,r,extra);
         })}
       </div>
@@ -1668,8 +1668,8 @@ export default function CupView({ user }) {
               :<DormieMark size={32}/>}
           </span>
           <div style={{flex:1,minWidth:0,display:"flex",alignItems:"baseline",gap:8}}>
-            <h1 className="serif" style={{margin:0,fontSize:19,color:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{meta.name}</h1>
-            {liveCount>0&&<span style={{fontSize:13,fontWeight:600,color:"var(--live)",whiteSpace:"nowrap",flexShrink:0,display:"inline-flex",alignItems:"center",gap:5}}><span style={{width:7,height:7,borderRadius:"50%",background:"var(--live)",animation:"pulse 2s infinite"}}/>{liveCount} live</span>}
+            <h1 className="serif" style={{margin:0,fontSize:18,color:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{meta.name}</h1>
+            {liveCount>0&&<span style={{fontSize:12,fontWeight:500,color:"var(--live)",whiteSpace:"nowrap",flexShrink:0,display:"inline-flex",alignItems:"center",gap:5}}><span style={{width:7,height:7,borderRadius:"50%",background:"var(--live)",animation:"pulse 2s infinite"}}/>{liveCount} live</span>}
           </div>
           {offlineQueue.length>0&&<div title="Scores waiting to sync" style={{fontSize:12,color:"var(--warn)",fontWeight:700}}>⚡{offlineQueue.length}</div>}
           {syncStatus==="synced"&&<div style={{fontSize:12,color:"var(--live)"}}>✓</div>}
@@ -1819,7 +1819,7 @@ export default function CupView({ user }) {
                           <span>{round?.format||"Match"}{d.rounds?.length>1?` · Round ${(m.roundIdx??0)+1}`:""}</span>
                           <span>{m.teeTime?clockTime(m.teeTime):""}{companion?` · with ${shortName(companion.player1a)} v ${shortName(companion.player2a)}`:""}</span>
                         </div>
-                        <MatchRow match={m} teams={teams} canEdit={false} round={round} size="lg" divider={false}/>
+                        <MatchRow match={m} teams={teams} canEdit={false} round={round} teeLabel divider={false}/>
                         <div style={{padding:"0 12px 12px"}}><HoleStrip match={m} teams={teams} round={round}/></div>
                         <div style={{padding:"0 12px 12px"}}>
                           <button onClick={()=>openForScoring(shownMatch.dayIdx,m.id)}
