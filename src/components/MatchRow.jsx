@@ -4,7 +4,7 @@ import { computeMatchStatus } from "../utils/scoring";
 import { cupSidesFor } from "../utils/teams";
 import { onTeam, teamOutline, tieBlend } from "../utils/color";
 
-// A long name as initial + last name ("Raman Ananthanpillai" → "R. Ananthanpillai").
+// A long name as initial + last name ("Bartholomew Ashworth" → "B. Ashworth").
 export function shortName(n) {
   if (!n || n.length <= 14) return n;
   const parts = n.trim().split(/\s+/);

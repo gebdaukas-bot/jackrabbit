@@ -1,10 +1,10 @@
 // Plain-words feedback after a hole is confirmed: who took the hole, and where
-// the match stands now ("Hisle 2 up thru 7", "Tam & Jacobs win 3&2").
+// the match stands now ("Carter 2 up thru 7", "Brandt & Cruz win 3&2").
 import { computeMatchStatus } from "./scoring.js";
 
 const last = n => (n || "").trim().split(/\s+/).pop();
 
-// A side by its players' last names: "Hisle", or "Tam & Jacobs" for a pair.
+// A side by its players' last names: "Carter", or "Brandt & Cruz" for a pair.
 export function sideLabel(m, side) {
   const [a, b] = side === "A" ? [m.player1a, m.player1b] : [m.player2a, m.player2b];
   return b ? `${last(a)} & ${last(b)}` : last(a) || (side === "A" ? "Side A" : "Side B");

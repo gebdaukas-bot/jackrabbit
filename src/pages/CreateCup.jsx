@@ -111,7 +111,7 @@ function Step1({ data, setData }) {
       <div>
         <label style={{ fontSize:12, color:"var(--accent)" }}>Invite code <span style={{ color:MUTED, fontWeight:400 }}>(optional)</span></label>
         <div style={{ fontSize:12, color:MUTED, marginTop:2, marginBottom:4 }}>Leave blank to auto-generate. Letters and numbers only.</div>
-        {inp("inviteCode", "RYDERC26", { textTransform:"uppercase" })}
+        {inp("inviteCode", "SPRING27", { textTransform:"uppercase" })}
       </div>
     </div>
   );

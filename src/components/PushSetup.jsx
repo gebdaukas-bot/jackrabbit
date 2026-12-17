@@ -5,9 +5,9 @@ import { enablePushEverywhere, declinePushEverywhere } from "../utils/push";
 
 // Example notifications, so it's clear what saying yes gets you.
 const SAMPLES = [
-  { title: "Team Blue secured a point", body: "Henry & Geb beat Spencer & Hunter 4&3" },
+  { title: "Team Blue secured a point", body: "Carter & Novak beat Brandt & Cruz 4&3" },
   { title: "End of Day 1", body: "Blue 4.5 · Red 3.5" },
-  { title: "Closest to the pin on 6", body: "Cy Cole takes the lead at 6′ 1″" },
+  { title: "Closest to the pin on 6", body: "Vic Brandt takes the lead at 6′ 1″" },
 ];
 
 // Shown once after signing in in the iOS app, while iOS would still show its
