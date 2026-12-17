@@ -12,22 +12,33 @@
         // without an account. The ids are random, and /cups can't be listed.
         ".read": true,
 
-        // Cup setup and its first write: only by the signed-in user creating
-        // it. After that, changes come from the cup's members (anyone who
-        // joined with its invite code) or its creator. createdBy and
-        // inviteCode can never change.
+        // Who may change a cup:
+        //   creator (meta/createdBy) and setup admins (meta/adminUids/{uid}: true):
+        //     setup, i.e. settings (meta), players, days and courses, matches;
+        //   other members (anyone who joined with the invite code):
+        //     only scores, warmupScores and contests.
+        // Only the creator (or the service account) can change adminUids.
+        // createdBy and inviteCode can never change from the app.
         "meta": {
-          // (newData.exists(): a cup's meta can't be deleted — validation
-          // doesn't run on deletes, so that has to be ruled out here.)
-          ".write": "auth != null && newData.exists() && (data.exists() ? (root.child('users/' + auth.uid + '/cups/' + $cupId).exists() || data.child('createdBy').val() === auth.uid) : newData.child('createdBy').val() === auth.uid)",
-          ".validate": "newData.hasChildren(['createdBy', 'inviteCode']) && (!data.exists() || (newData.child('createdBy').val() === data.child('createdBy').val() && newData.child('inviteCode').val() === data.child('inviteCode').val()))"
+          // The whole of meta at once: creating the cup (by the signed-in user
+          // named as its creator) and later only by that creator. Can't be deleted.
+          ".write": "auth != null && newData.exists() && (data.exists() ? data.child('createdBy').val() === auth.uid : newData.child('createdBy').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['createdBy', 'inviteCode'])",
+          "createdBy": { ".validate": "!data.exists() || newData.val() === data.val()" },
+          "inviteCode": { ".validate": "!data.exists() || newData.val() === data.val()" },
+          "adminUids": {
+            "$uid": { ".validate": "newData.val() === true" }
+          },
+          // One setting at a time (the app's update() and set() on a field):
+          // the creator, or a setup admin, for anything but adminUids.
+          "$field": {
+            ".write": "auth != null && $field !== 'adminUids' && data.parent().exists() && (data.parent().child('createdBy').val() === auth.uid || data.parent().child('adminUids/' + auth.uid).val() === true)"
+          }
         },
-        // A member can change any part of a section (one match's scores, one
-        // player) but can't wipe out a whole section — every score, every
-        // match — in one go; only the cup's creator can. The app never needs
-        // to, so that only stops accidents and misbehaving clients.
+        // The other sections. Nobody but the creator can wipe a whole section
+        // (every score, every match) in one go.
         "$section": {
-          ".write": "auth != null && $section !== 'meta' && (root.child('cups/' + $cupId + '/meta/createdBy').val() === auth.uid || (root.child('users/' + auth.uid + '/cups/' + $cupId).exists() && newData.exists()))"
+          ".write": "auth != null && $section !== 'meta' && (root.child('cups/' + $cupId + '/meta/createdBy').val() === auth.uid || (newData.exists() && (root.child('cups/' + $cupId + '/meta/adminUids/' + auth.uid).val() === true || (root.child('users/' + auth.uid + '/cups/' + $cupId).exists() && ($section === 'scores' || $section === 'warmupScores' || $section === 'contests')))))"
         }
       }
     },
