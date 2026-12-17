@@ -20,6 +20,7 @@ import { CONTEST_LABEL, contestKey, contestsOnHole, fmtFeet } from "../utils/con
 import Icon, { DormieMark } from "../components/Icon";
 import CopyField from "../components/CopyField";
 import ScoreShape from "../components/ScoreShape";
+import CupLogo from "../components/CupLogo";
 import MatchRow, { shortName, clockTime, fmtStrokes, Swatch, HoleStrip, FitName } from "../components/MatchRow";
 import { countLive, leaderGaps, rankPlayers } from "../utils/board";
 import { bestBallWording } from "../utils/labels";
@@ -873,7 +874,6 @@ export default function CupView({ user }) {
   },[currentPlayer,days]);
   // The initials menu in the header.
   const [acctOpen, setAcctOpen] = useState(false);
-  const [logoFailed, setLogoFailed] = useState(false);
   // The tap-to-open score detail (max, projection) under the scoreboard.
   const [scoreDetail, setScoreDetail] = useState(false);
   // "Who are you?" search box.
@@ -1683,11 +1683,7 @@ export default function CupView({ user }) {
           <button onClick={()=>nav("/")} aria-label="All cups" style={{background:"none",border:"none",color:TEXT,fontSize:26,lineHeight:1,cursor:"pointer",padding:0,minWidth:44,minHeight:44,display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>‹</button>
           {/* The cup's logo, 32px and uncropped; the Dormie mark when it has none. It
               never shrinks: a long cup name is cut short first. */}
-          <span style={{width:32,height:32,flexShrink:0,display:"inline-flex",alignItems:"center",justifyContent:"center",marginRight:8}}>
-            {meta.logoUrl&&!logoFailed
-              ?<img src={meta.logoUrl} alt="" width={32} height={32} decoding="async" onError={()=>setLogoFailed(true)} style={{width:32,height:32,objectFit:"contain",display:"block"}}/>
-              :<DormieMark size={32}/>}
-          </span>
+          <span style={{display:"inline-flex",marginRight:8,flexShrink:0}}><CupLogo url={meta.logoUrl} size={32}/></span>
           <div style={{flex:1,minWidth:0,display:"flex",alignItems:"baseline",gap:8}}>
             <h1 className="serif" style={{margin:0,fontSize:18,color:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{meta.name}</h1>
             {liveCount>0&&<span style={{fontSize:12,fontWeight:500,color:"var(--live)",whiteSpace:"nowrap",flexShrink:0,display:"inline-flex",alignItems:"center",gap:5}}><span style={{width:7,height:7,borderRadius:"50%",background:"var(--live)",animation:"pulse 2s infinite"}}/>{liveCount} live</span>}

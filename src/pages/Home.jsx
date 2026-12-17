@@ -9,6 +9,7 @@ import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
 import { summarizeCup } from "../utils/cupSummary";
 import { teamOutline } from "../utils/color";
 import { DormieMark } from "../components/Icon";
+import CupLogo from "../components/CupLogo";
 
 export default function Home({ user }) {
   const { BG, CARD, CARD2, BORDER, TEXT, MUTED, MUTED2, theme } = useTheme();
@@ -183,7 +184,7 @@ export default function Home({ user }) {
                         <>
                           <button onClick={() => nav(`/cup/${cup.id}`)} style={{ width: "100%", textAlign: "left", background: CARD, border: "none", borderRadius:2, padding: "12px 48px 12px 12px", cursor: "pointer", color: TEXT }}>
                             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                              <CupLogo url={summaries[cup.id]?.logoUrl} size={28} />
+                              <CupLogo url={summaries[cup.id]?.logoUrl} size={28} lazy />
                               <div className="serif" style={{ fontSize: 17, color: TEXT, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cup.name}</div>
                               {cup.eventType === "live_match" && <span style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>· Match</span>}
                             </div>
@@ -273,7 +274,7 @@ function FeaturedCup({ cup, sum, onOpen }) {
         {sum.live > 0 ? <><LiveDot />Live now · {sum.live} match{sum.live === 1 ? "" : "es"}</> : sum.started ? "In progress" : "Up next"}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <CupLogo url={sum.logoUrl} size={32} />
+        <CupLogo url={sum.logoUrl} size={32} lazy />
         <div className="serif" style={{ fontSize: 22, color: TEXT, minWidth: 0 }}>{cup.name}</div>
       </div>
       {cup.eventType !== "live_match" && <ScoreLine sum={sum} big />}
@@ -285,15 +286,3 @@ function FeaturedCup({ cup, sum, onOpen }) {
   );
 }
 
-// A cup's logo beside its name (uncropped), or the Dormie mark. Loaded lazily so
-// a long cup list doesn't wait on images.
-function CupLogo({ url, size }) {
-  const [failed, setFailed] = useState(false);
-  return (
-    <span style={{ width: size, height: size, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-      {url && !failed
-        ? <img src={url} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(true)} style={{ width: size, height: size, objectFit: "contain", display: "block" }} />
-        : <DormieMark size={size} />}
-    </span>
-  );
-}
