@@ -1696,7 +1696,7 @@ export default function CupView({ user }) {
         <nav className="tabs-top" aria-label="Cup sections" style={{justifyContent:"center",gap:8}}>
           {navTabs.map(([key,label])=>(
             <button key={key} onClick={()=>setTab(key)} aria-current={tab===key?"page":undefined}
-              style={{minHeight:44,padding:"0 16px",background:"none",border:"none",borderBottom:`2px solid ${tab===key?"var(--accent)":"transparent"}`,color:tab===key?TEXT:MUTED,fontSize:15,fontWeight:tab===key?700:500,cursor:"pointer"}}>{label}</button>
+              style={{minHeight:44,padding:"0 16px",background:"none",border:"none",borderBottom:`2px solid ${tab===key?TEXT:"transparent"}`,color:tab===key?TEXT:MUTED,fontSize:15,fontWeight:tab===key?600:400,cursor:"pointer"}}>{label}</button>
           ))}
         </nav>
         {acctOpen&&(
@@ -1759,7 +1759,7 @@ export default function CupView({ user }) {
       <nav className="tabs-bottom" aria-label="Cup sections" style={{position:"fixed",left:0,right:0,bottom:0,maxWidth:1200,margin:"0 auto",zIndex:150,background:BG,borderTop:`1px solid ${BORDER}`,paddingBottom:"env(safe-area-inset-bottom)"}}>
         {navTabs.map(([key,label,icon])=>(
           <button key={key} onClick={()=>{setTab(key);window.scrollTo({top:0});}} aria-current={tab===key?"page":undefined}
-            style={{flex:1,minHeight:56,background:"none",border:"none",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:3,color:tab===key?"var(--accent)":MUTED,fontSize:12,fontWeight:tab===key?700:500}}>
+            style={{flex:1,minHeight:56,background:"none",border:"none",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:3,color:tab===key?TEXT:MUTED,fontSize:12,fontWeight:tab===key?600:400}}>
             <Icon name={icon} size={20} strokeWidth={tab===key?2.4:2}/>{label}
           </button>
         ))}
@@ -1771,10 +1771,10 @@ export default function CupView({ user }) {
         {tab==="scoreboard"&&(
           <div>
             {/* Days: centered, about 280px, an underline on the day shown. */}
-            {days.length>1&&<div role="tablist" style={{display:"flex",maxWidth:280,margin:"0 auto 12px"}}>
+            {days.length>1&&<div role="tablist" style={{display:"flex",margin:"-12px -12px 12px",borderBottom:`1px solid ${BORDER}`}}>
               {days.map((d,i)=>(
                 <button key={i} role="tab" aria-selected={boardDayIdx===i} onClick={()=>setBoardDayOverride(i)}
-                  style={{flex:1,height:36,minHeight:36,background:"none",border:"none",borderBottom:`2px solid ${boardDayIdx===i?"var(--accent)":"transparent"}`,color:boardDayIdx===i?TEXT:MUTED,fontWeight:boardDayIdx===i?700:500,fontSize:14,cursor:"pointer",padding:0}}>
+                  style={{flex:1,height:44,minHeight:44,background:"none",border:"none",borderBottom:`2px solid ${boardDayIdx===i?TEXT:"transparent"}`,marginBottom:-1,color:boardDayIdx===i?TEXT:MUTED,fontWeight:boardDayIdx===i?600:400,fontSize:14,cursor:"pointer",padding:0}}>
                   {dayName(d.label)||`Day ${i+1}`}
                 </button>
               ))}
@@ -2100,10 +2100,10 @@ export default function CupView({ user }) {
           const course=lbDay.rounds?.[0]?.course||lbDay.course||{par:Array(18).fill(4)};
           return (
             <div style={{paddingBottom:30}}>
-              {days.length>1&&<div role="tablist" style={{display:"flex",maxWidth:280,margin:"0 auto 12px"}}>
+              {days.length>1&&<div role="tablist" style={{display:"flex",margin:"-12px -12px 12px",borderBottom:`1px solid ${BORDER}`}}>
                 {days.map((d,i)=>(
                   <button key={i} role="tab" aria-selected={boardDayIdx===i} onClick={()=>setBoardDayOverride(i)}
-                    style={{flex:1,height:36,minHeight:36,background:"none",border:"none",borderBottom:`2px solid ${boardDayIdx===i?"var(--accent)":"transparent"}`,color:boardDayIdx===i?TEXT:MUTED,fontWeight:boardDayIdx===i?700:500,fontSize:14,cursor:"pointer",padding:0}}>
+                    style={{flex:1,height:44,minHeight:44,background:"none",border:"none",borderBottom:`2px solid ${boardDayIdx===i?TEXT:"transparent"}`,marginBottom:-1,color:boardDayIdx===i?TEXT:MUTED,fontWeight:boardDayIdx===i?600:400,fontSize:14,cursor:"pointer",padding:0}}>
                     {dayName(d.label)||`Day ${i+1}`}
                   </button>
                 ))}
