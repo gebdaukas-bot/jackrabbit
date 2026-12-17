@@ -62,6 +62,7 @@ export function summarizeCup(cup, now = Date.now()) {
   else status = `Day ${currentDay + 1} of ${days.length}${days[currentDay]?.label ? ` · ${days[currentDay].label.split(/\s+[—-]\s+/)[0]}` : ""}`;
 
   return {
+    logoUrl: cup.meta.logoUrl || null,
     rows, // standings, best first: { team, actual, proj }
     teams, live, finished, started, status, unfinished,
     past: finished || unfinished,

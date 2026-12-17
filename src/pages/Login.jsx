@@ -171,7 +171,7 @@ export default function Login() {
       <div style={{ position:"relative", zIndex:10, width:"100%", maxWidth:400, margin:"auto" }}>
         <div style={{ textAlign:"center", marginBottom:32 }}>
           <div style={{ marginBottom:10, display:"flex", justifyContent:"center" }}><DormieMark size={72}/></div>
- className="serif"          <h1 style={{ fontSize:32, fontWeight:700, color:"var(--text)", lineHeight:1.1, margin:0 }}>Dormie</h1>
+          <h1 className="serif" style={{ fontSize:32, fontWeight:700, color:"var(--text)", lineHeight:1.1, margin:0 }}>Dormie</h1>
           <div style={{ fontSize:15, color:"var(--muted)", marginTop:8 }}>Match play, scored live</div>
         </div>
 

@@ -851,6 +851,7 @@ export default function CupView({ user }) {
   },[currentPlayer,days]);
   // The initials menu in the header.
   const [acctOpen, setAcctOpen] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
   // The tap-to-open score detail (max, projection) under the scoreboard.
   const [scoreDetail, setScoreDetail] = useState(false);
   // "Who are you?" search box.
@@ -1348,8 +1349,8 @@ export default function CupView({ user }) {
     return (
       <div style={{minHeight: "var(--page-h)", boxSizing: "border-box",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
         <LiveBackground/>
-        <div className="serif" style={{width:"100%",maxWidth:360,background:CARD,borderRadius:2,padding:24,textAlign:"center"}}>
-          <div style={{fontSize:20,fontWeight:700,color:"var(--accent)",marginBottom:6}}>{meta.name}</div>
+        <div style={{width:"100%",maxWidth:360,background:CARD,borderRadius:2,padding:24,textAlign:"center"}}>
+          <div className="serif" style={{fontSize:22,color:TEXT,marginBottom:6}}>{meta.name}</div>
           <div style={{fontSize:12,color:MUTED,marginBottom:16}}>Enter the cup's invite code to join. The organiser can share it from the cup's admin page.</div>
           <input value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())} onKeyDown={e=>{if(e.key==="Enter")submitJoin();}}
             placeholder="Invite code" autoCapitalize="characters"
@@ -1424,7 +1425,7 @@ export default function CupView({ user }) {
             {meta.logoUrl
               ? <img src={meta.logoUrl} alt="logo" style={{height:60,objectFit:"contain",marginBottom:8}}/>
               : <div style={{marginBottom:8,display:"flex",justifyContent:"center"}}><DormieMark size={44}/></div>}
- className="serif"            <div style={{fontSize:24,fontWeight:700,color:"var(--accent)"}}>{meta.name}</div>
+            <div className="serif" style={{fontSize:24,fontWeight:700,color:"var(--accent)"}}>{meta.name}</div>
             <div style={{fontSize:12,color:MUTED,marginTop:6,display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:4}}>
               {teams.map((t,i)=>(
                 <span key={t.id}>
@@ -1659,8 +1660,15 @@ export default function CupView({ user }) {
         <div style={{display:"flex",alignItems:"center",gap:4,height:52,padding:"0 4px"}}>
           {/* The iOS app has no browser back button, so give a way out to the cup list. */}
           <button onClick={()=>nav("/")} aria-label="All cups" style={{background:"none",border:"none",color:TEXT,fontSize:26,lineHeight:1,cursor:"pointer",padding:0,minWidth:44,minHeight:44,display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>‹</button>
-          <div className="serif" style={{flex:1,minWidth:0,display:"flex",alignItems:"baseline",gap:8}}>
-            <h1 style={{margin:0,fontSize:16,fontWeight:700,color:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{meta.name}</h1>
+          {/* The cup's logo, 32px and uncropped; the Dormie mark when it has none. It
+              never shrinks: a long cup name is cut short first. */}
+          <span style={{width:32,height:32,flexShrink:0,display:"inline-flex",alignItems:"center",justifyContent:"center",marginRight:8}}>
+            {meta.logoUrl&&!logoFailed
+              ?<img src={meta.logoUrl} alt="" width={32} height={32} decoding="async" onError={()=>setLogoFailed(true)} style={{width:32,height:32,objectFit:"contain",display:"block"}}/>
+              :<DormieMark size={32}/>}
+          </span>
+          <div style={{flex:1,minWidth:0,display:"flex",alignItems:"baseline",gap:8}}>
+            <h1 className="serif" style={{margin:0,fontSize:19,color:TEXT,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{meta.name}</h1>
             {liveCount>0&&<span style={{fontSize:13,fontWeight:600,color:"var(--live)",whiteSpace:"nowrap",flexShrink:0,display:"inline-flex",alignItems:"center",gap:5}}><span style={{width:7,height:7,borderRadius:"50%",background:"var(--live)",animation:"pulse 2s infinite"}}/>{liveCount} live</span>}
           </div>
           {offlineQueue.length>0&&<div title="Scores waiting to sync" style={{fontSize:12,color:"var(--warn)",fontWeight:700}}>⚡{offlineQueue.length}</div>}
@@ -1799,7 +1807,7 @@ export default function CupView({ user }) {
               if (!mineHere.length) return null;
               return (
                 <div>
- className="serif"                  <h2 style={{fontSize:16,fontWeight:700,color:TEXT,margin:"4px 2px 8px",textAlign:"center"}}>{dayName(d.label)||`Day ${shownMatch.dayIdx+1}`}{mineHere.length>1?` · ${mineHere.length} matches`:""}</h2>
+                  <h2 className="serif" style={{fontSize:16,fontWeight:700,color:TEXT,margin:"4px 2px 8px",textAlign:"center"}}>{dayName(d.label)||`Day ${shownMatch.dayIdx+1}`}{mineHere.length>1?` · ${mineHere.length} matches`:""}</h2>
                   {mineHere.map(m=>{
                     const round=d.rounds?.[m.roundIdx??0];
                     const st=computeMatchStatus(m.scores,"A","B",m.startHole||0,round?.totalHoles||18,round?.pointValue||1,round?.allowExtraHoles||false,m.extra||[]);
@@ -2092,7 +2100,7 @@ export default function CupView({ user }) {
                   </button>
                 ))}
               </div>}
- className="serif"              <h2 style={{fontSize:16,fontWeight:700,color:TEXT,margin:"0 0 8px",textAlign:"center"}}>Individual scores</h2>
+              <h2 className="serif" style={{fontSize:16,fontWeight:700,color:TEXT,margin:"0 0 8px",textAlign:"center"}}>Individual scores</h2>
               {started.length===0&&notStarted.length===0?(
                 <div style={{textAlign:"center",padding:"40px 20px",color:"var(--muted)"}}><div style={{fontSize:24,marginBottom:8}}>⛳</div><div style={{fontSize:15}}>No scores entered yet</div></div>
               ):(

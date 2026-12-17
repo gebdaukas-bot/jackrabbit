@@ -107,8 +107,8 @@ export default function Home({ user }) {
       {/* Header: the app, then + (new cup, new match), light/dark, sign out. */}
       <header style={{ position: "sticky", top: "env(safe-area-inset-top)", zIndex: 50, background: "var(--bg)", borderBottom: `1px solid ${BORDER}` }}>
         <div className="fw-col" style={{ display: "flex", alignItems: "center", gap: 4, height: 52, padding: "0 4px 0 12px" }}>
-          <DormieMark className="serif" size={28} />
-          <h1 style={{ flex: 1, margin: "0 0 0 8px", fontSize: 16, fontWeight: 700, color: TEXT }}>Dormie</h1>
+          <DormieMark size={28} />
+          <h1 className="serif" style={{ flex: 1, margin: "0 0 0 8px", fontSize: 20, color: TEXT }}>Dormie</h1>
           <button onClick={() => setNewOpen(o => !o)} aria-label="New cup or match" aria-expanded={newOpen}
             style={{ minWidth: 44, minHeight: 44, background: "var(--primary)", border: "none", borderRadius:2, color: "var(--on-primary)", fontSize: 24, fontWeight: 600, lineHeight: 1, cursor: "pointer" }}>+</button>
           <button onClick={handleSignOut} style={{ minHeight: 44, padding: "0 8px", background: "none", border: "none", color: MUTED, fontSize: 14, cursor: "pointer" }}>Sign out</button>
@@ -182,8 +182,9 @@ export default function Home({ user }) {
                       ) : (
                         <>
                           <button onClick={() => nav(`/cup/${cup.id}`)} style={{ width: "100%", textAlign: "left", background: CARD, border: "none", borderRadius:2, padding: "12px 48px 12px 12px", cursor: "pointer", color: TEXT }}>
-                            <div className="serif" style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                              <div style={{ fontSize: 16, fontWeight: 700, color: TEXT }}>{cup.name}</div>
+                            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                              <CupLogo url={summaries[cup.id]?.logoUrl} size={28} />
+                              <div className="serif" style={{ fontSize: 17, color: TEXT, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cup.name}</div>
                               {cup.eventType === "live_match" && <span style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>· Match</span>}
                             </div>
                             <CupCardBody cup={cup} sum={summaries[cup.id]} />
@@ -271,12 +272,28 @@ function FeaturedCup({ cup, sum, onOpen }) {
       <div style={{ fontSize: 13, fontWeight: 600, color: sum.live ? "var(--live)" : MUTED, marginBottom: 4 }}>
         {sum.live > 0 ? <><LiveDot />Live now · {sum.live} match{sum.live === 1 ? "" : "es"}</> : sum.started ? "In progress" : "Up next"}
       </div>
- className="serif"      <div style={{ fontSize: 21, fontWeight:700, color: TEXT, marginBottom: 8 }}>{cup.name}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+        <CupLogo url={sum.logoUrl} size={32} />
+        <div className="serif" style={{ fontSize: 22, color: TEXT, minWidth: 0 }}>{cup.name}</div>
+      </div>
       {cup.eventType !== "live_match" && <ScoreLine sum={sum} big />}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12, paddingTop: 8, borderTop: "1px solid var(--divider)", gap: 8 }}>
         <span style={{ fontSize: 13, color: MUTED }}>{sum.status}{sum.place ? ` · ${sum.place}` : ""}</span>
         <span style={{ fontSize: 14, fontWeight: 700, color: "var(--accent)", whiteSpace: "nowrap" }}>Open ›</span>
       </div>
     </button>
+  );
+}
+
+// A cup's logo beside its name (uncropped), or the Dormie mark. Loaded lazily so
+// a long cup list doesn't wait on images.
+function CupLogo({ url, size }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span style={{ width: size, height: size, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+      {url && !failed
+        ? <img src={url} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(true)} style={{ width: size, height: size, objectFit: "contain", display: "block" }} />
+        : <DormieMark size={size} />}
+    </span>
   );
 }

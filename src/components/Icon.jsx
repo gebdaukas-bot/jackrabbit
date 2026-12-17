@@ -17,17 +17,17 @@ export default function Icon({ name, size = 16, strokeWidth = 2, style }) {
 }
 
 // The Dormie mark: a golf ball asleep on its tee (dormie, dormir), on a deep
-// green badge (Fairway). The iOS app icon keeps its own art (assets/icon.svg).
+// green badge (Blend). The iOS app icon keeps its own art (assets/icon.svg).
 export function DormieMark({ size = 22 }) {
   return (
     <svg aria-hidden width={size} height={size} viewBox="0 0 240 240" style={{ flexShrink: 0 }}>
-      <rect width="240" height="240" rx="54" fill="#12512F" />
-      <path d="M96 178h48l-8 22h-32z" fill="#97DAB4" />
-      <rect x="114" y="170" width="12" height="12" fill="#97DAB4" />
-      <circle cx="120" cy="118" r="62" fill="#F6F1E3" />
-      <path d="M92 120q10 10 20 0M130 120q10 10 20 0" stroke="#12512F" strokeWidth="5" fill="none" strokeLinecap="round" />
-      <path d="M122 138q6 5 12 0" stroke="#12512F" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <g fill="#97DAB4" fontFamily="Georgia, serif" fontWeight="700">
+      <rect width="240" height="240" rx="8" fill="#2C7A58" />
+      <path d="M96 178h48l-8 22h-32z" fill="#A2CEB3" />
+      <rect x="114" y="170" width="12" height="12" fill="#A2CEB3" />
+      <circle cx="120" cy="118" r="62" fill="#F4F5F0" />
+      <path d="M92 120q10 10 20 0M130 120q10 10 20 0" stroke="#132821" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <path d="M122 138q6 5 12 0" stroke="#132821" strokeWidth="4" fill="none" strokeLinecap="round" />
+      <g fill="#A2CEB3" fontFamily="Georgia, serif" fontWeight="700">
         <text x="172" y="62" fontSize="30">z</text>
         <text x="192" y="40" fontSize="22">z</text>
       </g>
