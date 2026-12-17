@@ -89,3 +89,20 @@ test("dark navy still looks blue, not black", () => {
     assert.ok(luminance(f) > 0.03, `${n} → ${f} too dark`);
   }
 });
+
+// ── Small marks stand out (3:1 against the surface) ─────────────────────────
+import { teamMark, SURFACE } from "./color.js";
+test("small marks: deep colors lightened to 3:1, same hue; CBS shades and black untouched", () => {
+  for (const raw of ["#003087", "#800000", "#4A148C", "#228B22", "#1B5E20", "#13294B"]) {
+    const fill = teamShade(raw);
+    for (const surface of ["bg", "card"]) {
+      const m = teamMark(fill, surface);
+      assert.ok(contrast(m, SURFACE[surface]) >= 3, `${raw} on ${surface}: ${m} ${contrast(m, SURFACE[surface]).toFixed(2)}`);
+      assert.ok(hueGap(hsl(fill).h, hsl(m).h) <= 6, `${raw} mark ${m} changed hue`);
+    }
+  }
+  for (const raw of ["#1E4FA8", "#7F7F7F", "#ffffff", "#000000"]) {
+    const fill = teamShade(raw);
+    assert.equal(teamMark(fill, "bg"), fill); assert.equal(teamMark(fill, "card"), fill);
+  }
+});

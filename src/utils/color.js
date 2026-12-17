@@ -200,3 +200,31 @@ export function tieBlend(a, b, { span = [0.17, 0.83], samples = 24 } = {}) {
   // Not reached for real shades; fall back to the lighter team's text.
   return { s0: 0.1, s1: 0.9, text: onTeam(luminance(a) > luminance(b) ? a : b), min: 0, outline: teamOutline(a) !== "none" || teamOutline(b) !== "none" };
 }
+
+// Small team marks (Blend): squares, chips, thin edge bars and hole strips. A
+// deep shade that holds up as a big fill (navy, maroon, dark purple, forest)
+// nearly vanishes this small, so the mark keeps the hue and is lightened until
+// it has 3:1 against the surface behind it: the page (#132821) or a raised card
+// (#21392F). The CBS cup's shades, white and black (outlined) are left alone.
+// Large fills (scoreboard, arrow blocks, ribbons) keep teamShade's shade.
+export const SURFACE = { bg: "#132821", card: "#21392F" };
+export const MIN_MARK = 3;
+const markCache = new Map();
+export function teamMark(fill, surface = "bg") {
+  if (!fill) return fill;
+  const s = SURFACE[surface] || surface;
+  const key = `${fill}|${s}`;
+  if (markCache.has(key)) return markCache.get(key);
+  let out = fill;
+  const up = upper(fill);
+  const fixed = Object.values(PINNED).includes(up) || up === "#0B0D0C" || luminance(fill) > 0.75;
+  const c = toHsl(fill);
+  if (!fixed && c && contrast(fill, s) < MIN_MARK) {
+    for (let l = c.l; l <= 0.97; l += 0.005) {
+      const x = fromHsl(c.hue, c.sat, l);
+      if (contrast(x, s) >= MIN_MARK) { out = x; break; }
+    }
+  }
+  markCache.set(key, out);
+  return out;
+}

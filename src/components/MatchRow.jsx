@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 import { computeMatchStatus } from "../utils/scoring";
 import { cupSidesFor } from "../utils/teams";
-import { onTeam, teamOutline, tieBlend } from "../utils/color";
+import { onTeam, teamOutline, tieBlend, teamMark } from "../utils/color";
 
 // A long name as initial + last name ("Bartholomew Ashworth" → "B. Ashworth").
 export function shortName(n) {
@@ -129,7 +129,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
       <div style={{ position: "relative", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 2,
         padding: right ? "6px 12px 6px 2px" : "6px 2px 6px 12px", alignItems: right ? "flex-end" : "flex-start", textAlign: right ? "right" : "left" }}>
         {/* The team's shade as a thin bar on the outer edge. */}
-        {!won && <span aria-hidden style={{ position: "absolute", top: 0, bottom: 0, [right ? "right" : "left"]: 0, width: 3, background: color, boxShadow: teamOutline(color) }} />}
+        {!won && <span aria-hidden style={{ position: "absolute", top: 0, bottom: 0, [right ? "right" : "left"]: 0, width: 3, background: teamMark(color), boxShadow: teamOutline(color) }} />}
         {players.map(([pk, hk]) => {
           const stk = `(${strokes(hk, s)})`;
           const f = fitName(match[pk], sideW ? sideW - textWidth(stk, 13, 400) - 4.5 : 0, NAME, weight);
@@ -213,8 +213,8 @@ function Ribbon({ color, side, center }) {
 }
 
 // A team's color swatch (real color, outlined where it would vanish).
-export function Swatch({ color, size = 10 }) {
-  return <span style={{ display: "inline-block", width: size, height: size, borderRadius: 2, background: color, boxShadow: teamOutline(color), flexShrink: 0 }} />;
+export function Swatch({ color, size = 10, surface = "bg" }) {
+  return <span style={{ display: "inline-block", width: size, height: size, borderRadius: 2, background: teamMark(color, surface), boxShadow: teamOutline(color), flexShrink: 0 }} />;
 }
 
 export { fmtPts };
@@ -227,7 +227,7 @@ export function HoleStrip({ match, teams, round }) {
   return (
     <div aria-hidden style={{ display: "grid", gridTemplateColumns: `repeat(${order.length}, 1fr)`, gap: 2 }}>
       {order.map(i => { const r = match.scores?.[i]; const c = r === "A" ? sides.teamAColor : r === "B" ? sides.teamBColor : null;
-        return <span key={i} style={{ height: 8, borderRadius: 1, background: c || (r === "H" ? "var(--halved)" : "transparent"), boxShadow: c ? teamOutline(c) : r === "H" ? "none" : "inset 0 0 0 1px var(--divider)" }} />; })}
+        return <span key={i} style={{ height: 8, borderRadius: 1, background: c ? teamMark(c) : r === "H" ? "var(--halved)" : "transparent", boxShadow: c ? teamOutline(c) : r === "H" ? "none" : "inset 0 0 0 1px var(--divider)" }} />; })}
     </div>
   );
 }

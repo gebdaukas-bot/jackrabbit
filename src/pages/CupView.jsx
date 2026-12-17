@@ -4,7 +4,7 @@ import { useTheme } from "../context/ThemeContext";
 import { db, ref, onValue, set, update } from "../firebase";
 import { computeMatchStatus, standings, fmtPts, courseHcp, playingHcp, strokesOffLow, matchStrokes, SHAMBLE_ALLOWANCE, sentenceLabel } from "../utils/scoring";
 import { teamInk, getTeams, cupSidesFor, matchTeams, teamsToMeta, autoShort, MAX_TEAMS, TEAM_IDS, DEFAULT_TEAM_COLORS, DEFAULT_TEAM_NAMES } from "../utils/teams";
-import { contrastText, teamOutline } from "../utils/color";
+import { contrastText, teamOutline, teamMark } from "../utils/color";
 import HoleEntry from "../components/HoleEntry";
 import GroupHoleEntry from "../components/GroupHoleEntry";
 import HoleByHoleTable from "../components/HoleByHoleTable";
@@ -2166,7 +2166,7 @@ export default function CupView({ user }) {
                                   <td style={{...pin(bg,0),padding:"8px 6px",fontSize:12,fontWeight:700,color:"var(--muted2)",whiteSpace:"nowrap"}}>{row.pos}</td>
                                   <td style={{...pin(bg,24),padding:"8px 4px 8px 6px",maxWidth:holes.length?104:160}}>
                                     <div style={{display:"flex",alignItems:"center",gap:6,minWidth:0}}>
-                                      <span style={{width:4,alignSelf:"stretch",minHeight:28,borderRadius:2,background:teamFillOf(row.team),boxShadow:teamOutline(teamFillOf(row.team),theme),flexShrink:0}}/>
+                                      <span style={{width:4,alignSelf:"stretch",minHeight:28,borderRadius:2,background:teamMark(teamFillOf(row.team),"card"),boxShadow:teamOutline(teamFillOf(row.team),theme),flexShrink:0}}/>
                                       <div style={{minWidth:0}}>
                                         <FitName name={row.name} width={holes.length?84:140} style={{color:TEXT}}/>
                                         <div style={{fontSize:12,color:MUTED}}>{row.final||row.holesPlayed>=18?"F":`Thru ${row.holesPlayed}`}{multiRound?` · R${row.roundIdx+1}`:""}</div>
@@ -2191,7 +2191,7 @@ export default function CupView({ user }) {
                     <div style={{fontSize:12,color:MUTED,marginBottom:6}}>Not started</div>
                     {notStarted.map(r=>(
                       <div key={r.key} style={{display:"flex",justifyContent:"space-between",padding:"8px 10px",background:CARD,borderRadius:2,marginBottom:4}}>
-                        <span style={{fontSize:14,fontWeight:600,color:TEXT,display:"inline-flex",alignItems:"center",gap:6}}><span style={{width:4,height:16,borderRadius:2,background:teamFillOf(r.team),boxShadow:teamOutline(teamFillOf(r.team),theme)}}/>{r.name}{multiRound&&<span style={{fontSize:12,color:MUTED,marginLeft:5}}>R{r.roundIdx+1}</span>}</span>
+                        <span style={{fontSize:14,fontWeight:600,color:TEXT,display:"inline-flex",alignItems:"center",gap:6}}><span style={{width:4,height:16,borderRadius:2,background:teamMark(teamFillOf(r.team),"card"),boxShadow:teamOutline(teamFillOf(r.team),theme)}}/>{r.name}{multiRound&&<span style={{fontSize:12,color:MUTED,marginLeft:5}}>R{r.roundIdx+1}</span>}</span>
                         <span style={{fontSize:12,color:MUTED}}>{r.teeTime||"—"}</span>
                       </div>
                     ))}

@@ -6,7 +6,7 @@ import { contrastText } from "../utils/color";
 import ScoreInput from "./ScoreInput";
 import OverflowMenu from "./OverflowMenu";
 import { confirmTap } from "../utils/haptics";
-import { teamOutline } from "../utils/color";
+import { teamOutline, teamMark } from "../utils/color";
 import HcpModal from "./HcpModal";
 import HoleToast from "./HoleToast";
 import { holeSummary } from "../utils/holeSummary";
@@ -150,7 +150,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
     return (
       <div style={{ border: "1px solid var(--divider)", borderRadius: 2, padding: "10px 12px 12px", marginBottom: 8 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-          <span style={{ width: 12, height: 12, borderRadius: 2, background: color, boxShadow: teamOutline(color), flexShrink: 0 }} />
+          <span style={{ width: 12, height: 12, borderRadius: 2, background: teamMark(color), boxShadow: teamOutline(color), flexShrink: 0 }} />
           <span style={{ flex: 1, minWidth: 0, fontSize: 15, fontWeight: 600, color: TEXT, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
           {!isSingles && <span style={{ fontSize: 13, color: MUTED, whiteSpace: "nowrap" }}>Best net <b style={{ color: TEXT, fontWeight: 600 }}>{noneTouched ? "–" : best}</b></span>}
         </div>

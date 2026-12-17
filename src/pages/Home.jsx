@@ -7,7 +7,7 @@ import { auth, signOut, db, ref, onValue, set, get, isNative } from "../firebase
 import { deleteUser, OAuthProvider, reauthenticateWithCredential, revokeAccessToken } from "firebase/auth";
 import { FirebaseAuthentication } from "@capacitor-firebase/authentication";
 import { summarizeCup } from "../utils/cupSummary";
-import { teamOutline } from "../utils/color";
+import { teamOutline, teamMark } from "../utils/color";
 import { DormieMark } from "../components/Icon";
 import CupLogo from "../components/CupLogo";
 
@@ -232,7 +232,7 @@ function LiveDot() {
 function ScoreLine({ sum, big = false }) {
   const { TEXT, theme } = useTheme();
   const fmt = n => (Number.isInteger(n) ? String(n) : Number(n).toFixed(1));
-  const chip = t => <span style={{ display: "inline-block", width: 10, height: 10, borderRadius:2, background: t.fill, boxShadow: teamOutline(t.fill), margin: "0 6px 0 0", verticalAlign: "-1px" }} />;
+  const chip = t => <span style={{ display: "inline-block", width: 10, height: 10, borderRadius:2, background: teamMark(t.fill, "card"), boxShadow: teamOutline(t.fill), margin: "0 6px 0 0", verticalAlign: "-1px" }} />;
   const pts = Object.fromEntries(sum.rows.map(r => [r.team.id, r.actual]));
   const size = big ? 16 : 14;
   if (sum.teams.length === 2) {
