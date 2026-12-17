@@ -46,8 +46,10 @@ export function summarizeCup(cup, now = Date.now()) {
   const finished = !!winner || (total > 0 && done === total);
   const started = done > 0 || live > 0;
   const course = days[0]?.rounds?.[0]?.course?.name;
-  const created = cup.meta.createdAt ? new Date(cup.meta.createdAt) : null;
-  const when = created ? `${MONTHS[created.getMonth()]} ${created.getFullYear()}` : null;
+  // The month the cup is played: from its first round date, never from when it
+  // was created. No date set, no month.
+  const sd = /^\d{4}-\d{2}-\d{2}$/.test(cup.meta.startDate || "") ? cup.meta.startDate.split("-").map(Number) : null;
+  const when = sd ? `${MONTHS[sd[1] - 1]} ${sd[0]}` : null;
 
   // Its dates have passed but it never finished (scores missing, matches never
   // entered): it belongs with the past cups, flagged as unfinished.
