@@ -185,8 +185,8 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, warmupScores, tea
         return (
           <div key={ri} style={{ marginBottom: 16 }}>
             <div style={{ textAlign: "center", margin: "4px 0 8px" }}>
-              {line1 && <h3 className="serif" style={{ fontSize: 19, color: TEXT, margin: 0 }}>{line1}</h3>}
-              <div style={{ fontSize: 13, color: MUTED, marginTop: 2 }}>{line2}</div>
+              {line1 && <h3 className="serif" style={{ fontSize: 19, color: "var(--round-gold)", margin: 0 }}>{line1}</h3>}
+              <div style={{ fontSize: 13, color: "var(--round-gold-sub)", marginTop: 2 }}>{line2}</div>
             </div>
             {/* Rows run edge to edge with 1px lines, no card. */}
             <div style={{ margin: "0 -12px", borderTop: "1px solid var(--divider)", borderBottom: "1px solid var(--divider)" }}>
