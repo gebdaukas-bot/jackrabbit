@@ -194,11 +194,25 @@ function DayBlock({ day, dayIdx, contests = {}, teams, onOpen, warmupScores, tea
                 );
               })}
             </div>
+            {/* Longest drive and closest to the pin for this round: who holds each. */}
             {leaders.length > 0 && (
-              <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "4px 16px", marginTop: 8, fontSize: 13, color: MUTED }}>
-                {leaders.map(({ t, hole, c }) => (
-                  <span key={t}>{t === "ld" ? "Longest drive" : "Closest to the pin"} · hole {hole}: <b style={{ color: TEXT, fontWeight: 600 }}>{c ? c.name : "up for grabs"}</b>{c && t === "ctp" ? ` · ${fmtFeet(c.inches)}` : ""}</span>
-                ))}
+              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                {leaders.map(({ t, hole, c }) => {
+                  const team = c && teams.find(x => x.id === c.team);
+                  return (
+                    <div key={t} style={{ flex: 1, minWidth: 0, padding: "8px 10px", border: "1px solid var(--divider)", borderRadius: 2 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: MUTED }}>
+                        <Icon name={t === "ld" ? "drive" : "pin"} size={14} />
+                        <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t === "ld" ? "Longest drive" : "Closest to pin"} · {hole}</span>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4, fontSize: 14, fontWeight: c ? 600 : 400, color: c ? TEXT : MUTED, minWidth: 0 }}>
+                        {team && <Swatch color={team.fill} size={10} />}
+                        <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{c ? c.name : "Up for grabs"}</span>
+                        {c && t === "ctp" && <span style={{ marginLeft: "auto", paddingLeft: 6, fontWeight: 500, whiteSpace: "nowrap" }}>{fmtFeet(c.inches)}</span>}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -307,7 +321,7 @@ function AdminCourses({ initDays, onSave, onBack }) {
       {/* Side contests for this round: the hole for each, or none. Longest drive is
           offered on par 4s and 5s only, closest to the pin on par 3s only. */}
       <div style={{display:"flex",gap:10,marginBottom:12}}>
-        {[["ld","Longest drive hole"],["ctp","Closest to the PIN hole"]].map(([t,label])=>(
+        {[["ld","Longest drive hole"],["ctp","Closest to the pin hole"]].map(([t,label])=>(
           <div key={t} style={{flex:1,minWidth:0}}>
             <div style={{fontSize:12,color:MUTED,marginBottom:4}}>{label}</div>
             <select value={round.contests?.[t]??""} onChange={e=>updateRoundField("contests",{...(round.contests||{}),[t]:e.target.value===""?null:Number(e.target.value)})}
