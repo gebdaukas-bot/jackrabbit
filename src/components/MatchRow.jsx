@@ -24,12 +24,21 @@ export function fmtStrokes(n) {
 const fmtPts = n => (Number.isInteger(n) ? String(n) : Number(n).toFixed(1));
 
 // Width of a string in the app's sans at a size and weight, for fitting names.
-let measureCtx = null;
+let measureEl = null;
 export function textWidth(str, size, weight, family) {
-  if (typeof document === "undefined") return str.length * size * 0.55;
-  measureCtx = measureCtx || document.createElement("canvas").getContext("2d");
-  measureCtx.font = `${weight} ${size}px ${family || getComputedStyle(document.body).fontFamily}`;
-  return measureCtx.measureText(str).width;
+  if (typeof document === "undefined") return str.length * size * 0.5;
+  // A hidden span, so the 90% font width (font-stretch) counts; canvas ignores it.
+  if (!measureEl) {
+    measureEl = document.createElement("span");
+    measureEl.setAttribute("aria-hidden", "true");
+    Object.assign(measureEl.style, { position: "absolute", visibility: "hidden", whiteSpace: "pre", left: "-9999px", top: "0", fontStretch: "90%" });
+    document.body.appendChild(measureEl);
+  }
+  measureEl.style.fontFamily = family || "var(--sans)";
+  measureEl.style.fontSize = `${size}px`;
+  measureEl.style.fontWeight = String(weight);
+  measureEl.textContent = str;
+  return measureEl.getBoundingClientRect().width;
 }
 
 // How to show a name in `avail` px: the full name if it fits, then initial +
@@ -167,7 +176,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
 // A team's color swatch (real color, outlined where it would vanish).
 export function Swatch({ color, size = 10 }) {
   const { theme } = useTheme();
-  return <span style={{ display: "inline-block", width: size, height: size, borderRadius: 3, background: color, boxShadow: teamOutline(color, theme), flexShrink: 0 }} />;
+  return <span style={{ display: "inline-block", width: size, height: size, borderRadius:2, background: color, boxShadow: teamOutline(color, theme), flexShrink: 0 }} />;
 }
 
 export { fmtPts };

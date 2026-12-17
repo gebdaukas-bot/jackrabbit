@@ -43,11 +43,11 @@ export default function JoinPage({ user }) {
   return (
     <div style={{ minHeight: "var(--page-h)", boxSizing: "border-box", display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
       <LiveBackground/>
-      <div style={{ background:"var(--card)", borderRadius:12, padding:"32px 28px", width:"100%", maxWidth:340, textAlign:"center" }}>
+      <div style={{ background:"var(--card)", borderRadius:2, padding:"32px 28px", width:"100%", maxWidth:340, textAlign:"center" }}>
         {status === "joining" && (
           <>
             <div style={{ marginBottom:12, display:"flex", justifyContent:"center" }}><DormieMark size={48}/></div>
-            <div style={{ fontSize:16, fontWeight:800, color:"var(--accent)", marginBottom:8 }}>Dormie</div>
+            <div style={{ fontSize:16, fontWeight:700, color:"var(--accent)", marginBottom:8 }}>Dormie</div>
             <div style={{ fontSize:14, color:MUTED }}>Joining cup…</div>
           </>
         )}
@@ -55,7 +55,7 @@ export default function JoinPage({ user }) {
           <>
             <div style={{ fontSize:32, marginBottom:12 }}>⚠️</div>
             <div style={{ fontSize:14, color:"var(--danger)", marginBottom:20 }}>{error}</div>
-            <button onClick={()=>nav("/")} style={{ padding:"10px 24px", background:"var(--primary)", border:"none", borderRadius:10, color:"var(--on-primary)", fontWeight:800, fontSize:14, cursor:"pointer" }}>
+            <button onClick={()=>nav("/")} style={{ padding:"10px 24px", background:"var(--primary)", border:"none", borderRadius:2, color:"var(--on-primary)", fontWeight:700, fontSize:14, cursor:"pointer" }}>
               Go Home
             </button>
           </>
@@ -73,12 +73,12 @@ function GetTheApp({ code, onBrowser }) {
       overflowY: "auto", background: "var(--bg)" }}>
       <div style={{ width: "100%", maxWidth: 400, margin: "auto", textAlign: "center", color: "#fff" }}>
         <div style={{ display: "flex", justifyContent: "center" }}><DormieMark size={64} /></div>
-        <div style={{ fontSize: 24, fontWeight:800, marginTop: 18, lineHeight: 1.2 }}>You're invited to a cup</div>
+        <div className="serif" style={{ fontSize: 24, fontWeight:700, marginTop: 18, lineHeight: 1.2 }}>You're invited to a cup</div>
         <div style={{ fontSize: 16, color: "var(--muted)", marginTop: 8, lineHeight: 1.45 }}>
           Get Dormie for live scores, your matches and notifications when points go up.
         </div>
         <a href={APP_STORE}
-          style={{ display: "block", marginTop: 26, padding: 16, background: "var(--primary)", borderRadius: 12, color:"var(--on-primary)", fontWeight:800, fontSize: 14, textDecoration: "none" }}>
+          style={{ display: "block", marginTop: 26, padding: 16, background: "var(--primary)", borderRadius:2, color:"var(--on-primary)", fontWeight:700, fontSize: 14, textDecoration: "none" }}>
           Get the app
         </a>
         {code && (
@@ -87,8 +87,8 @@ function GetTheApp({ code, onBrowser }) {
               Then sign in, tap <b>Join a cup</b> and enter this code (or tap the invite link again):
             </div>
             <button onClick={async () => { if (await copyText(code)) { setCopied(true); setTimeout(() => setCopied(false), 1800); } }}
-              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", background: "rgba(255,255,255,0.07)", border: `1px solid ${copied ? "var(--accent)" : "rgba(255,255,255,0.12)"}`, borderRadius: 12, cursor: "pointer" }}>
-              <span style={{ fontSize: 24, fontWeight:800, color: "var(--accent)" }}>{code}</span>
+              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", background: "rgba(255,255,255,0.07)", border: `1px solid ${copied ? "var(--accent)" : "rgba(255,255,255,0.12)"}`, borderRadius:2, cursor: "pointer" }}>
+              <span style={{ fontSize: 24, fontWeight:700, color: "var(--accent)" }}>{code}</span>
               <span style={{ fontSize: 14, fontWeight: 700, color: copied ? "var(--accent)" : "var(--muted)" }}>{copied ? "Copied ✓" : "Copy code"}</span>
             </button>
           </div>

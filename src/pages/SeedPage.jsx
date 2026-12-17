@@ -34,10 +34,10 @@ export default function SeedPage({ user }) {
   return (
     <div style={{minHeight: "var(--page-h)", boxSizing: "border-box",background:BG,color:TEXT,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:24}}>
       <div style={{width:"100%",maxWidth:440}}>
-        <div style={{fontSize:20,fontWeight:800,color:"var(--accent)",marginBottom:4}}>CBS CUP 2027 SEED</div>
+        <div style={{fontSize:20,fontWeight:700,color:"var(--accent)",marginBottom:4}}>CBS CUP 2027 SEED</div>
         <div style={{fontSize:12,color:MUTED,marginBottom:24}}>Creates CBS Ryder Cup 2027 (Sea Pines) from src/seed/cbsCup2027.json. Re-run after the draft to load the new rosters and groups; it refuses once scores exist.</div>
 
-        <div style={{background:CARD,borderRadius:12,padding:20,marginBottom:16}}>
+        <div style={{background:CARD,borderRadius:2,padding:20,marginBottom:16}}>
           <div style={{fontSize:12,color:MUTED,marginBottom:12}}>This will:</div>
           <ul style={{fontSize:12,color:TEXT,paddingLeft:18,lineHeight:2}}>
             <li>Create <code style={{color:"var(--accent)"}}>cups/{CBS_2027_CUP_ID}/</code> with 4 teams and all 48 players</li>
@@ -49,25 +49,25 @@ export default function SeedPage({ user }) {
         </div>
 
         {log.length>0&&(
-          <div style={{background:"var(--bg-b)",border:`1px solid ${BORDER}`,borderRadius:10,padding:14,marginBottom:16,fontSize:12,color:"var(--live)",maxHeight:200,overflowY:"auto"}}>
+          <div style={{background:"var(--bg-b)",border:`1px solid ${BORDER}`,borderRadius:2,padding:14,marginBottom:16,fontSize:12,color:"var(--live)",maxHeight:200,overflowY:"auto"}}>
             {log.map((l,i)=><div key={i}>{l}</div>)}
           </div>
         )}
 
         {!done?(
           <button onClick={handleSeed} disabled={status==="running"}
-            style={{width:"100%",padding:"14px",background:status==="running"?CARD2:"var(--accent)",border:"none",borderRadius:12,color:status==="running"?MUTED:"var(--on-primary)",fontWeight:800,fontSize:14,cursor:status==="running"?"wait":"pointer"}}>
+            style={{width:"100%",padding:"14px",background:status==="running"?CARD2:"var(--accent)",border:"none",borderRadius:2,color:status==="running"?MUTED:"var(--on-primary)",fontWeight:700,fontSize:14,cursor:status==="running"?"wait":"pointer"}}>
             {status==="running"?"Seeding…":"Run seed"}
           </button>
         ):(
           <button onClick={()=>nav(`/cup/${CBS_2027_CUP_ID}`)}
-            style={{width:"100%",padding:"14px",background:"var(--primary)",border:"none",borderRadius:12,color:"var(--on-primary)",fontWeight:800,fontSize:14,cursor:"pointer"}}>
+            style={{width:"100%",padding:"14px",background:"var(--primary)",border:"none",borderRadius:2,color:"var(--on-primary)",fontWeight:700,fontSize:14,cursor:"pointer"}}>
             OPEN CBS CUP 2027 →
           </button>
         )}
         <button onClick={async()=>{try{await fixCBSCup2026();setLog(l=>[...l,"✓ CBS 2026 names fixed — Saturday pairings and Hunter v Ryan."]);}catch(e){setLog(l=>[...l,`✗ ${e.message}`]);}}}
-          style={{width:"100%",marginTop:10,padding:"10px",background:"none",border:`1px solid color-mix(in srgb, var(--accent) 40%, transparent)`,borderRadius:10,color:"var(--accent)",fontSize:12,cursor:"pointer"}}>FIX CBS 2026 PAIRINGS</button>
-        <button onClick={()=>nav("/")} style={{width:"100%",marginTop:10,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"}}>← Back to home</button>
+          style={{width:"100%",marginTop:10,padding:"10px",background:"none",border:`1px solid color-mix(in srgb, var(--accent) 40%, transparent)`,borderRadius:2,color:"var(--accent)",fontSize:12,cursor:"pointer"}}>FIX CBS 2026 PAIRINGS</button>
+        <button onClick={()=>nav("/")} style={{width:"100%",marginTop:10,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:2,color:MUTED,fontSize:12,cursor:"pointer"}}>← Back to home</button>
       </div>
     </div>
   );

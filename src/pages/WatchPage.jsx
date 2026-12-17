@@ -79,24 +79,24 @@ export default function WatchPage() {
       <LiveBackground/>
       <div style={{ maxWidth: 480, margin: "0 auto", padding: "20px 14px 40px" }}>
         <div style={{ textAlign: "center", marginBottom: 16 }}>
-          <div style={{ fontSize: 12, fontWeight: 800, color: "var(--accent)" }}>Dormie · view only</div>
-          <div style={{ fontSize: 16, fontWeight:800, marginTop: 4 }}>{meta.name}</div>
+          <div style={{ fontSize: 12, fontWeight:700, color: "var(--accent)" }}>Dormie · view only</div>
+          <div style={{ fontSize: 16, fontWeight:700, marginTop: 4 }}>{meta.name}</div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "stretch", borderRadius: 10, overflow: "hidden", border: `1px solid ${BORDER}`, marginBottom: 16 }}>
+        <div style={{ display: "flex", alignItems: "stretch", borderRadius:2, overflow: "hidden", border: `1px solid ${BORDER}`, marginBottom: 16 }}>
           <div style={{ flex: 1, background: sides.teamAColor, padding: "12px 14px", minWidth: 0 }}>
-            <div style={{ fontSize: 12, fontWeight:800, color: `${contrastText(sides.teamAColor)}cc` }}>{sides.teamAName}</div>
+            <div style={{ fontSize: 12, fontWeight:700, color: `${contrastText(sides.teamAColor)}cc` }}>{sides.teamAName}</div>
           </div>
           <div style={{ background: "var(--panel-c)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 14px", flexShrink: 0, minWidth: 100 }}>
             {st.state === "pending" && <div style={{ fontSize: 12, color: "var(--muted)" }}>Not started</div>}
-            {st.state === "live" && <><div style={{ fontSize: 12, color: "var(--muted)" }}>Thru {st.holesPlayed}</div><div style={{ fontSize: 24, fontWeight:800 }}>{!st.leader ? "AS" : `${st.up}UP`}</div></>}
-            {st.state === "extra" && <><div style={{ fontSize: 12, color: "var(--accent)" }}>Playoff</div><div style={{ fontSize: 14, fontWeight:800 }}>{st.sublabel}</div></>}
-            {st.state === "halved" && <div style={{ fontSize: 12, fontWeight:800, color: "var(--muted-b)" }}>Halved</div>}
-            {st.state === "complete" && <><div style={{ fontSize: 12, color: "var(--accent)", fontWeight: 700 }}>Final</div><div style={{ fontSize: 16, fontWeight:800 }}>{st.sublabel}</div></>}
+            {st.state === "live" && <><div style={{ fontSize: 12, color: "var(--muted)" }}>Thru {st.holesPlayed}</div><div style={{ fontSize: 24, fontWeight:700 }}>{!st.leader ? "AS" : `${st.up}UP`}</div></>}
+            {st.state === "extra" && <><div style={{ fontSize: 12, color: "var(--accent)" }}>Playoff</div><div style={{ fontSize: 14, fontWeight:700 }}>{st.sublabel}</div></>}
+            {st.state === "halved" && <div style={{ fontSize: 12, fontWeight:700, color: "var(--muted-b)" }}>Halved</div>}
+            {st.state === "complete" && <><div style={{ fontSize: 12, color: "var(--accent)", fontWeight: 700 }}>Final</div><div style={{ fontSize: 16, fontWeight:700 }}>{st.sublabel}</div></>}
             {st.state === "gap" && <div style={{ fontSize: 12, color: "var(--warn)" }}>⚠ Missing</div>}
           </div>
           <div style={{ flex: 1, background: sides.teamBColor, padding: "12px 14px", minWidth: 0, textAlign: "right" }}>
-            <div style={{ fontSize: 12, fontWeight:800, color: `${contrastText(sides.teamBColor)}cc` }}>{sides.teamBName}</div>
+            <div style={{ fontSize: 12, fontWeight:700, color: `${contrastText(sides.teamBColor)}cc` }}>{sides.teamBName}</div>
           </div>
         </div>
 

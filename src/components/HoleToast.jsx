@@ -16,8 +16,8 @@ export default function HoleToast({ items, onDone }) {
     <div onClick={onDone} role="status"
       style={{ position: "fixed", top: "calc(env(safe-area-inset-top) + 10px)", left: 12, right: 12, maxWidth: 876, margin: "0 auto", zIndex: 400, display: "flex", flexDirection: "column", gap: 6, animation: "fadeIn .18s ease-out", cursor: "pointer" }}>
       {items.map((it, i) => (
-        <div key={i} style={{ background: "var(--card)", border: `1px solid ${it.color || "var(--accent)"}`, borderLeft: `5px solid ${it.color || "var(--accent)"}`, borderRadius: 12, padding: "10px 14px", boxShadow: "0 6px 24px #0008" }}>
-          <div style={{ fontSize: 14, fontWeight:800, color: "#fff" }}>{it.title}</div>
+        <div key={i} style={{ background: "var(--card)", border: `1px solid ${it.color || "var(--accent)"}`, borderLeft: `5px solid ${it.color || "var(--accent)"}`, borderRadius:2, padding: "10px 14px" }}>
+          <div style={{ fontSize: 14, fontWeight:700, color: "#fff" }}>{it.title}</div>
           <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{it.detail}</div>
         </div>
       ))}

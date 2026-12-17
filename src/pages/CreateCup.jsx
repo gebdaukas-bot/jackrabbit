@@ -36,7 +36,7 @@ function Step1({ data, setData }) {
       value={data[key]}
       onChange={e => setData(d => ({ ...d, [key]: e.target.value }))}
       placeholder={placeholder}
-      style={{ width:"100%", padding:"10px 12px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, outline:"none", boxSizing:"border-box", marginTop:6, ...extra }}
+      style={{ width:"100%", padding:"10px 12px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, outline:"none", boxSizing:"border-box", marginTop:6, ...extra }}
     />
   );
 
@@ -88,7 +88,7 @@ function Step1({ data, setData }) {
         <div style={{ display:"flex", gap:8 }}>
           {[2,3,4].map(n=>(
             <button key={n} onClick={()=>setTeamCount(n)}
-              style={{ flex:1, padding:"12px 4px", background:data.teams.length===n?"var(--primary)":"none", border:`1px solid ${data.teams.length===n?"var(--accent)":BORDER}`, borderRadius:10, color:data.teams.length===n?"var(--on-primary)":TEXT, fontWeight:data.teams.length===n?900:400, fontSize:16, cursor:"pointer" }}>
+              style={{ flex:1, padding:"12px 4px", background:data.teams.length===n?"var(--primary)":"none", border:`1px solid ${data.teams.length===n?"var(--accent)":BORDER}`, borderRadius:2, color:data.teams.length===n?"var(--on-primary)":TEXT, fontWeight:data.teams.length===n?900:400, fontSize:16, cursor:"pointer" }}>
               {n}
             </button>
           ))}
@@ -100,10 +100,10 @@ function Step1({ data, setData }) {
           <div style={{ flex:1 }}>
             <label style={{ fontSize:13, color:TEXT, fontWeight:600 }}>Team {i+1} name</label>
             <input value={t.name} onChange={e=>setTeam(i,{name:e.target.value})} placeholder={DEFAULT_TEAM_NAMES[i]}
-              style={{ width:"100%", padding:"10px 12px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, outline:"none", boxSizing:"border-box", marginTop:6 }}/>
+              style={{ width:"100%", padding:"10px 12px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, outline:"none", boxSizing:"border-box", marginTop:6 }}/>
           </div>
           <input type="color" value={t.color} onChange={e=>setTeam(i,{color:e.target.value})} title={`${t.name} color`}
-            style={{ width:52, height:42, padding:2, background:"none", border:`1px solid ${BORDER}`, borderRadius:10, cursor:"pointer", flexShrink:0 }} />
+            style={{ width:52, height:42, padding:2, background:"none", border:`1px solid ${BORDER}`, borderRadius:2, cursor:"pointer", flexShrink:0 }} />
         </div>
       ))}
 
@@ -169,34 +169,34 @@ function Step2({ data, setData }) {
       <div style={{ marginBottom:16 }}>
         <div style={{ display:"flex", gap:8, marginBottom:6, alignItems:"center" }}>
           <select value={validTeam(pasteTeam)} onChange={e=>setPasteTeam(e.target.value)}
-            style={{ padding:"6px 8px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:12, cursor:"pointer" }}>
+            style={{ padding:"6px 8px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:12, cursor:"pointer" }}>
             {teamOpts}
           </select>
           <button onClick={pasteList} disabled={!pasteText.trim()}
-            style={{ padding:"6px 14px", background:pasteText.trim()?"var(--primary)":"none", border:`1px solid ${pasteText.trim()?"var(--accent)":BORDER}`, borderRadius:10, color:pasteText.trim()?"var(--on-primary)":MUTED, fontWeight:700, fontSize:12, cursor:pasteText.trim()?"pointer":"default" }}>
+            style={{ padding:"6px 14px", background:pasteText.trim()?"var(--primary)":"none", border:`1px solid ${pasteText.trim()?"var(--accent)":BORDER}`, borderRadius:2, color:pasteText.trim()?"var(--on-primary)":MUTED, fontWeight:700, fontSize:12, cursor:pasteText.trim()?"pointer":"default" }}>
             Add All
           </button>
         </div>
         <textarea value={pasteText} onChange={e=>setPasteText(e.target.value)}
           placeholder={"Paste names, one per line…\nAdd handicap after name: 'Tiger Woods 8.4'"}  rows={3}
-          style={{ width:"100%", padding:"8px 10px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, outline:"none", resize:"vertical", boxSizing:"border-box", fontFamily:"inherit" }}/>
+          style={{ width:"100%", padding:"8px 10px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, outline:"none", resize:"vertical", boxSizing:"border-box", fontFamily:"inherit" }}/>
       </div>
 
       {/* Manual add */}
       <div style={{ display:"flex", gap:6, marginBottom:12, flexWrap:"wrap" }}>
         <input value={newName} onChange={e=>setNewName(e.target.value)} placeholder="Player name"
           onKeyDown={e=>e.key==="Enter"&&addPlayer()}
-          style={{ flex:"1 1 120px", padding:"8px 10px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, outline:"none" }} />
+          style={{ flex:"1 1 120px", padding:"8px 10px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, outline:"none" }} />
         <select value={validTeam(newTeam)} onChange={e=>setNewTeam(e.target.value)}
-          style={{ padding:"8px 10px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, cursor:"pointer" }}>
+          style={{ padding:"8px 10px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, cursor:"pointer" }}>
           {teamOpts}
         </select>
         <div style={{ display:"flex", alignItems:"center" }}>
-          <button onClick={()=>setNewHcp(h=>Math.round(Math.max(-10,h-0.1)*10)/10)} style={{ width:28, height:32, background:CARD2, border:`1px solid ${BORDER}`, borderRadius:"6px 0 0 6px", color:TEXT, cursor:"pointer", fontSize:14 }}>−</button>
+          <button onClick={()=>setNewHcp(h=>Math.round(Math.max(-10,h-0.1)*10)/10)} style={{ width:28, height:32, background:CARD2, border:`1px solid ${BORDER}`, borderRadius:"2px 0 0 2px", color:TEXT, cursor:"pointer", fontSize:14 }}>−</button>
           <div style={{ width:52, height:32, background:CARD2, border:`1px solid ${BORDER}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, color:"var(--accent)" }}>{newHcp<0?`+${Math.abs(newHcp).toFixed(1)}`:Number(newHcp).toFixed(1)}</div>
-          <button onClick={()=>setNewHcp(h=>Math.round(Math.min(36,h+0.1)*10)/10)} style={{ width:28, height:32, background:CARD2, border:`1px solid ${BORDER}`, borderRadius:"0 6px 6px 0", color:TEXT, cursor:"pointer", fontSize:14 }}>+</button>
+          <button onClick={()=>setNewHcp(h=>Math.round(Math.min(36,h+0.1)*10)/10)} style={{ width:28, height:32, background:CARD2, border:`1px solid ${BORDER}`, borderRadius:"0 2px 2px 0", color:TEXT, cursor:"pointer", fontSize:14 }}>+</button>
         </div>
-        <button onClick={addPlayer} style={{ padding:"8px 14px", background:"var(--primary)", border:"none", borderRadius:10, color:"var(--on-primary)", fontWeight:700, fontSize:14, cursor:"pointer" }}>Add</button>
+        <button onClick={addPlayer} style={{ padding:"8px 14px", background:"var(--primary)", border:"none", borderRadius:2, color:"var(--on-primary)", fontWeight:700, fontSize:14, cursor:"pointer" }}>Add</button>
       </div>
       {data.teams.map(team=>{
         const players = data.players.filter(p=>p.team===team.id);
@@ -209,17 +209,17 @@ function Step2({ data, setData }) {
             {players.map((p,ri)=>{
               const gi = data.players.findIndex(x=>x===p);
               return (
-                <div key={ri} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"6px 10px", background:CARD2, borderRadius:10, marginBottom:4 }}>
+                <div key={ri} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"6px 10px", background:CARD2, borderRadius:2, marginBottom:4 }}>
                   <span style={{ fontSize:14, color:TEXT }}>{p.name}</span>
                   <div style={{ display:"flex", alignItems:"center", gap:6 }}>
                     <span style={{ fontSize:12, color:MUTED }}>HCP</span>
-                    <button onClick={()=>adjustHcp(gi,-0.1)} style={{ width:24, height:26, background:"none", border:`1px solid ${BORDER}`, borderRadius:"4px 0 0 4px", color:MUTED, cursor:"pointer", fontSize:14, lineHeight:1 }}>−</button>
+                    <button onClick={()=>adjustHcp(gi,-0.1)} style={{ width:24, height:26, background:"none", border:`1px solid ${BORDER}`, borderRadius:"2px 0 0 2px", color:MUTED, cursor:"pointer", fontSize:14, lineHeight:1 }}>−</button>
                     <input type="number" inputMode="decimal" step="0.1" min="-10" max="36"
                       value={p.hcp}
                       onChange={e=>setPlayerHcp(gi, e.target.value)}
                       onBlur={e=>setPlayerHcp(gi, e.target.value)}
                       style={{ width:52, height:26, background:"none", border:`1px solid ${BORDER}`, borderLeft:"none", borderRight:"none", color:"var(--accent)", fontSize:12, fontWeight:700, textAlign:"center", outline:"none", MozAppearance:"textfield" }}/>
-                    <button onClick={()=>adjustHcp(gi,0.1)} style={{ width:24, height:26, background:"none", border:`1px solid ${BORDER}`, borderRadius:"0 4px 4px 0", color:MUTED, cursor:"pointer", fontSize:14, lineHeight:1 }}>+</button>
+                    <button onClick={()=>adjustHcp(gi,0.1)} style={{ width:24, height:26, background:"none", border:`1px solid ${BORDER}`, borderRadius:"0 2px 2px 0", color:MUTED, cursor:"pointer", fontSize:14, lineHeight:1 }}>+</button>
                     <button onClick={()=>removePlayer(gi)} style={{ background:"none", border:"none", color:"var(--danger)", cursor:"pointer", fontSize:16, lineHeight:1, marginLeft:4 }}>×</button>
                   </div>
                 </div>
@@ -274,7 +274,7 @@ function Step3({ data, setData }) {
         <div style={{ display:"flex", gap:8 }}>
           {[1,2,3,4,5].map(n=>(
             <button key={n} onClick={()=>setNumDays(n)}
-              style={{ flex:1, padding:"12px 4px", background:data.days.length===n?"var(--primary)":"none", border:`1px solid ${data.days.length===n?"var(--accent)":BORDER}`, borderRadius:10, color:data.days.length===n?"var(--on-primary)":TEXT, fontWeight:data.days.length===n?900:400, fontSize:16, cursor:"pointer" }}>
+              style={{ flex:1, padding:"12px 4px", background:data.days.length===n?"var(--primary)":"none", border:`1px solid ${data.days.length===n?"var(--accent)":BORDER}`, borderRadius:2, color:data.days.length===n?"var(--on-primary)":TEXT, fontWeight:data.days.length===n?900:400, fontSize:16, cursor:"pointer" }}>
               {n}
             </button>
           ))}
@@ -282,18 +282,18 @@ function Step3({ data, setData }) {
       </div>
 
       {data.days.map((day,di)=>(
-        <div key={di} style={{ background:CARD2, border:`1px solid ${BORDER}`, borderRadius:12, padding:14, marginBottom:12 }}>
+        <div key={di} style={{ background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, padding:14, marginBottom:12 }}>
           <div style={{ fontSize:12, color:MUTED2, marginBottom:8 }}>Day {di+1}</div>
 
           {/* Day label */}
           <div style={{ marginBottom:12 }}>
             <div style={{ fontSize:12, color:MUTED, marginBottom:4 }}>Label</div>
             <input value={day.label} onChange={e=>updateDayLabel(di,e.target.value)}
-              style={{ width:"100%", padding:"8px 10px", background:"none", border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, outline:"none", boxSizing:"border-box", marginBottom:6 }} />
+              style={{ width:"100%", padding:"8px 10px", background:"none", border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, outline:"none", boxSizing:"border-box", marginBottom:6 }} />
             <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
               {DAY_NAMES.map(d=>(
                 <button key={d} onClick={()=>updateDayLabel(di,d)}
-                  style={{ padding:"3px 8px", background:"none", border:`1px solid ${BORDER}`, borderRadius:10, color:MUTED, fontSize:12, cursor:"pointer" }}>
+                  style={{ padding:"3px 8px", background:"none", border:`1px solid ${BORDER}`, borderRadius:2, color:MUTED, fontSize:12, cursor:"pointer" }}>
                   {d}
                 </button>
               ))}
@@ -302,7 +302,7 @@ function Step3({ data, setData }) {
 
           {/* Rounds */}
           {day.rounds.map((round, ri)=>(
-            <div key={ri} style={{ background:"var(--panel-b)", border:`1px solid ${BORDER}`, borderRadius:10, padding:12, marginBottom:8 }}>
+            <div key={ri} style={{ background:"var(--panel-b)", border:`1px solid ${BORDER}`, borderRadius:2, padding:12, marginBottom:8 }}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
                 <div style={{ fontSize:12, color:"var(--accent)" }}>
                   {day.rounds.length > 1 ? `Round ${ri+1}` : "Round"}{isWarmup(round) ? " · Warmup, no points" : ""}
@@ -316,7 +316,7 @@ function Step3({ data, setData }) {
                 <div style={{ display:"flex", gap:6 }}>
                   {FORMATS.map(f=>(
                     <button key={f} onClick={()=>updateRound(di,ri,"format",f)}
-                      style={{ flex:1, padding:"7px 4px", background:round.format===f?"var(--primary)":"none", border:`1px solid ${round.format===f?"var(--accent)":BORDER}`, borderRadius:10, color:round.format===f?"var(--on-primary)":TEXT, fontSize:12, cursor:"pointer", fontWeight:round.format===f?800:400 }}>
+                      style={{ flex:1, padding:"7px 4px", background:round.format===f?"var(--primary)":"none", border:`1px solid ${round.format===f?"var(--accent)":BORDER}`, borderRadius:2, color:round.format===f?"var(--on-primary)":TEXT, fontSize:12, cursor:"pointer", fontWeight:round.format===f?800:400 }}>
                       {f}
                     </button>
                   ))}
@@ -325,7 +325,7 @@ function Step3({ data, setData }) {
               <div>
                 <div style={{ fontSize:12, color:MUTED2, marginBottom:4 }}>Course name</div>
                 <input value={round.courseName} onChange={e=>updateRound(di,ri,"courseName",e.target.value)} placeholder="e.g. Pebble Beach Golf Links"
-                  style={{ width:"100%", padding:"8px 10px", background:"none", border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, outline:"none", boxSizing:"border-box" }} />
+                  style={{ width:"100%", padding:"8px 10px", background:"none", border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, outline:"none", boxSizing:"border-box" }} />
               </div>
             </div>
           ))}
@@ -334,7 +334,7 @@ function Step3({ data, setData }) {
             <div style={{ display:"flex", gap:8 }}>
               {[["+ Add round",false],["+ Add warmup",true]].map(([label,warmup])=>(
                 <button key={label} onClick={()=>addRound(di,warmup)}
-                  style={{ flex:1, padding:"8px", background:"none", border:`1px dashed ${BORDER}`, borderRadius:10, color:MUTED, fontSize:12, cursor:"pointer" }}>
+                  style={{ flex:1, padding:"8px", background:"none", border:`1px dashed ${BORDER}`, borderRadius:2, color:MUTED, fontSize:12, cursor:"pointer" }}>
                   {label}
                 </button>
               ))}
@@ -434,7 +434,7 @@ function Step4({ data, setData, prevCourses }) {
         <div style={{ display:"flex", gap:6, marginBottom:12 }}>
           {data.days.map((d,i)=>(
             <button key={i} onClick={()=>switchDay(i)}
-              style={{ flex:1, padding:"7px 4px", background:activeDay===i?"var(--primary)":"none", border:`1px solid ${activeDay===i?"var(--accent)":BORDER}`, borderRadius:10, color:activeDay===i?"var(--on-primary)":TEXT, fontSize:12, cursor:"pointer", fontWeight:activeDay===i?800:400 }}>
+              style={{ flex:1, padding:"7px 4px", background:activeDay===i?"var(--primary)":"none", border:`1px solid ${activeDay===i?"var(--accent)":BORDER}`, borderRadius:2, color:activeDay===i?"var(--on-primary)":TEXT, fontSize:12, cursor:"pointer", fontWeight:activeDay===i?800:400 }}>
               {d.label}
             </button>
           ))}
@@ -446,7 +446,7 @@ function Step4({ data, setData, prevCourses }) {
         <div style={{ display:"flex", gap:6, marginBottom:12 }}>
           {day.rounds.map((r,i)=>(
             <button key={i} onClick={()=>setActiveRound(i)}
-              style={{ flex:1, padding:"6px 4px", background:ri===i?`color-mix(in srgb, var(--accent) 20%, transparent)`:"none", border:`1px solid ${ri===i?"var(--accent)":BORDER}`, borderRadius:10, color:ri===i?"var(--accent)":MUTED, fontSize:12, cursor:"pointer" }}>
+              style={{ flex:1, padding:"6px 4px", background:ri===i?`color-mix(in srgb, var(--accent) 20%, transparent)`:"none", border:`1px solid ${ri===i?"var(--accent)":BORDER}`, borderRadius:2, color:ri===i?"var(--accent)":MUTED, fontSize:12, cursor:"pointer" }}>
               {r.courseName||`Round ${i+1}`}
             </button>
           ))}
@@ -489,7 +489,7 @@ function Step4({ data, setData, prevCourses }) {
                 return { ...d, days };
               });
             }}
-            style={{ width:"100%", padding:"10px 12px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, outline:"none", cursor:"pointer" }}
+            style={{ width:"100%", padding:"10px 12px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, outline:"none", cursor:"pointer" }}
           >
             <option value="" disabled>Select a course…</option>
             {prevCourses.map(c => <option key={c.name} value={c.name}>{c.name}</option>)}
@@ -510,10 +510,10 @@ function Step4({ data, setData, prevCourses }) {
               <div style={{ fontSize:12, color:MUTED, textAlign:"center" }}>{i+1}</div>
               <input type="number" min={3} max={6} value={round.par[i]}
                 onChange={e=>updateHole("par",i,e.target.value)}
-                style={{ padding:"5px 6px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, textAlign:"center", outline:"none", width:"100%", boxSizing:"border-box" }} />
+                style={{ padding:"5px 6px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, textAlign:"center", outline:"none", width:"100%", boxSizing:"border-box" }} />
               <input type="number" min={1} max={18} value={round.hcp[i]}
                 onChange={e=>updateHole("hcp",i,e.target.value)}
-                style={{ padding:"5px 6px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, textAlign:"center", outline:"none", width:"100%", boxSizing:"border-box" }} />
+                style={{ padding:"5px 6px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, textAlign:"center", outline:"none", width:"100%", boxSizing:"border-box" }} />
             </div>
           ))}
           <div style={{ fontSize:12, color:MUTED, marginTop:4 }}>
@@ -617,7 +617,7 @@ function Step5({ data, setData }) {
     const players=rosterOf(side==="A"?sidesOf(m).a:sidesOf(m).b);
     return (
       <select value={round.matches[mi][field]||""} onChange={e=>updateMatch(mi,field,e.target.value)}
-        style={{ flex:1, padding:"6px 8px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:12, cursor:"pointer", minWidth:0 }}>
+        style={{ flex:1, padding:"6px 8px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:12, cursor:"pointer", minWidth:0 }}>
         <option value="">—</option>
         {players.map(p=><option key={p.name} value={p.name}>{p.name}{p.hcp<0?` (+${Math.abs(p.hcp).toFixed(1)})`:p.hcp>0?` (${Number(p.hcp).toFixed(1)})`:""}</option>)}
       </select>
@@ -630,7 +630,7 @@ function Step5({ data, setData }) {
         <div style={{ display:"flex", gap:6, marginBottom:12 }}>
           {data.days.map((d,i)=>(
             <button key={i} onClick={()=>switchDay(i)}
-              style={{ flex:1, padding:"7px 4px", background:activeDay===i?"var(--primary)":"none", border:`1px solid ${activeDay===i?"var(--accent)":BORDER}`, borderRadius:10, color:activeDay===i?"var(--on-primary)":TEXT, fontSize:12, cursor:"pointer", fontWeight:activeDay===i?800:400 }}>
+              style={{ flex:1, padding:"7px 4px", background:activeDay===i?"var(--primary)":"none", border:`1px solid ${activeDay===i?"var(--accent)":BORDER}`, borderRadius:2, color:activeDay===i?"var(--on-primary)":TEXT, fontSize:12, cursor:"pointer", fontWeight:activeDay===i?800:400 }}>
               {d.label}
             </button>
           ))}
@@ -640,7 +640,7 @@ function Step5({ data, setData }) {
         <div style={{ display:"flex", gap:6, marginBottom:12 }}>
           {day.rounds.map((r,i)=>(
             <button key={i} onClick={()=>setActiveRound(i)}
-              style={{ flex:1, padding:"6px 4px", background:ri===i?`color-mix(in srgb, var(--accent) 20%, transparent)`:"none", border:`1px solid ${ri===i?"var(--accent)":BORDER}`, borderRadius:10, color:ri===i?"var(--accent)":MUTED, fontSize:12, cursor:"pointer" }}>
+              style={{ flex:1, padding:"6px 4px", background:ri===i?`color-mix(in srgb, var(--accent) 20%, transparent)`:"none", border:`1px solid ${ri===i?"var(--accent)":BORDER}`, borderRadius:2, color:ri===i?"var(--accent)":MUTED, fontSize:12, cursor:"pointer" }}>
               {r.courseName||`Round ${i+1}`}
             </button>
           ))}
@@ -654,14 +654,14 @@ function Step5({ data, setData }) {
         const fmt=m.format||round.format;
         const isSingles=fmt==="Singles";
         return (
-          <div key={mi} style={{ background:CARD2, border:`1px solid ${BORDER}`, borderRadius:12, padding:12, marginBottom:10 }}>
+          <div key={mi} style={{ background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, padding:12, marginBottom:10 }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
               <input value={m.teeTime||""} onChange={e=>updateMatch(mi,"teeTime",e.target.value)} placeholder="Tee time"
-                style={{ width:68, padding:"4px 6px", background:"none", border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:12, outline:"none" }} />
+                style={{ width:68, padding:"4px 6px", background:"none", border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:12, outline:"none" }} />
               <div style={{ display:"flex", gap:3 }}>
                 {ALL_MATCH_FMTS.map(f=>(
                   <button key={f} onClick={()=>setMatchFmt(mi,f)}
-                    style={{ padding:"3px 8px", background:fmt===f?"var(--primary)":"none", border:`1px solid ${fmt===f?"var(--accent)":BORDER}`, borderRadius:10, color:fmt===f?"var(--on-primary)":MUTED, fontSize:12, cursor:"pointer", fontWeight:fmt===f?800:400 }}>
+                    style={{ padding:"3px 8px", background:fmt===f?"var(--primary)":"none", border:`1px solid ${fmt===f?"var(--accent)":BORDER}`, borderRadius:2, color:fmt===f?"var(--on-primary)":MUTED, fontSize:12, cursor:"pointer", fontWeight:fmt===f?800:400 }}>
                     {FMT_LABELS[f]}
                   </button>
                 ))}
@@ -676,7 +676,7 @@ function Step5({ data, setData }) {
                     <div key={side} style={{ flex:1, display:"flex", alignItems:"center", gap:4, minWidth:0 }}>
                       {side==="B"&&<span style={{ fontSize:12, color:MUTED, flexShrink:0 }}>vs</span>}
                       <select value={t.id} onChange={e=>setSideTeam(mi,side,e.target.value)}
-                        style={{ flex:1, padding:"5px 6px", background:CARD2, border:`1px solid ${t.color}`, borderRadius:10, color:t.color, fontSize:12, fontWeight:800, cursor:"pointer", minWidth:0 }}>
+                        style={{ flex:1, padding:"5px 6px", background:CARD2, border:`1px solid ${t.color}`, borderRadius:2, color:t.color, fontSize:12, fontWeight:700, cursor:"pointer", minWidth:0 }}>
                         {data.teams.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}
                       </select>
                     </div>
@@ -697,7 +697,7 @@ function Step5({ data, setData }) {
           </div>
         );
       })}
-      {!isWarmup(round) && <button onClick={addMatch} style={{ width:"100%", padding:"10px", background:"none", border:`1px solid ${BORDER}`, borderRadius:10, color:MUTED, fontSize:12, cursor:"pointer" }}>
+      {!isWarmup(round) && <button onClick={addMatch} style={{ width:"100%", padding:"10px", background:"none", border:`1px solid ${BORDER}`, borderRadius:2, color:MUTED, fontSize:12, cursor:"pointer" }}>
         + Add match
       </button>}
     </div>
@@ -717,11 +717,11 @@ function WarmupGroups({ round, players, teams, onChange }) {
         const taken = new Set(groups.flatMap((x,k)=>k===gi?[]:x.players||[]));
         const toggle = name => setGroup(gi, { players: g.players.includes(name) ? g.players.filter(n=>n!==name) : [...g.players, name] });
         return (
-          <div key={gi} style={{ background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, padding:10, marginBottom:8 }}>
+          <div key={gi} style={{ background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, padding:10, marginBottom:8 }}>
             <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:8 }}>
               <div style={{ fontSize:12, color:MUTED }}>Group {gi+1}</div>
               <input value={g.teeTime} placeholder="Tee time" onChange={e=>setGroup(gi,{teeTime:e.target.value})}
-                style={{ flex:1, minWidth:0, padding:"6px 8px", background:"none", border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:12, outline:"none" }}/>
+                style={{ flex:1, minWidth:0, padding:"6px 8px", background:"none", border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:12, outline:"none" }}/>
               {groups.length>1 && <button onClick={()=>onChange(groups.filter((_,k)=>k!==gi))}
                 style={{ background:"none", border:"none", color:"var(--danger)", cursor:"pointer", fontSize:14, lineHeight:1 }}>×</button>}
             </div>
@@ -730,7 +730,7 @@ function WarmupGroups({ round, players, teams, onChange }) {
                 const on = g.players.includes(p.name);
                 return (
                   <button key={p.name} onClick={()=>toggle(p.name)}
-                    style={{ padding:"5px 9px", background:on?"var(--primary)":"none", border:`1px solid ${on?"var(--accent)":BORDER}`, borderRadius:10, color:on?"var(--on-primary)":TEXT, fontSize:12, cursor:"pointer", fontWeight:on?800:400, display:"flex", alignItems:"center", gap:5 }}>
+                    style={{ padding:"5px 9px", background:on?"var(--primary)":"none", border:`1px solid ${on?"var(--accent)":BORDER}`, borderRadius:2, color:on?"var(--on-primary)":TEXT, fontSize:12, cursor:"pointer", fontWeight:on?800:400, display:"flex", alignItems:"center", gap:5 }}>
                     <span style={{ width:6, height:6, borderRadius:"50%", background:colorOf(p.name) }}/>{p.name}
                   </button>
                 );
@@ -740,7 +740,7 @@ function WarmupGroups({ round, players, teams, onChange }) {
         );
       })}
       <button onClick={()=>onChange([...groups,{teeTime:"",players:[]}])}
-        style={{ width:"100%", padding:"10px", background:"none", border:`1px dashed ${BORDER}`, borderRadius:10, color:MUTED, fontSize:12, cursor:"pointer" }}>
+        style={{ width:"100%", padding:"10px", background:"none", border:`1px dashed ${BORDER}`, borderRadius:2, color:MUTED, fontSize:12, cursor:"pointer" }}>
         + Add group
       </button>
     </div>
@@ -763,7 +763,7 @@ function Step6({ data, setData }) {
         <label style={{ fontSize:12, color:"var(--accent)" }}>Which player are you?</label>
         <div style={{ fontSize:12, color:MUTED, marginTop:2, marginBottom:8 }}>You'll be auto-signed in as this player when you open the cup.</div>
         <select value={data.creatorPlayer||""} onChange={e=>setData(d=>({...d,creatorPlayer:e.target.value}))}
-          style={{ width:"100%", padding:"10px 12px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:14, outline:"none", boxSizing:"border-box" }}>
+          style={{ width:"100%", padding:"10px 12px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, color:TEXT, fontSize:14, outline:"none", boxSizing:"border-box" }}>
           <option value="">— select yourself —</option>
           {allNames.map(n=><option key={n} value={n}>{n}</option>)}
         </select>
@@ -775,9 +775,9 @@ function Step6({ data, setData }) {
           {allNames.filter(n=>n!==data.creatorPlayer).map(name=>{
             const checked = (data.adminPlayers||[]).includes(name);
             return (
-              <button key={name} onClick={()=>toggleAdmin(name)} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px", background:checked?`color-mix(in srgb, var(--accent) 9%, transparent)`:CARD2, border:`1px solid ${checked?"var(--accent)":BORDER}`, borderRadius:10, cursor:"pointer", textAlign:"left" }}>
-                <div style={{ width:18, height:18, borderRadius:4, border:`2px solid ${checked?"var(--accent)":BORDER}`, background:checked?"var(--primary)":"none", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                  {checked&&<span style={{ fontSize:12, color:"#000", fontWeight:800, lineHeight:1 }}>✓</span>}
+              <button key={name} onClick={()=>toggleAdmin(name)} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 12px", background:checked?`color-mix(in srgb, var(--accent) 9%, transparent)`:CARD2, border:`1px solid ${checked?"var(--accent)":BORDER}`, borderRadius:2, cursor:"pointer", textAlign:"left" }}>
+                <div style={{ width:18, height:18, borderRadius:2, border:`2px solid ${checked?"var(--accent)":BORDER}`, background:checked?"var(--primary)":"none", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                  {checked&&<span style={{ fontSize:12, color:"#000", fontWeight:700, lineHeight:1 }}>✓</span>}
                 </div>
                 <span style={{ fontSize:14, color:TEXT, fontWeight:600 }}>{name}</span>
               </button>
@@ -800,19 +800,19 @@ function StepType({ onPick }) {
       <div style={{ fontSize:14, color:MUTED, textAlign:"center", marginBottom:4 }}>What kind of event are you setting up?</div>
 
       <button onClick={() => onPick("cup")}
-        style={{ display:"flex", alignItems:"center", gap:16, width:"100%", padding:"18px 16px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:12, cursor:"pointer", textAlign:"left" }}>
+        style={{ display:"flex", alignItems:"center", gap:16, width:"100%", padding:"18px 16px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, cursor:"pointer", textAlign:"left" }}>
         <div style={{ fontSize:32, lineHeight:1, flexShrink:0 }}>🏆</div>
         <div>
-          <div style={{ fontSize:16, fontWeight:800, color:TEXT, marginBottom:3 }}>Ryder Cup</div>
+          <div style={{ fontSize:16, fontWeight:700, color:TEXT, marginBottom:3 }}>Ryder Cup</div>
           <div style={{ fontSize:12, color:MUTED, lineHeight:1.4 }}>Multi-day team event with rosters, pairings, and a full scoreboard</div>
         </div>
       </button>
 
       <button onClick={() => onPick("match")}
-        style={{ display:"flex", alignItems:"center", gap:16, width:"100%", padding:"18px 16px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:12, cursor:"pointer", textAlign:"left" }}>
+        style={{ display:"flex", alignItems:"center", gap:16, width:"100%", padding:"18px 16px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:2, cursor:"pointer", textAlign:"left" }}>
         <div style={{ fontSize:32, lineHeight:1, flexShrink:0 }}>⚡</div>
         <div>
-          <div style={{ fontSize:16, fontWeight:800, color:TEXT, marginBottom:3 }}>Live Match</div>
+          <div style={{ fontSize:16, fontWeight:700, color:TEXT, marginBottom:3 }}>Live Match</div>
           <div style={{ fontSize:12, color:MUTED, lineHeight:1.4 }}>A single 1v1 or 2v2 match — pick players, set the course, start scoring</div>
         </div>
       </button>
@@ -967,16 +967,16 @@ export default function CreateCup({ user }) {
           style={{ background:"none", border:"none", minHeight:44, padding:"0 8px", color:TEXT, fontSize:15, cursor:"pointer" }}>
           ← Back
         </button>
-        <div style={{ fontSize:14, fontWeight:800, color:TEXT }}>{STEPS[step-1]}</div>
+        <div className="serif" style={{ fontSize:18, color:TEXT }}>{STEPS[step-1]}</div>
         <div style={{ marginLeft:"auto", display:"flex", gap:5 }}>
           {STEPS.map((_,i)=>(
-            <div key={i} style={{ width:i+1<step?18:i+1===step?18:8, height:6, borderRadius:3, background:i+1<step?"var(--live)":i+1===step?"var(--primary)":BORDER, transition:"all 0.2s" }}/>
+            <div key={i} style={{ width:i+1<step?18:i+1===step?18:8, height:6, borderRadius:2, background:i+1<step?"var(--live)":i+1===step?"var(--primary)":BORDER, transition:"all 0.2s" }}/>
           ))}
         </div>
       </div>
 
       <div style={{ maxWidth:520, margin:"0 auto", padding:"16px 12px 32px" }}>
-        <div style={{ background:"var(--card)", borderRadius:12, padding:"16px 12px" }}>
+        <div style={{ background:"var(--card)", borderRadius:2, padding:"16px 12px" }}>
           {step===1&&<Step1 data={data} setData={setData}/>}
           {step===2&&<Step2 data={data} setData={setData}/>}
           {step===3&&<Step3 data={data} setData={setData}/>}
@@ -990,12 +990,12 @@ export default function CreateCup({ user }) {
         <div style={{ marginTop:14 }}>
           {step<STEPS.length?(
             <button onClick={()=>setStep(s=>s+1)} disabled={!canNext()}
-              style={{ width:"100%", padding:"15px", background:canNext()?"var(--primary)":BORDER, border:"none", borderRadius:12, color:canNext()?"var(--on-primary)":MUTED, fontWeight:800, fontSize:16, cursor:canNext()?"pointer":"not-allowed" }}>
+              style={{ width:"100%", padding:"15px", background:canNext()?"var(--primary)":BORDER, border:"none", borderRadius:2, color:canNext()?"var(--on-primary)":MUTED, fontWeight:700, fontSize:16, cursor:canNext()?"pointer":"not-allowed" }}>
               Next
             </button>
           ):(
             <button onClick={handleCreate} disabled={saving}
-              style={{ width:"100%", padding:"15px", background:"var(--primary)", border:"none", borderRadius:12, color:"var(--on-primary)", fontWeight:800, fontSize:16, cursor:"pointer" }}>
+              style={{ width:"100%", padding:"15px", background:"var(--primary)", border:"none", borderRadius:2, color:"var(--on-primary)", fontWeight:700, fontSize:16, cursor:"pointer" }}>
               {saving?"Creating...":"Create cup →"}
             </button>
           )}

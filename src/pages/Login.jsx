@@ -143,13 +143,13 @@ export default function Login() {
 
   const inputStyle = {
     width: "100%", minHeight: 48, padding: "0 14px", background: "var(--stepper)",
-    border: "none", borderRadius: 10, color: "var(--text)",
+    border: "none", borderRadius:2, color: "var(--text)",
     fontSize: 16, outline: "none", boxSizing: "border-box", marginBottom: 10,
   };
 
   const btnStyle = (disabled) => ({
     width: "100%", padding: "14px 16px", background: "var(--primary)", opacity: disabled ? 0.6 : 1,
-    border: "none", borderRadius: 12, color: "var(--on-primary)", minHeight: 52,
+    border: "none", borderRadius:2, color: "var(--on-primary)", minHeight: 52,
     fontWeight: 700, fontSize: 16, cursor: disabled ? "wait" : "pointer",
     
   });
@@ -171,11 +171,11 @@ export default function Login() {
       <div style={{ position:"relative", zIndex:10, width:"100%", maxWidth:400, margin:"auto" }}>
         <div style={{ textAlign:"center", marginBottom:32 }}>
           <div style={{ marginBottom:10, display:"flex", justifyContent:"center" }}><DormieMark size={72}/></div>
-          <h1 style={{ fontSize:32, fontWeight:800, color:"var(--text)", lineHeight:1.1, margin:0 }}>Dormie</h1>
+ className="serif"          <h1 style={{ fontSize:32, fontWeight:700, color:"var(--text)", lineHeight:1.1, margin:0 }}>Dormie</h1>
           <div style={{ fontSize:15, color:"var(--muted)", marginTop:8 }}>Match play, scored live</div>
         </div>
 
-        <div style={{ background:"var(--card)", borderRadius:12, padding:"8px 16px 16px" }}>
+        <div style={{ background:"var(--card)", borderRadius:2, padding:"8px 16px 16px" }}>
 
           {/* Tabs */}
           <div style={{ display:"flex", borderBottom:"1px solid var(--divider)", marginBottom:16 }}>
@@ -186,14 +186,14 @@ export default function Login() {
           </div>
 
           {error && (
-            <div style={{ fontSize:12, color:"var(--danger)", marginBottom:14, padding:"8px 10px", background:"color-mix(in srgb, var(--danger) 9%, transparent)", borderRadius:10, wordBreak:"break-all", border:"1px solid color-mix(in srgb, var(--danger) 20%, transparent)" }}>
+            <div style={{ fontSize:12, color:"var(--danger)", marginBottom:14, padding:"8px 10px", background:"color-mix(in srgb, var(--danger) 9%, transparent)", borderRadius:2, wordBreak:"break-all", border:"1px solid color-mix(in srgb, var(--danger) 20%, transparent)" }}>
               {error}
             </div>
           )}
 
           {/* Google */}
           {mode === "google" && (
-            <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", minHeight:52, display:"flex", alignItems:"center", justifyContent:"center", gap:12, padding:"0 16px", background:"var(--stepper)", border:"none", borderRadius:12, color:"var(--text)", fontSize:16, fontWeight:700, cursor:loading?"wait":"pointer" }}>
+            <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", minHeight:52, display:"flex", alignItems:"center", justifyContent:"center", gap:12, padding:"0 16px", background:"var(--stepper)", border:"none", borderRadius:2, color:"var(--text)", fontSize:16, fontWeight:700, cursor:loading?"wait":"pointer" }}>
               {loading ? (
                 <div style={{ width:20, height:20, border:"2px solid var(--divider)", borderTop:`2px solid var(--accent)`, borderRadius:"50%", animation:"cardFloat 0.8s linear infinite" }}/>
               ) : (
@@ -210,7 +210,7 @@ export default function Login() {
 
           {/* Apple requires Sign in with Apple alongside Google in iOS apps. */}
           {mode === "google" && isNative && (
-            <button onClick={handleApple} disabled={loading} style={{ width:"100%", marginTop:12, display:"flex", alignItems:"center", justifyContent:"center", gap:10, padding:"14px 16px", background:"#fff", border:"none", borderRadius:12, cursor:loading?"wait":"pointer", fontSize:14, fontWeight:600, color:"#000", opacity:loading?0.7:1 }}>
+            <button onClick={handleApple} disabled={loading} style={{ width:"100%", marginTop:12, display:"flex", alignItems:"center", justifyContent:"center", gap:10, padding:"14px 16px", background:"#fff", border:"none", borderRadius:2, cursor:loading?"wait":"pointer", fontSize:14, fontWeight:600, color:"#000", opacity:loading?0.7:1 }}>
               <svg width="18" height="18" viewBox="0 0 384 512" fill="#000"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
               Sign in with Apple
             </button>

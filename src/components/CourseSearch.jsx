@@ -25,7 +25,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
 
   const q = (query || "").trim();
   const pad = large ? "14px 12px" : "9px 10px";
-  const radius = large ? 12 : 8;
+  const radius = 2;
 
   const reset = () => { setResults(null); setCourse(null); setNotice(null); };
 
@@ -102,7 +102,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
           style={{ flex: 1, minWidth: 0, padding: pad, background: CARD2, border: `1px solid ${course ? "var(--live)" : BORDER}`, borderRadius: radius, color: TEXT, fontSize: large ? 14 : 14, outline: "none", boxSizing: "border-box" }}
         />
         <button onClick={search} disabled={!!busy || !q}
-          style={{ padding: large ? "14px 16px" : "9px 14px", background: "var(--primary)", border: "none", borderRadius: radius, color:"var(--on-primary)", fontWeight:800, fontSize: large ? 12 : 12, cursor: busy || !q ? "default" : "pointer", flexShrink: 0, opacity: busy || !q ? 0.5 : 1 }}>
+          style={{ padding: large ? "14px 16px" : "9px 14px", background: "var(--primary)", border: "none", borderRadius: radius, color:"var(--on-primary)", fontWeight:700, fontSize: large ? 12 : 12, cursor: busy || !q ? "default" : "pointer", flexShrink: 0, opacity: busy || !q ? 0.5 : 1 }}>
           {busy === "search" ? "…" : "🔍 Search"}
         </button>
       </div>
@@ -115,7 +115,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
           <div>{notice.text}</div>
           {q && (
             <button onClick={estimate} disabled={!!busy}
-              style={{ marginTop: 8, padding: "6px 10px", background: "none", border: `1px solid var(--accent)`, borderRadius: 10, color: "var(--accent)", fontSize: 12, fontWeight: 800, cursor: "pointer" }}>
+              style={{ marginTop: 8, padding: "6px 10px", background: "none", border: `1px solid var(--accent)`, borderRadius:2, color: "var(--accent)", fontSize: 12, fontWeight:700, cursor: "pointer" }}>
               Estimate with AI
             </button>
           )}
@@ -168,7 +168,7 @@ export default function CourseSearch({ query, onQueryChange, onCourse, onTee, se
                       <div style={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "flex-end", flexShrink: 0 }}>
                         {players.map(p => (
                           <div key={p.name} style={{ fontSize: 12, color: sel ? p.color : MUTED, whiteSpace: "nowrap" }}>
-                            {p.name}: <span style={{ fontWeight: 800, color: sel ? "var(--accent)" : MUTED }}>{fmt(courseHcp(p.hi, t))}</span>
+                            {p.name}: <span style={{ fontWeight:700, color: sel ? "var(--accent)" : MUTED }}>{fmt(courseHcp(p.hi, t))}</span>
                           </div>
                         ))}
                       </div>

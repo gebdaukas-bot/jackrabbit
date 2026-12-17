@@ -37,14 +37,14 @@ export default function PushSetup({ uid, onDone }) {
       animation: "fadeIn .25s ease-out" }}>
       <div style={{ width: "100%", maxWidth: 400, margin: "auto", textAlign: "center" }}>
         <div style={{ display: "flex", justifyContent: "center" }}><DormieMark size={56} /></div>
-        <div style={{ fontSize: 24, fontWeight:800, color: "#fff", marginTop: 18, lineHeight: 1.2 }}>Don't miss a point</div>
+        <div className="serif" style={{ fontSize: 24, fontWeight:700, color: "#fff", marginTop: 18, lineHeight: 1.2 }}>Don't miss a point</div>
         <div style={{ fontSize: 16, color: "var(--muted)", marginTop: 8, lineHeight: 1.45 }}>
           Get a notification the moment something happens in your cups, even when you're on another hole.
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "26px 0 28px", textAlign: "left" }}>
           {SAMPLES.map(n => (
-            <div key={n.title} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 12px", borderRadius: 12, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <div key={n.title} style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 12px", borderRadius:2, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.08)" }}>
               <DormieMark size={30} />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.title}</div>
@@ -55,7 +55,7 @@ export default function PushSetup({ uid, onDone }) {
         </div>
 
         <button onClick={turnOn} disabled={busy}
-          style={{ width: "100%", padding: 16, background: "var(--primary)", border: "none", borderRadius: 12, color:"var(--on-primary)", fontWeight:800, fontSize: 14, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
+          style={{ width: "100%", padding: 16, background: "var(--primary)", border: "none", borderRadius:2, color:"var(--on-primary)", fontWeight:700, fontSize: 14, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
           {busy ? "…" : "Turn on notifications"}
         </button>
         <button onClick={notNow} disabled={busy}

@@ -36,13 +36,13 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
   // The match standing after a hole: "AS" when level, otherwise an arrow pointing
   // at the side that's ahead (side A's rows are above the SCORE row) with how many up.
   const standingCell = (lead) => {
-    if (lead === 0) return <div style={{ fontSize: 12, fontWeight:800, color: "var(--muted-b)" }}>AS</div>;
+    if (lead === 0) return <div style={{ fontSize: 12, fontWeight:700, color: "var(--muted-b)" }}>AS</div>;
     const isA = lead > 0, num = Math.abs(lead);
     const col = isA ? teamAColor : teamBColor;
     return (
       <div style={{ position: "relative", width: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto" }}>
         <div style={{ width: 0, height: 0, borderLeft: "12px solid transparent", borderRight: "12px solid transparent", ...(isA ? { borderBottom: `24px solid ${col}` } : { borderTop: `24px solid ${col}` }), position: "absolute", top: 0, left: 0, filter: "drop-shadow(0 0 0.5px #8A938D)" }}/>
-        <span style={{ position: "relative", zIndex: 1, fontSize: 12, fontWeight: 800, color: contrastText(col), marginTop: isA ? 5 : -5 }}>{num}</span>
+        <span style={{ position: "relative", zIndex: 1, fontSize: 12, fontWeight:700, color: contrastText(col), marginTop: isA ? 5 : -5 }}>{num}</span>
       </div>
     );
   };
@@ -107,7 +107,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
     }
     // out / in / tot — subtotal columns, blank on the SCORE row
     const dash = { val: "—", color: "var(--muted)", bg: "transparent", border: "none", radius: 2 };
-    const scoreDash = <div style={{ fontSize: 12, fontWeight:800, color: "var(--faint)" }}></div>;
+    const scoreDash = <div style={{ fontSize: 12, fontWeight:700, color: "var(--faint)" }}></div>;
     const from = col.type === "in" ? 9 : 0;
     const sum = (arr) => col.type === "tot" ? sum18(arr) : sum9(arr, from);
     if (isSingles) return [totalStyle(sum(grossP1a)), scoreDash, totalStyle(sum(grossP2a))][ri];

@@ -107,15 +107,15 @@ export default function Home({ user }) {
       {/* Header: the app, then + (new cup, new match), light/dark, sign out. */}
       <header style={{ position: "sticky", top: "env(safe-area-inset-top)", zIndex: 50, background: "var(--bg)", borderBottom: `1px solid ${BORDER}` }}>
         <div className="fw-col" style={{ display: "flex", alignItems: "center", gap: 4, height: 52, padding: "0 4px 0 12px" }}>
-          <DormieMark size={28} />
+          <DormieMark className="serif" size={28} />
           <h1 style={{ flex: 1, margin: "0 0 0 8px", fontSize: 16, fontWeight: 700, color: TEXT }}>Dormie</h1>
           <button onClick={() => setNewOpen(o => !o)} aria-label="New cup or match" aria-expanded={newOpen}
-            style={{ minWidth: 44, minHeight: 44, background: "var(--primary)", border: "none", borderRadius: 10, color: "var(--on-primary)", fontSize: 24, fontWeight: 600, lineHeight: 1, cursor: "pointer" }}>+</button>
+            style={{ minWidth: 44, minHeight: 44, background: "var(--primary)", border: "none", borderRadius:2, color: "var(--on-primary)", fontSize: 24, fontWeight: 600, lineHeight: 1, cursor: "pointer" }}>+</button>
           <button onClick={handleSignOut} style={{ minHeight: 44, padding: "0 8px", background: "none", border: "none", color: MUTED, fontSize: 14, cursor: "pointer" }}>Sign out</button>
         </div>
         {newOpen && (
           <div onClick={() => setNewOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 290 }}>
-            <div onClick={e => e.stopPropagation()} role="menu" style={{ position: "fixed", top: "calc(env(safe-area-inset-top) + 52px)", right: "max(12px, calc((100vw - 720px) / 2 + 12px))", minWidth: 220, background: CARD, borderRadius: 12, boxShadow: "0 8px 24px rgba(0,0,0,0.3)", overflow: "hidden" }}>
+            <div onClick={e => e.stopPropagation()} role="menu" style={{ position: "fixed", top: "calc(env(safe-area-inset-top) + 52px)", right: "max(12px, calc((100vw - 720px) / 2 + 12px))", minWidth: 220, background: CARD, borderRadius:2, overflow: "hidden" }}>
               {[["New cup", "/create", "A trip with teams, days and points"], ["New match", "/match", "One match, scored live"]].map(([label, to, sub], i) => (
                 <button key={to} role="menuitem" onClick={() => { setNewOpen(false); nav(to); }}
                   style={{ display: "block", width: "100%", minHeight: 56, padding: "8px 16px", textAlign: "left", background: "none", border: "none", borderTop: i ? `1px solid ${BORDER}` : "none", cursor: "pointer" }}>
@@ -135,18 +135,18 @@ export default function Home({ user }) {
         ) : (
           <div style={{ marginBottom: 16 }}>
             <div style={{ fontSize: 14, color: MUTED }}>Welcome back,</div>
-            <div style={{ fontSize: 21, fontWeight: 800, color: TEXT }}>{user.displayName?.split(" ")[0] || "friend"}</div>
+            <div style={{ fontSize: 21, fontWeight:700, color: TEXT }}>{user.displayName?.split(" ")[0] || "friend"}</div>
           </div>
         )}
 
         {/* Join by code */}
-        <div style={{ background: CARD, borderRadius: 12, padding: 12, marginBottom: 24 }}>
+        <div style={{ background: CARD, borderRadius:2, padding: 12, marginBottom: 24 }}>
           <div style={{ fontSize: 16, fontWeight: 700, color: TEXT, marginBottom: 8 }}>Join a cup</div>
           <div style={{ display: "flex", gap: 8 }}>
             <input value={joinCode} onChange={e => setJoinCode(e.target.value.toUpperCase())} onKeyDown={e => e.key === "Enter" && handleJoin()}
               placeholder="Invite code" maxLength={8} aria-label="Invite code"
-              style={{ flex: 1, minWidth: 0, minHeight: 44, padding: "0 12px", background: "var(--stepper)", border: "none", borderRadius: 10, color: TEXT, fontSize: 16, outline: "none" }} />
-            <button onClick={handleJoin} disabled={joining} style={{ minHeight: 44, padding: "0 16px", background: "var(--primary)", border: "none", borderRadius: 10, color: "var(--on-primary)", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
+              style={{ flex: 1, minWidth: 0, minHeight: 44, padding: "0 12px", background: "var(--stepper)", border: "none", borderRadius:2, color: TEXT, fontSize: 16, outline: "none" }} />
+            <button onClick={handleJoin} disabled={joining} style={{ minHeight: 44, padding: "0 16px", background: "var(--primary)", border: "none", borderRadius:2, color: "var(--on-primary)", fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
               {joining ? "…" : "Join"}
             </button>
           </div>
@@ -156,7 +156,7 @@ export default function Home({ user }) {
         {/* Cups, grouped: live now, coming up, done (past-dated unfinished cups
             included). The featured cup above isn't listed again. */}
         {cups.length === 0 ? (
-          <div style={{ background: CARD, borderRadius: 12, padding: 24, textAlign: "center", color: MUTED, fontSize: 15 }}>
+          <div style={{ background: CARD, borderRadius:2, padding: 24, textAlign: "center", color: MUTED, fontSize: 15 }}>
             No cups yet. Tap + to create one, or join with an invite code.
           </div>
         ) : (
@@ -172,17 +172,17 @@ export default function Home({ user }) {
                   {list.map(cup => (
                     <div key={cup.id} style={{ position: "relative" }}>
                       {confirmDelete === cup.id ? (
-                        <div style={{ background: CARD, borderRadius: 12, padding: 12, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                        <div style={{ background: CARD, borderRadius:2, padding: 12, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                           <div style={{ fontSize: 14, color: TEXT, fontWeight: 600 }}>Remove “{cup.name}” from your list?</div>
                           <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                            <button onClick={() => setConfirmDelete(null)} style={{ minHeight: 40, padding: "0 12px", background: "var(--stepper)", border: "none", borderRadius: 10, color: TEXT, fontSize: 14, cursor: "pointer" }}>Cancel</button>
-                            <button onClick={() => handleDelete(cup.id)} style={{ minHeight: 40, padding: "0 12px", background: "var(--danger)", border: "none", borderRadius: 10, color: "var(--on-danger)", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>Remove</button>
+                            <button onClick={() => setConfirmDelete(null)} style={{ minHeight: 40, padding: "0 12px", background: "var(--stepper)", border: "none", borderRadius:2, color: TEXT, fontSize: 14, cursor: "pointer" }}>Cancel</button>
+                            <button onClick={() => handleDelete(cup.id)} style={{ minHeight: 40, padding: "0 12px", background: "var(--danger)", border: "none", borderRadius:2, color: "var(--on-danger)", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>Remove</button>
                           </div>
                         </div>
                       ) : (
                         <>
-                          <button onClick={() => nav(`/cup/${cup.id}`)} style={{ width: "100%", textAlign: "left", background: CARD, border: "none", borderRadius: 12, padding: "12px 48px 12px 12px", cursor: "pointer", color: TEXT }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                          <button onClick={() => nav(`/cup/${cup.id}`)} style={{ width: "100%", textAlign: "left", background: CARD, border: "none", borderRadius:2, padding: "12px 48px 12px 12px", cursor: "pointer", color: TEXT }}>
+                            <div className="serif" style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
                               <div style={{ fontSize: 16, fontWeight: 700, color: TEXT }}>{cup.name}</div>
                               {cup.eventType === "live_match" && <span style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>· Match</span>}
                             </div>
@@ -204,8 +204,8 @@ export default function Home({ user }) {
             <div>
               <div style={{ color: TEXT, marginBottom: 10 }}>Delete your Dormie account? Your cup list goes away; scores in shared cups stay for your group.</div>
               <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
-                <button onClick={() => { setConfirmDeleteAccount(false); setAccountError(""); }} style={{ minHeight: 40, padding: "0 12px", background: "none", border: `1px solid ${BORDER}`, borderRadius: 10, color: MUTED, fontSize: 12, cursor: "pointer" }}>Cancel</button>
-                <button onClick={handleDeleteAccount} style={{ minHeight: 40, padding: "0 12px", background: "var(--danger)", border: "none", borderRadius: 10, color: "var(--on-danger)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Delete account</button>
+                <button onClick={() => { setConfirmDeleteAccount(false); setAccountError(""); }} style={{ minHeight: 40, padding: "0 12px", background: "none", border: `1px solid ${BORDER}`, borderRadius:2, color: MUTED, fontSize: 12, cursor: "pointer" }}>Cancel</button>
+                <button onClick={handleDeleteAccount} style={{ minHeight: 40, padding: "0 12px", background: "var(--danger)", border: "none", borderRadius:2, color: "var(--on-danger)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>Delete account</button>
               </div>
               {accountError && <div style={{ color: "var(--danger)", marginTop: 10 }}>{accountError}</div>}
             </div>
@@ -230,7 +230,7 @@ function LiveDot() {
 function ScoreLine({ sum, big = false }) {
   const { TEXT, theme } = useTheme();
   const fmt = n => (Number.isInteger(n) ? String(n) : Number(n).toFixed(1));
-  const chip = t => <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 3, background: t.color, boxShadow: teamOutline(t.color, theme), margin: "0 6px 0 0", verticalAlign: "-1px" }} />;
+  const chip = t => <span style={{ display: "inline-block", width: 10, height: 10, borderRadius:2, background: t.color, boxShadow: teamOutline(t.color, theme), margin: "0 6px 0 0", verticalAlign: "-1px" }} />;
   const pts = Object.fromEntries(sum.rows.map(r => [r.team.id, r.actual]));
   const size = big ? 16 : 14;
   if (sum.teams.length === 2) {
@@ -238,21 +238,21 @@ function ScoreLine({ sum, big = false }) {
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: size, fontWeight: 600, color: TEXT, flexWrap: "wrap" }}>
         <span>{chip(a)}{a.name}</span>
-        <span style={{ fontWeight: 800, fontSize: big ? 21 : 16 }}>{fmt(pts[a.id])}–{fmt(pts[b.id])}</span>
+        <span style={{ fontWeight:700, fontSize: big ? 21 : 16 }}>{fmt(pts[a.id])}–{fmt(pts[b.id])}</span>
         <span>{chip(b)}{b.name}</span>
       </div>
     );
   }
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", fontSize: size, fontWeight: 600, color: TEXT }}>
-      {sum.rows.map(r => <span key={r.team.id}>{chip(r.team)}{r.team.name.replace(/^team\s+/i, "")} <b style={{ fontWeight: 800 }}>{fmt(r.actual)}</b></span>)}
+      {sum.rows.map(r => <span key={r.team.id}>{chip(r.team)}{r.team.name.replace(/^team\s+/i, "")} <b style={{ fontWeight:700 }}>{fmt(r.actual)}</b></span>)}
     </div>
   );
 }
 
 function CupCardBody({ cup, sum }) {
   const { MUTED } = useTheme();
-  if (!sum) return <div style={{ height: 34, borderRadius: 10, background: "var(--stepper)", opacity: 0.6 }} />; // loading placeholder
+  if (!sum) return <div style={{ height: 34, borderRadius:2, background: "var(--stepper)", opacity: 0.6 }} />; // loading placeholder
   return (
     <>
       <div style={{ fontSize: 13, color: sum.live && !sum.past ? "var(--live)" : MUTED, marginBottom: 6, fontWeight: 600 }}>
@@ -267,11 +267,11 @@ function CupCardBody({ cup, sum }) {
 function FeaturedCup({ cup, sum, onOpen }) {
   const { MUTED, TEXT, CARD } = useTheme();
   return (
-    <button onClick={onOpen} style={{ width: "100%", textAlign: "left", marginBottom: 16, padding: 16, border: "none", borderRadius: 12, cursor: "pointer", background: CARD, color: TEXT }}>
+    <button onClick={onOpen} style={{ width: "100%", textAlign: "left", marginBottom: 16, padding: 16, border: "none", borderRadius:2, cursor: "pointer", background: CARD, color: TEXT }}>
       <div style={{ fontSize: 13, fontWeight: 600, color: sum.live ? "var(--live)" : MUTED, marginBottom: 4 }}>
         {sum.live > 0 ? <><LiveDot />Live now · {sum.live} match{sum.live === 1 ? "" : "es"}</> : sum.started ? "In progress" : "Up next"}
       </div>
-      <div style={{ fontSize: 21, fontWeight: 800, color: TEXT, marginBottom: 8 }}>{cup.name}</div>
+ className="serif"      <div style={{ fontSize: 21, fontWeight:700, color: TEXT, marginBottom: 8 }}>{cup.name}</div>
       {cup.eventType !== "live_match" && <ScoreLine sum={sum} big />}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12, paddingTop: 8, borderTop: "1px solid var(--divider)", gap: 8 }}>
         <span style={{ fontSize: 13, color: MUTED }}>{sum.status}{sum.place ? ` · ${sum.place}` : ""}</span>

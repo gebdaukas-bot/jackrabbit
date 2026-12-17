@@ -9,7 +9,7 @@ export default function ScoreInput({ label, hcp, value, onChange, color, par, st
   const total = Math.max(0, Math.round(Number(hcp) || 0));
   const here = strokes > 0 && total > 0;
   const diff = value - (par || 4);
-  const btn = { flex: "0 0 auto", width: "34%", height: "var(--stepper-h)", border: "none", borderRadius: 10, background: "var(--stepper)", color: TEXT, fontSize: 26, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" };
+  const btn = { flex: "0 0 auto", width: "34%", height: "var(--stepper-h)", border: "none", borderRadius:2, background: "var(--stepper)", color: TEXT, fontSize: 26, fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" };
   return (
     <div style={{ flex: 1, minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
@@ -21,8 +21,8 @@ export default function ScoreInput({ label, hcp, value, onChange, color, par, st
       </div>
       <div role="group" aria-label={`${label} score`} style={{ display: "flex", alignItems: "stretch", gap: 4 }}>
         <button aria-label={`One less for ${label}`} onClick={() => onChange(Math.max(1, value - 1))} style={btn}>−</button>
-        <div aria-live="polite" style={{ flex: 1, height: "var(--stepper-h)", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 10,
-          fontSize: 28, fontWeight: 800, color: untouched ? MUTED : TEXT, opacity: untouched ? 0.55 : 1,
+        <div aria-live="polite" style={{ flex: 1, height: "var(--stepper-h)", display: "flex", alignItems: "center", justifyContent: "center", borderRadius:2,
+          fontSize: 28, fontWeight:700, color: untouched ? MUTED : TEXT, opacity: untouched ? 0.55 : 1,
           boxShadow: untouched ? "inset 0 0 0 1px var(--divider)" : diff < 0 ? "inset 0 0 0 2px var(--accent)" : diff > 0 ? "inset 0 0 0 2px var(--bogey-ink)" : "inset 0 0 0 1px var(--divider)" }}>
           {value}
         </div>
