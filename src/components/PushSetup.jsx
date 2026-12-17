@@ -57,14 +57,14 @@ export default function PushSetup({ uid, onDone }) {
         </div>
 
         <button onClick={turnOn} disabled={busy}
-          style={{ width: "100%", padding: 16, background: `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 80%, transparent))`, border: "none", borderRadius: 12, color: "#000", fontWeight: 900, fontSize: 14, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
+          style={{ width: "100%", padding: 16, background: "var(--accent)", border: "none", borderRadius: 12, color:"var(--on-accent)", fontWeight: 900, fontSize: 14, cursor: busy ? "wait" : "pointer", opacity: busy ? 0.7 : 1 }}>
           {busy ? "…" : "Turn on notifications"}
         </button>
         <button onClick={notNow} disabled={busy}
           style={{ width: "100%", marginTop: 8, padding: 14, background: "none", border: "none", color: "var(--muted)", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
           Not now
         </button>
-        <div style={{ fontSize: 12, color: "#7d89a6", marginTop: 6 }}>You can change this for each cup with the 🔔 at the top.</div>
+        <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>You can change this for each cup with the 🔔 at the top.</div>
       </div>
     </div>
   );

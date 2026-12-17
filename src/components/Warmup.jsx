@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useTheme } from "../context/ThemeContext";
-import { GOLD } from "../utils/scoring";
 import { courseLabel } from "../utils/courses";
 import ScoreInput from "./ScoreInput";
 
@@ -42,7 +41,7 @@ export function WarmupRound({ round, scores, teamColorOf, canScore, onOpen }) {
 
   return (
     <div>
-      <div style={{ background: "var(--panel-d)", borderBottom: `1px solid ${BORDER}`, padding: "5px 10px", fontSize: 12, color: "var(--gold-text)", fontWeight: 700, textAlign: "center" }}>
+      <div style={{ background: "var(--panel-d)", borderBottom: `1px solid ${BORDER}`, padding: "5px 10px", fontSize: 12, color: "var(--accent)", fontWeight: 700, textAlign: "center" }}>
         Warmup · no points{round.course?.name ? ` · ${courseLabel(round.course)}` : ""}
       </div>
       {groups.map((g, gi) => {
@@ -114,7 +113,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
       <div style={{ background: CARD, borderBottom: `1px solid ${BORDER}`, padding: "10px 12px", position: "sticky", top: 0, zIndex: 10 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
           <button onClick={onClose} style={{ background: "none", border: `1px solid ${BORDER}`, borderRadius: 10, color: "var(--muted2)", padding: "5px 10px", cursor: "pointer", fontSize: 12 }}>← Back</button>
-          <div style={{ fontSize: 12, color: "var(--gold-text)", fontWeight: 800 }}>WARMUP{group.teeTime ? ` · ${group.teeTime}` : ""}</div>
+          <div style={{ fontSize: 12, color: "var(--accent)", fontWeight: 800 }}>WARMUP{group.teeTime ? ` · ${group.teeTime}` : ""}</div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}>
           {players.map(n => {
@@ -133,19 +132,19 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
       {/* Hole strip: filled once every player in the group has a score */}
       <div style={{ padding: "8px 10px 10px", display: "flex", gap: 2 }}>
         {Array.from({ length: 18 }, (_, i) => (
-          <div key={i} onClick={() => goTo(i)} style={{ flex: 1, height: i === hole ? 26 : 20, background: holeDone(i) ? "#2e4a6e" : CARD2, borderRadius: 3, cursor: "pointer", border: i === hole ? `2px solid ${GOLD}` : "2px solid transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "var(--muted)" }}>{i + 1}</div>
+          <div key={i} onClick={() => goTo(i)} style={{ flex: 1, height: i === hole ? 26 : 20, background: holeDone(i) ? "var(--accent)" : CARD2, borderRadius: 3, cursor: "pointer", border: i === hole ? `2px solid var(--accent)` : "2px solid transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, color: "var(--muted)" }}>{i + 1}</div>
         ))}
       </div>
 
       <div style={{ flex: 1, padding: "0 12px" }}>
         <div style={{ display: "flex", justifyContent: "center", gap: 10, marginBottom: 12, padding: "10px", background: CARD, borderRadius: 12, border: `1px solid ${BORDER}` }}>
-          {stat("Hole", hole + 1, GOLD)}
+          {stat("Hole", hole + 1, "var(--accent)")}
           {divider}
           {stat("Par", par[hole] ?? "—")}
           {yards && <>{divider}{stat("Yds", yards)}</>}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 12, padding: "14px 6px", marginBottom: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, background: CARD, borderRadius: 12, padding: "14px 6px", marginBottom: 12 }}>
           {players.map(n => (
             <ScoreInput key={n} label={n} value={vals[n]} par={par[hole]} color={teamColorOf(n)}
               onChange={v => setVals(s => ({ ...s, [n]: v }))} />
@@ -153,7 +152,7 @@ export function WarmupEntry({ round, group, scores, teamColorOf, onSaveHole, onC
         </div>
 
         <button onClick={save} disabled={saving}
-          style={{ width: "100%", padding: "15px", background: `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 67%, transparent))`, border: "none", borderRadius: 12, color: "#000", fontWeight: 900, fontSize: 16, cursor: "pointer", marginBottom: 20, opacity: saving ? 0.6 : 1 }}>
+          style={{ width: "100%", padding: "15px", background: "var(--accent)", border: "none", borderRadius: 12, color:"var(--on-accent)", fontWeight: 900, fontSize: 16, cursor: "pointer", marginBottom: 20, opacity: saving ? 0.6 : 1 }}>
           {saving ? "Saving…" : hole < 17 ? `SAVE HOLE ${hole + 1} →` : "SAVE HOLE 18 ✓"}
         </button>
       </div>

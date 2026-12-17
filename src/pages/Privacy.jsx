@@ -1,19 +1,18 @@
 import { useNavigate } from "react-router-dom";
-import { GOLD } from "../utils/scoring";
 
 const CONTACT = "gebdaukas@gmail.com";
 
 // Public page (linked from App Store Connect as the privacy policy URL), so it renders the same signed in or out.
 export default function Privacy() {
   const nav = useNavigate();
-  const h = { fontSize: 16, fontWeight: 800, color: GOLD, margin: "24px 0 8px" };
+  const h = { fontSize: 16, fontWeight: 800, color: "var(--accent)", margin: "24px 0 8px" };
   const p = { fontSize: 14, lineHeight: 1.6, color: "var(--muted)", margin: "0 0 10px" };
 
   return (
     <div style={{ minHeight: "var(--page-h)", boxSizing: "border-box", background: "var(--bg)", padding: "24px 16px 48px" }}>
       <div style={{ maxWidth: 640, margin: "0 auto" }}>
         <button onClick={() => nav("/")} style={{ background: "none", border: "none", color: "var(--muted)", fontSize: 12, cursor: "pointer", padding: 0 }}>← Dormie</button>
-        <h1 style={{ fontSize: 24, fontWeight: 900, color: GOLD, margin: "16px 0 4px" }}>Privacy policy</h1>
+        <h1 style={{ fontSize: 24, fontWeight: 900, color: "var(--accent)", margin: "16px 0 4px" }}>Privacy policy</h1>
         <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>Last updated October 1, 2026</div>
 
         <p style={p}>Dormie is a scoring app for golf trips and matches. This page explains what it stores and why. We don't sell your data, show ads, or track you across other apps or websites.</p>
@@ -34,7 +33,7 @@ export default function Privacy() {
         <p style={p}>Dormie isn't directed at children under 13, and we don't knowingly collect their information.</p>
 
         <div style={h}>Contact</div>
-        <p style={p}>Questions or deletion requests: <a href={`mailto:${CONTACT}`} style={{ color: GOLD }}>{CONTACT}</a></p>
+        <p style={p}>Questions or deletion requests: <a href={`mailto:${CONTACT}`} style={{ color: "var(--accent)" }}>{CONTACT}</a></p>
       </div>
     </div>
   );

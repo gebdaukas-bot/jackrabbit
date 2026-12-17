@@ -23,12 +23,12 @@ export default class ErrorBoundary extends Component {
         <div style={{ minHeight: "var(--page-h)", boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 24, background: "var(--bg)", color: "var(--text)", textAlign: "center" }}>
           <div style={{ fontSize: 32, marginBottom: 12 }}>⛳</div>
           <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 8 }}>Something went wrong</div>
-          <div style={{ fontSize: 12, color: "#8899aa", marginBottom: 20, maxWidth: 320 }}>
+          <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 20, maxWidth: 320 }}>
             The app hit an error and couldn't continue. This usually clears up with a reload.
           </div>
           <button
             onClick={() => { this.setState({ error: null }); window.location.reload(); }}
-            style={{ padding: "12px 24px", background: "var(--accent)", border: "none", borderRadius: 10, color: "#000", fontWeight: 800, fontSize: 14, cursor: "pointer" }}
+            style={{ padding: "12px 24px", background: "var(--accent)", border: "none", borderRadius: 10, color:"var(--on-accent)", fontWeight: 800, fontSize: 14, cursor: "pointer" }}
           >
             Reload
           </button>

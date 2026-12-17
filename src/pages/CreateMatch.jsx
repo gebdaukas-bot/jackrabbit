@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { db, ref, set, get, apiUrl } from "../firebase";
 import { teamsToMeta, DEFAULT_TEAM_COLORS } from "../utils/teams";
-import { GOLD, playingHcp, SHAMBLE_ALLOWANCE, matchStrokes } from "../utils/scoring";
+import { playingHcp, SHAMBLE_ALLOWANCE, matchStrokes } from "../utils/scoring";
 import { BUILT_IN_COURSES } from "../utils/courses";
 import LiveBackground from "../components/LiveBackground";
 import CourseSearch from "../components/CourseSearch";
@@ -19,7 +19,7 @@ function HcpStepper({ value, onChange }) {
     <div style={{ display:"flex", alignItems:"center" }}>
       <button onClick={() => onChange(Math.max(-10, value - 1))}
         style={{ width:44, height:44, background:"none", border:`1px solid ${BORDER}`, borderRadius:"10px 0 0 10px", color:MUTED, cursor:"pointer", fontSize:20, lineHeight:1 }}>−</button>
-      <div style={{ width:56, height:44, background:CARD2, border:`1px solid ${BORDER}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, fontWeight:800, color:"var(--gold-text)" }}>
+      <div style={{ width:56, height:44, background:CARD2, border:`1px solid ${BORDER}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, fontWeight:800, color:"var(--accent)" }}>
         {fmtHcp(value)}
       </div>
       <button onClick={() => onChange(Math.min(36, value + 1))}
@@ -270,17 +270,17 @@ export default function CreateMatch({ user }) {
       <LiveBackground/>
 
       {/* Top bar */}
-      <div style={{ background:"var(--glass-90)", backdropFilter:"blur(8px)", borderBottom:`1px solid ${BORDER}`, padding:"12px 16px", display:"flex", alignItems:"center", gap:12 }}>
+      <div style={{ background:"var(--card)", borderBottom:`1px solid ${BORDER}`, padding:"12px 16px", display:"flex", alignItems:"center", gap:12 }}>
         <button onClick={() => step > 1 ? setStep(s => s - 1) : nav("/")}
-          style={{ background:"none", border:`1px solid ${BORDER}`, borderRadius:10, padding:"5px 10px", color:MUTED, fontSize:12, cursor:"pointer" }}>
+          style={{ background:"none", border:"none", minHeight:44, padding:"0 8px", color:TEXT, fontSize:15, cursor:"pointer" }}>
           ← Back
         </button>
-        <div style={{ flex:1, textAlign:"center", fontSize:14, fontWeight:900, color:"var(--gold-text)" }}>
+        <div style={{ flex:1, textAlign:"center", fontSize:14, fontWeight:900, color:"var(--accent)" }}>
           {STEPS[step - 1]}
         </div>
         <div style={{ display:"flex", gap:5 }}>
           {STEPS.map((_, i) => (
-            <div key={i} style={{ width: i + 1 === step ? 18 : 8, height:6, borderRadius:3, background: i + 1 < step ? "var(--live)" : i + 1 === step ? GOLD : BORDER, transition:"all 0.2s" }}/>
+            <div key={i} style={{ width: i + 1 === step ? 18 : 8, height:6, borderRadius:3, background: i + 1 < step ? "var(--live)" : i + 1 === step ? "var(--accent)" : BORDER, transition:"all 0.2s" }}/>
           ))}
         </div>
       </div>
@@ -295,7 +295,7 @@ export default function CreateMatch({ user }) {
               <div style={{ display:"flex", gap:8 }}>
                 {[["1v1","1v1"],["2v2","2v2 Best Ball"],["scramble","Scramble"],["shamble","Shamble"]].map(([key, label]) => (
                   <button key={key} onClick={() => setFormat(key)}
-                    style={{ flex:1, padding:"14px 4px", background:format===key?GOLD:"none", border:`1px solid ${format===key?GOLD:BORDER}`, borderRadius:12, color:format===key?"#000":MUTED, fontWeight:800, fontSize:12, cursor:"pointer" }}>
+                    style={{ flex:1, padding:"14px 4px", background:format===key?"var(--accent)":"none", border:`1px solid ${format===key?"var(--accent)":BORDER}`, borderRadius:12, color:format===key?"var(--on-accent)":MUTED, fontWeight:800, fontSize:12, cursor:"pointer" }}>
                     {label}
                   </button>
                 ))}
@@ -303,7 +303,7 @@ export default function CreateMatch({ user }) {
             </div>
             {format === "1v1" && (
               <label style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 14px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:12, cursor:"pointer" }}>
-                <input type="checkbox" checked={allowExtraHoles} onChange={e => setAllowExtraHoles(e.target.checked)} style={{ width:18, height:18, accentColor:GOLD }}/>
+                <input type="checkbox" checked={allowExtraHoles} onChange={e => setAllowExtraHoles(e.target.checked)} style={{ width:18, height:18, accentColor:"var(--accent)" }}/>
                 <div>
                   <div style={{ fontSize:14, fontWeight:700, color:TEXT }}>Play extra holes if tied</div>
                   <div style={{ fontSize:12, color:MUTED, marginTop:2 }}>If all square through 18, go to sudden death instead of halving the match</div>
@@ -325,8 +325,8 @@ export default function CreateMatch({ user }) {
               </div>
             </div>
             <button onClick={() => setStep(2)} disabled={!namesOk}
-              style={{ padding:"16px", background:namesOk?`linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 53%, transparent))`:"none", border:`1px solid ${namesOk?GOLD:BORDER}`, borderRadius:12, color:namesOk?"#000":MUTED, fontWeight:900, fontSize:16, cursor:namesOk?"pointer":"default", opacity:namesOk?1:0.4 }}>
-              NEXT →
+              style={{ padding:"16px", background:namesOk?"var(--accent)":"none", border:`1px solid ${namesOk?"var(--accent)":BORDER}`, borderRadius:12, color:namesOk?"var(--on-accent)":MUTED, fontWeight:900, fontSize:16, cursor:namesOk?"pointer":"default", opacity:namesOk?1:0.4 }}>
+              Next
             </button>
           </div>
         )}
@@ -358,8 +358,8 @@ export default function CreateMatch({ user }) {
               </div>
             </div>
             <button onClick={() => setStep(3)}
-              style={{ marginTop:8, padding:"16px", background:`linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 53%, transparent))`, border:"none", borderRadius:12, color:"#000", fontWeight:900, fontSize:16, cursor:"pointer" }}>
-              NEXT →
+              style={{ marginTop:8, padding:"16px", background:"var(--accent)", border:"none", borderRadius:12, color:"var(--on-accent)", fontWeight:900, fontSize:16, cursor:"pointer" }}>
+              Next
             </button>
           </div>
         )}
@@ -400,15 +400,15 @@ export default function CreateMatch({ user }) {
             {(tees.length > 0 || courseLoaded || courseNameOk) && (
               <div>
                 <div style={{ fontSize:12, color:MUTED, marginBottom:8 }}>
-                  SELECT TEES {tees.length > 0 ? "" : "(add one below)"}
+                  Select tees {tees.length > 0 ? "" : "(add one below)"}
                 </div>
                 {tees.map((tee, i) => {
                   const sel = selectedTeeIdx === i;
                   return (
                     <div key={i} onClick={() => selectTee(i)}
-                      style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 14px", background:sel?`color-mix(in srgb, var(--accent) 9%, transparent)`:CARD2, border:`1px solid ${sel?GOLD:BORDER}`, borderRadius:10, cursor:"pointer", marginBottom:6 }}>
+                      style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 14px", background:sel?`color-mix(in srgb, var(--accent) 9%, transparent)`:CARD2, border:`1px solid ${sel?"var(--accent)":BORDER}`, borderRadius:10, cursor:"pointer", marginBottom:6 }}>
                       <div style={{ flex:1 }}>
-                        <div style={{ fontSize:14, fontWeight:700, color:sel?GOLD:TEXT }}>{tee.name}</div>
+                        <div style={{ fontSize:14, fontWeight:700, color:sel?"var(--accent)":TEXT }}>{tee.name}</div>
                         <div style={{ fontSize:12, color:MUTED, marginTop:2 }}>
                           Rating {tee.rating} · Slope {tee.slope}{tee.yardage ? ` · ${tee.yardage} yds` : ""}
                         </div>
@@ -416,7 +416,7 @@ export default function CreateMatch({ user }) {
                       <div style={{ display:"flex", flexDirection:"column", gap:2, alignItems:"flex-end" }}>
                         {activePlayers.map(p => (
                           <div key={p.key} style={{ fontSize:12, color:sel?p.color:MUTED, whiteSpace:"nowrap" }}>
-                            {p.name}: <span style={{ fontWeight:800, color:sel?GOLD:MUTED }}>{fmtHcp(calcCourseHcp(p.hi, tee.slope, tee.rating, teePar(tee)))}</span>
+                            {p.name}: <span style={{ fontWeight:800, color:sel?"var(--accent)":MUTED }}>{fmtHcp(calcCourseHcp(p.hi, tee.slope, tee.rating, teePar(tee)))}</span>
                           </div>
                         ))}
                       </div>
@@ -435,7 +435,7 @@ export default function CreateMatch({ user }) {
                     <input value={newTeeSlope} onChange={e => setNewTeeSlope(e.target.value)} placeholder="Slope" type="number"
                       style={{ flex:1, padding:"10px 6px", background:CARD2, border:`1px solid ${BORDER}`, borderRadius:10, color:TEXT, fontSize:12, outline:"none", textAlign:"center" }}/>
                     <button onClick={handleAddTee} disabled={!newTeeName.trim()||!newTeeSlope||!newTeeRating}
-                      style={{ padding:"10px 12px", background:GOLD, border:"none", borderRadius:10, color:"#000", fontWeight:900, fontSize:12, cursor:"pointer", flexShrink:0 }}>
+                      style={{ padding:"10px 12px", background:"var(--accent)", border:"none", borderRadius:10, color:"var(--on-accent)", fontWeight:900, fontSize:12, cursor:"pointer", flexShrink:0 }}>
                       +
                     </button>
                   </div>
@@ -444,7 +444,7 @@ export default function CreateMatch({ user }) {
             )}
 
             {/* Scan button */}
-            <label style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"14px", background:scanned?"#0d2b0d":CARD2, border:`1px solid ${scanned?"var(--live)":BORDER}`, borderRadius:12, cursor:scanned||scanning?"default":"pointer", color:scanned?"var(--live)":scanning?MUTED:TEXT, fontWeight:700, fontSize:14 }}>
+            <label style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"14px", background:scanned?"color-mix(in srgb, var(--accent) 18%, transparent)":CARD2, border:`1px solid ${scanned?"var(--live)":BORDER}`, borderRadius:12, cursor:scanned||scanning?"default":"pointer", color:scanned?"var(--live)":scanning?MUTED:TEXT, fontWeight:700, fontSize:14 }}>
               {scanning ? "Scanning…" : scanned ? "✓ Course Imported" : "📷 Scan Scorecard"}
               <input type="file" accept="image/*" style={{ display:"none" }} disabled={scanning||scanned}
                 onChange={e => handleScan(e.target.files?.[0])}/>
@@ -490,7 +490,7 @@ export default function CreateMatch({ user }) {
               </div>
             )}
             <button onClick={handleCreate} disabled={creating || !step3Ok}
-              style={{ padding:"16px", background:step3Ok?`linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 53%, transparent))`:"none", border:`1px solid ${step3Ok?GOLD:BORDER}`, borderRadius:12, color:step3Ok?"#000":MUTED, fontWeight:900, fontSize:16, cursor:(creating||!step3Ok)?"default":"pointer", boxShadow:step3Ok?`0 4px 18px color-mix(in srgb, var(--accent) 20%, transparent)`:"none", marginTop:4, opacity:step3Ok?1:0.4 }}>
+              style={{ padding:"16px", background:step3Ok?"var(--accent)":"none", border:`1px solid ${step3Ok?"var(--accent)":BORDER}`, borderRadius:12, color:step3Ok?"var(--on-accent)":MUTED, fontWeight:900, fontSize:16, cursor:(creating||!step3Ok)?"default":"pointer", boxShadow:step3Ok?`0 4px 18px color-mix(in srgb, var(--accent) 20%, transparent)`:"none", marginTop:4, opacity:step3Ok?1:0.4 }}>
               {creating ? "Creating..." : "Start match →"}
             </button>
           </div>

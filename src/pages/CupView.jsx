@@ -2,7 +2,7 @@ import { Fragment, useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { db, ref, onValue, set, update } from "../firebase";
-import { computeMatchStatus, standings, fmtPts, courseHcp, playingHcp, strokesOffLow, matchStrokes, SHAMBLE_ALLOWANCE, GOLD } from "../utils/scoring";
+import { computeMatchStatus, standings, fmtPts, courseHcp, playingHcp, strokesOffLow, matchStrokes, SHAMBLE_ALLOWANCE } from "../utils/scoring";
 import { getTeams, cupSidesFor, matchTeams, teamsToMeta, autoShort, MAX_TEAMS, TEAM_IDS, DEFAULT_TEAM_COLORS, DEFAULT_TEAM_NAMES } from "../utils/teams";
 import { contrastText, teamOutline } from "../utils/color";
 import HoleEntry from "../components/HoleEntry";
@@ -91,19 +91,19 @@ function SetupChecklist({ days, teams, cupPlayers, meta, onOpen }) {
   const doneCount = items.filter(i => i.done).length;
   const allDone = doneCount === items.length;
   if (allDone && !open) return (
-    <button onClick={() => setOpen(true)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: CARD, border: `1px solid ${BORDER}`, borderRadius: 12, padding: "12px 16px", marginBottom: 12, cursor: "pointer", color: TEXT, fontSize: 12, fontWeight: 700 }}>
+    <button onClick={() => setOpen(true)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, background: CARD, borderRadius: 12, padding: "12px 16px", marginBottom: 12, cursor: "pointer", color: TEXT, fontSize: 12, fontWeight: 700 }}>
       <span style={{ color: "var(--live)", fontSize: 16 }}>✓</span> Setup complete <span style={{ marginLeft: "auto", color: MUTED, fontWeight: 400 }}>Review</span>
     </button>
   );
   return (
-    <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 12, padding: 16, marginBottom: 12 }}>
+    <div style={{ background: CARD, borderRadius: 12, padding: 16, marginBottom: 12 }}>
       <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
         <div style={{ fontSize: 12, color: MUTED, flex: 1 }}>Setup checklist</div>
-        <div style={{ fontSize: 12, color: allDone ? "var(--live)" : "var(--gold-text)", fontWeight: 800 }}>{doneCount}/{items.length}</div>
+        <div style={{ fontSize: 12, color: allDone ? "var(--live)" : "var(--accent)", fontWeight: 800 }}>{doneCount}/{items.length}</div>
         {allDone && <button onClick={() => setOpen(false)} style={{ marginLeft: 10, background: "none", border: "none", color: MUTED, fontSize: 12, cursor: "pointer" }}>Hide</button>}
       </div>
       <div style={{ height: 4, background: CARD2, borderRadius: 2, marginBottom: 10, overflow: "hidden" }}>
-        <div style={{ width: `${(doneCount / items.length) * 100}%`, height: "100%", background: allDone ? "var(--live)" : GOLD }} />
+        <div style={{ width: `${(doneCount / items.length) * 100}%`, height: "100%", background: allDone ? "var(--live)" : "var(--accent)" }} />
       </div>
       {items.map((it, i) => (
         <div key={i} onClick={it.key ? () => onOpen(it.key) : undefined}
@@ -216,7 +216,7 @@ function AdminHeader({ title, onBack, onSave, saving }) {
     <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16,paddingBottom:12,borderBottom:`1px solid ${BORDER}`}}>
       <button onClick={onBack} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:10,padding:"5px 10px",color:MUTED,fontSize:12,cursor:"pointer",flexShrink:0}}>← Back</button>
       <div style={{fontSize:14,fontWeight:800,color:TEXT,flex:1}}>{title}</div>
-      {onSave&&<button onClick={onSave} disabled={saving} style={{padding:"8px 16px",background:GOLD,border:"none",borderRadius:10,color:"#000",fontWeight:800,fontSize:12,cursor:saving?"wait":"pointer",flexShrink:0}}>{saving?"Saving…":"Save"}</button>}
+      {onSave&&<button onClick={onSave} disabled={saving} style={{padding:"8px 16px",background:"var(--accent)",border:"none",borderRadius:10,color:"var(--on-accent)",fontWeight:800,fontSize:12,cursor:saving?"wait":"pointer",flexShrink:0}}>{saving?"Saving…":"Save"}</button>}
     </div>
   );
 }
@@ -246,7 +246,7 @@ function AdminPlayers({ initPlayers, teams, onSave, onBack }) {
           </button>
           <div style={{display:"flex",flexShrink:0}}>
             <button onClick={()=>adj(i,-0.1)} style={{width:24,height:28,background:"none",border:`1px solid ${BORDER}`,borderRadius:"4px 0 0 4px",color:MUTED,cursor:"pointer",fontSize:14,lineHeight:1}}>−</button>
-            <div style={{width:48,height:28,background:CARD2,border:`1px solid ${BORDER}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:"var(--gold-text)"}}>{fmtH(p.hcp)}</div>
+            <div style={{width:48,height:28,background:CARD2,border:`1px solid ${BORDER}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:700,color:"var(--accent)"}}>{fmtH(p.hcp)}</div>
             <button onClick={()=>adj(i,0.1)} style={{width:24,height:28,background:"none",border:`1px solid ${BORDER}`,borderRadius:"0 4px 4px 0",color:MUTED,cursor:"pointer",fontSize:14,lineHeight:1}}>+</button>
           </div>
           <button onClick={()=>setPlayers(ps=>ps.filter((_,j)=>j!==i))} style={{background:"none",border:"none",color:"var(--danger)",cursor:"pointer",fontSize:16,padding:"0 2px",flexShrink:0}}>×</button>
@@ -254,7 +254,7 @@ function AdminPlayers({ initPlayers, teams, onSave, onBack }) {
       ))}
       <button onClick={()=>setPlayers(ps=>[...ps,{name:"",team:teams[0].id,hcp:0}])}
         style={{width:"100%",marginTop:12,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"}}>
-        + ADD PLAYER
+        + Add player
       </button>
     </div>
   );
@@ -271,7 +271,7 @@ function AdminCourses({ initDays, onSave, onBack }) {
 
   const updateCourse = patch => setDays(ds=>ds.map((d,di)=>di!==selDay?d:{...d,rounds:d.rounds.map((r,ri)=>ri!==selRound?r:{...r,course:{...r.course,...patch}})}));
 
-  // Picking a tee sets the round's slope/rating (what RECALC HCPs works from)
+  // Picking a tee sets the round's slope/rating (what Recalculate handicaps works from)
   // and takes that tee's own par/stroke index/yardage.
   const applyTee = (c, tee) => updateCourse(courseFromTee(c, tee));
 
@@ -290,8 +290,8 @@ function AdminCourses({ initDays, onSave, onBack }) {
   return (
     <div>
       <AdminHeader title="Edit Courses" onBack={onBack} onSave={handleSave} saving={saving}/>
-      {days.length>1&&<div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap"}}>{days.map((d,di)=><button key={di} onClick={()=>{setSelDay(di);setSelRound(0);}} style={{padding:"4px 10px",background:selDay===di?GOLD:"none",border:`1px solid ${selDay===di?GOLD:BORDER}`,borderRadius:10,color:selDay===di?"#000":MUTED,fontSize:12,cursor:"pointer"}}>{d.label}</button>)}</div>}
-      {days[selDay]?.rounds.length>1&&<div style={{display:"flex",gap:6,marginBottom:10}}>{days[selDay].rounds.map((_,ri)=><button key={ri} onClick={()=>setSelRound(ri)} style={{padding:"4px 10px",background:selRound===ri?GOLD:"none",border:`1px solid ${selRound===ri?GOLD:BORDER}`,borderRadius:10,color:selRound===ri?"#000":MUTED,fontSize:12,cursor:"pointer"}}>Round {ri+1}</button>)}</div>}
+      {days.length>1&&<div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap"}}>{days.map((d,di)=><button key={di} onClick={()=>{setSelDay(di);setSelRound(0);}} style={{padding:"4px 10px",background:selDay===di?"var(--accent)":"none",border:`1px solid ${selDay===di?"var(--accent)":BORDER}`,borderRadius:10,color:selDay===di?"var(--on-accent)":MUTED,fontSize:12,cursor:"pointer"}}>{d.label}</button>)}</div>}
+      {days[selDay]?.rounds.length>1&&<div style={{display:"flex",gap:6,marginBottom:10}}>{days[selDay].rounds.map((_,ri)=><button key={ri} onClick={()=>setSelRound(ri)} style={{padding:"4px 10px",background:selRound===ri?"var(--accent)":"none",border:`1px solid ${selRound===ri?"var(--accent)":BORDER}`,borderRadius:10,color:selRound===ri?"var(--on-accent)":MUTED,fontSize:12,cursor:"pointer"}}>Round {ri+1}</button>)}</div>}
       <div style={{marginBottom:12}}>
         <div style={{fontSize:12,color:MUTED,marginBottom:4}}>Course name</div>
         <CourseSearch key={`${selDay}-${selRound}`} query={course.name||""} onQueryChange={name=>updateCourse({name})}
@@ -301,7 +301,7 @@ function AdminCourses({ initDays, onSave, onBack }) {
           <option value="">…or load a saved course</option>
           {[...BUILT_IN_COURSES].sort((a,b)=>a.name.localeCompare(b.name)).map(c=><option key={c.name} value={c.name}>{c.name}</option>)}
         </select>
-        {course.teeName&&<div style={{fontSize:12,color:"var(--gold-text)",marginTop:8}}>Playing the {course.teeName} tees · Rating {course.rating} · Slope {course.slope} — strokes for matches not yet started update automatically when you save.</div>}
+        {course.teeName&&<div style={{fontSize:12,color:"var(--accent)",marginTop:8}}>Playing the {course.teeName} tees · Rating {course.rating} · Slope {course.slope} — strokes for matches not yet started update automatically when you save.</div>}
       </div>
       {/* Side contests for this round: the hole for each, or none. Longest drive is
           offered on par 4s and 5s only, closest to the pin on par 3s only. */}
@@ -323,7 +323,7 @@ function AdminCourses({ initDays, onSave, onBack }) {
           <div style={{display:"flex",gap:6}}>
             {[18,9].map(n=>(
               <button key={n} onClick={()=>updateRoundField("totalHoles",n===18?undefined:n)}
-                style={{flex:1,padding:"8px 0",background:(round.totalHoles||18)===n?GOLD:CARD2,border:`1px solid ${(round.totalHoles||18)===n?GOLD:BORDER}`,borderRadius:10,color:(round.totalHoles||18)===n?"#000":TEXT,fontSize:14,fontWeight:700,cursor:"pointer"}}>{n}</button>
+                style={{flex:1,padding:"8px 0",background:(round.totalHoles||18)===n?"var(--accent)":CARD2,border:`1px solid ${(round.totalHoles||18)===n?"var(--accent)":BORDER}`,borderRadius:10,color:(round.totalHoles||18)===n?"var(--on-accent)":TEXT,fontSize:14,fontWeight:700,cursor:"pointer"}}>{n}</button>
             ))}
           </div>
         </div>
@@ -427,7 +427,7 @@ function AdminRounds({ initDays, cupPlayers, onSave, onBack }) {
   const setGroup = (di, ri, gi, fn) => setRound(di, ri, r=>({...r, groups:r.groups.map((g,k)=>k!==gi?g:fn(g))}));
   const togglePlayer = (di, ri, gi, name) => setGroup(di, ri, gi, g=>({...g, players:g.players.includes(name)?g.players.filter(n=>n!==name):[...g.players,name]}));
 
-  const chip = on => ({padding:"5px 9px",background:on?GOLD:"none",border:`1px solid ${on?GOLD:BORDER}`,borderRadius:10,color:on?"#000":MUTED,fontSize:12,cursor:"pointer",fontWeight:on?800:400});
+  const chip = on => ({padding:"5px 9px",background:on?"var(--accent)":"none",border:`1px solid ${on?"var(--accent)":BORDER}`,borderRadius:10,color:on?"var(--on-accent)":MUTED,fontSize:12,cursor:"pointer",fontWeight:on?800:400});
   const dashed = {flex:1,padding:"8px",background:"none",border:`1px dashed ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"};
 
   return (
@@ -440,7 +440,7 @@ function AdminRounds({ initDays, cupPlayers, onSave, onBack }) {
             <div key={ri} style={{background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,padding:12,marginBottom:8}}>
               {day.rounds.length>1&&
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
-                  <div style={{fontSize:12,color:MUTED}}>ROUND {ri+1}</div>
+                  <div style={{fontSize:12,color:MUTED}}>Round {ri+1}</div>
                   <button onClick={()=>removeRound(di,ri)} title="Remove this round (deletes its matches and scores)"
                     style={{background:"none",border:"none",color:"var(--danger)",cursor:"pointer",fontSize:14,lineHeight:1}}>×</button>
                 </div>}
@@ -453,7 +453,7 @@ function AdminRounds({ initDays, cupPlayers, onSave, onBack }) {
                     return (
                       <div key={gi} style={{borderTop:`1px solid ${BORDER}`,padding:"8px 0"}}>
                         <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:6}}>
-                          <div style={{fontSize:12,color:MUTED}}>GROUP {gi+1}</div>
+                          <div style={{fontSize:12,color:MUTED}}>Group {gi+1}</div>
                           <input value={g.teeTime||""} placeholder="Tee time" onChange={e=>setGroup(di,ri,gi,x=>({...x,teeTime:e.target.value}))}
                             style={{flex:1,padding:"5px 8px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:TEXT,fontSize:12,outline:"none",minWidth:0}}/>
                           <button onClick={()=>setRound(di,ri,x=>({...x,groups:(x.groups||[]).filter((_,k)=>k!==gi)}))} title="Remove group"
@@ -473,7 +473,7 @@ function AdminRounds({ initDays, cupPlayers, onSave, onBack }) {
               <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
                 {["2v2 Best Ball","Singles","Scramble","Shamble"].map(f=>(
                   <button key={f} onClick={()=>setDays(ds=>ds.map((d,i)=>i!==di?d:{...d,rounds:d.rounds.map((x,j)=>j!==ri?x:{...x,format:f})}))}
-                    style={{padding:"6px 12px",background:r.format===f?GOLD:"none",border:`1px solid ${r.format===f?GOLD:BORDER}`,borderRadius:10,color:r.format===f?"#000":MUTED,fontSize:12,cursor:"pointer",fontWeight:r.format===f?800:400}}>
+                    style={{padding:"6px 12px",background:r.format===f?"var(--accent)":"none",border:`1px solid ${r.format===f?"var(--accent)":BORDER}`,borderRadius:10,color:r.format===f?"var(--on-accent)":MUTED,fontSize:12,cursor:"pointer",fontWeight:r.format===f?800:400}}>
                     {f}
                   </button>
                 ))}
@@ -639,7 +639,7 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
           <div style={{fontSize:12,color:MUTED,marginBottom:8}}>{day.label}</div>
           {day.rounds.map((r,ri)=>{
             if (isWarmup(r)) return (
-              <div key={ri} style={{marginBottom:10,fontSize:12,color:MUTED}}>ROUND {ri+1} · WARMUP — tee-time groups and scores only, no matches or points</div>
+              <div key={ri} style={{marginBottom:10,fontSize:12,color:MUTED}}>Round {ri+1} · Warmup: tee-time groups and scores only, no matches or points</div>
             );
             const rMs=day.matches.filter(m=>(m.roundIdx??0)===ri);
             const isSingles=r.format==="Singles";
@@ -647,11 +647,11 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
               <div key={ri} style={{marginBottom:10}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
                   {day.rounds.length>1
-                    ? <div style={{fontSize:12,color:MUTED}}>ROUND {ri+1} · {r.format}</div>
+                    ? <div style={{fontSize:12,color:MUTED}}>Round {ri+1} · {r.format}</div>
                     : <div/>}
                   <button onClick={()=>recalcHcps(di,ri)}
-                    style={{padding:"4px 10px",background:"none",border:`1px solid ${GOLD}`,borderRadius:10,color:"var(--gold-text)",fontSize:12,fontWeight:800,cursor:"pointer"}}>
-                    ⟳ RECALC HCPs
+                    style={{padding:"4px 10px",background:"none",border:`1px solid var(--accent)`,borderRadius:10,color:"var(--accent)",fontSize:12,fontWeight:800,cursor:"pointer"}}>
+                    ⟳ Recalculate handicaps
                   </button>
                 </div>
                 {rMs.map((m,mi)=>{
@@ -665,10 +665,10 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
                         {/* The hole this match tees off on, for shotgun or split starts — not a
                             group number. Anything other than hole 1 is called out in gold. */}
                         <label title="The hole this match starts on. Leave on hole 1 unless it's a shotgun or split start."
-                          style={{display:"flex",alignItems:"center",gap:4,padding:"2px 4px 2px 6px",border:`1px solid ${(m.startHole||0)?GOLD:BORDER}`,borderRadius:4,background:(m.startHole||0)?`color-mix(in srgb, var(--accent) 12%, transparent)`:"none"}}>
-                          <span style={{fontSize:12,color:(m.startHole||0)?"var(--gold-text)":MUTED,whiteSpace:"nowrap"}}>Starts on</span>
+                          style={{display:"flex",alignItems:"center",gap:4,padding:"2px 4px 2px 6px",border:`1px solid ${(m.startHole||0)?"var(--accent)":BORDER}`,borderRadius:4,background:(m.startHole||0)?`color-mix(in srgb, var(--accent) 12%, transparent)`:"none"}}>
+                          <span style={{fontSize:12,color:(m.startHole||0)?"var(--accent)":MUTED,whiteSpace:"nowrap"}}>Starts on</span>
                           <select value={m.startHole||0} onChange={e=>setField(di,m.id,"startHole",parseInt(e.target.value,10)||0)}
-                            style={{background:"none",border:"none",color:(m.startHole||0)?"var(--gold-text)":TEXT,fontSize:12,fontWeight:(m.startHole||0)?800:400,outline:"none",padding:0,cursor:"pointer"}}>
+                            style={{background:"none",border:"none",color:(m.startHole||0)?"var(--accent)":TEXT,fontSize:12,fontWeight:(m.startHole||0)?800:400,outline:"none",padding:0,cursor:"pointer"}}>
                             {Array.from({length:18},(_,h)=><option key={h} value={h}>{h===0?"Hole 1":`Hole ${h+1} (shotgun)`}</option>)}
                           </select>
                         </label>
@@ -716,9 +716,9 @@ function AdminMatchups({ initDays, cupPlayers, teams, onSave, onBack }) {
                     {isScramble&&<div style={{fontSize:12,color:MUTED,marginTop:4}}>Team HCP (lowest = 0)</div>}
                     {!isScramble&&<div style={{fontSize:12,color:MUTED,marginTop:4}}>HCP · lowest = 0{r.format==="Shamble"?` · ${SHAMBLE_ALLOWANCE*100}% allowance`:""}</div>}
                     {!isSingles&&r.format!=="Scramble"&&(
-                      <label style={{display:"flex",alignItems:"center",gap:6,marginTop:8,paddingTop:8,borderTop:`1px solid ${BORDER}`,fontSize:12,color:isScramble?"var(--gold-text)":MUTED,fontWeight:700,cursor:"pointer"}}>
+                      <label style={{display:"flex",alignItems:"center",gap:6,marginTop:8,paddingTop:8,borderTop:`1px solid ${BORDER}`,fontSize:12,color:isScramble?"var(--accent)":MUTED,fontWeight:700,cursor:"pointer"}}>
                         <input type="checkbox" checked={isScramble} onChange={e=>setScramble(di,m.id,e.target.checked)}
-                          style={{width:16,height:16,margin:0,accentColor:GOLD,cursor:"pointer"}}/>
+                          style={{width:16,height:16,margin:0,accentColor:"var(--accent)",cursor:"pointer"}}/>
                         Play this match as a scramble{isScramble?" · no strokes unless you set team HCPs":""}
                       </label>
                     )}
@@ -760,7 +760,7 @@ function AdminAdmins({ allPlayers, initAdminPlayers, onSave, onBack }) {
           <div key={name} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:`1px solid ${BORDER}`}}>
             <div style={{fontSize:14,color:TEXT,fontWeight:600}}>{name}</div>
             <button onClick={()=>toggle(name)}
-              style={{padding:"5px 16px",background:isOn?GOLD:"none",border:`1px solid ${isOn?GOLD:BORDER}`,borderRadius:10,color:isOn?"#000":MUTED,fontSize:12,fontWeight:800,cursor:"pointer"}}>
+              style={{padding:"5px 16px",background:isOn?"var(--accent)":"none",border:`1px solid ${isOn?"var(--accent)":BORDER}`,borderRadius:10,color:isOn?"var(--on-accent)":MUTED,fontSize:12,fontWeight:800,cursor:"pointer"}}>
               {isOn?"Admin":"player"}
             </button>
           </div>
@@ -1274,7 +1274,7 @@ export default function CupView({ user }) {
   useEffect(()=>{
     if (winner&&!prevWinnerRef.current&&!confettiFired.current){
       confettiFired.current=true;
-      confetti({particleCount:200,spread:120,origin:{y:0.35},colors:[winnerTeam?.color||GOLD,winnerTeam?.colorDisp||GOLD,"var(--accent)","#fff"]});
+      confetti({particleCount:200,spread:120,origin:{y:0.35},colors:[winnerTeam?.color||"var(--accent)",winnerTeam?.colorDisp||"var(--accent)","var(--accent)","#fff"]});
     }
     prevWinnerRef.current=winner;
   },[winner]);
@@ -1348,15 +1348,15 @@ export default function CupView({ user }) {
     return (
       <div style={{minHeight: "var(--page-h)", boxSizing: "border-box",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
         <LiveBackground/>
-        <div style={{width:"100%",maxWidth:360,background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:24,textAlign:"center"}}>
-          <div style={{fontSize:20,fontWeight:900,color:"var(--gold-text)",marginBottom:6}}>{meta.name}</div>
+        <div style={{width:"100%",maxWidth:360,background:CARD,borderRadius:12,padding:24,textAlign:"center"}}>
+          <div style={{fontSize:20,fontWeight:900,color:"var(--accent)",marginBottom:6}}>{meta.name}</div>
           <div style={{fontSize:12,color:MUTED,marginBottom:16}}>Enter the cup's invite code to join. The organiser can share it from the cup's admin page.</div>
           <input value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())} onKeyDown={e=>{if(e.key==="Enter")submitJoin();}}
             placeholder="Invite code" autoCapitalize="characters"
             style={{width:"100%",padding:"12px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,color:TEXT,fontSize:16,textAlign:"center",outline:"none",boxSizing:"border-box"}}/>
           {joinError&&<div style={{fontSize:12,color:"var(--danger)",marginTop:8}}>{joinError}</div>}
           <button onClick={submitJoin} disabled={joining||!joinCode.trim()}
-            style={{width:"100%",marginTop:12,padding:"12px",background:GOLD,border:"none",borderRadius:10,color:"#000",fontWeight:900,fontSize:14,cursor:"pointer",opacity:joining||!joinCode.trim()?0.5:1}}>
+            style={{width:"100%",marginTop:12,padding:"12px",background:"var(--accent)",border:"none",borderRadius:10,color:"var(--on-accent)",fontWeight:900,fontSize:14,cursor:"pointer",opacity:joining||!joinCode.trim()?0.5:1}}>
             {joining?"Joining…":"Join cup"}
           </button>
           <button onClick={()=>nav("/")} style={{width:"100%",marginTop:10,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"}}>← Back to home</button>
@@ -1424,7 +1424,7 @@ export default function CupView({ user }) {
             {meta.logoUrl
               ? <img src={meta.logoUrl} alt="logo" style={{height:60,objectFit:"contain",marginBottom:8}}/>
               : <div style={{marginBottom:8,display:"flex",justifyContent:"center"}}><DormieMark size={44}/></div>}
-            <div style={{fontSize:24,fontWeight:900,color:"var(--gold-text)"}}>{meta.name}</div>
+            <div style={{fontSize:24,fontWeight:900,color:"var(--accent)"}}>{meta.name}</div>
             <div style={{fontSize:12,color:MUTED,marginTop:6,display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:4}}>
               {teams.map((t,i)=>(
                 <span key={t.id}>
@@ -1434,7 +1434,7 @@ export default function CupView({ user }) {
               ))}
             </div>
           </div>
-          <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:24}}>
+          <div style={{background:CARD,borderRadius:12,padding:24}}>
             <div style={{fontSize:14,color:MUTED,marginBottom:12,textAlign:"center"}}>Who are you?</div>
             {(()=>{
               // The account's own name, if it matches a player, goes first.
@@ -1449,7 +1449,7 @@ export default function CupView({ user }) {
                 {key:"_",label:cupPlayers.length?"Other":null,names:shown.filter(n=>!teams.some(t=>t.id===teamOfName[n]))}].filter(g=>g.names.length);
               const btn=(name,hl)=>(
                 <button key={name} onClick={()=>setCurrentPlayer(name)}
-                  style={{minHeight:44,padding:"0 12px",background:hl?`color-mix(in srgb, var(--accent) 15%, transparent)`:CARD2,border:`1px solid ${hl?GOLD:BORDER}`,borderRadius:10,color:TEXT,fontSize:14,fontWeight:hl?800:600,cursor:"pointer",textAlign:"left"}}>
+                  style={{minHeight:44,padding:"0 12px",background:hl?`color-mix(in srgb, var(--accent) 15%, transparent)`:CARD2,border:`1px solid ${hl?"var(--accent)":BORDER}`,borderRadius:10,color:TEXT,fontSize:14,fontWeight:hl?800:600,cursor:"pointer",textAlign:"left"}}>
                   {hl?`Continue as ${name} →`:name}
                 </button>
               );
@@ -1678,7 +1678,7 @@ export default function CupView({ user }) {
         </nav>
         {acctOpen&&(
           <div onClick={()=>setAcctOpen(false)} style={{position:"fixed",inset:0,zIndex:290}}>
-            <div onClick={e=>e.stopPropagation()} role="menu" style={{position:"fixed",top:"calc(env(safe-area-inset-top) + 52px)",right:"max(8px, calc((100vw - 1200px) / 2 + 8px))",minWidth:240,background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,boxShadow:"0 10px 30px #0008",overflow:"hidden"}}>
+            <div onClick={e=>e.stopPropagation()} role="menu" style={{position:"fixed",top:"calc(env(safe-area-inset-top) + 52px)",right:"max(8px, calc((100vw - 1200px) / 2 + 8px))",minWidth:240,background:CARD,borderRadius:12,boxShadow:"0 10px 30px #0008",overflow:"hidden"}}>
               <div style={{padding:"10px 16px",fontSize:12,color:MUTED,borderBottom:`1px solid ${BORDER}`}}>Signed in as <b style={{color:TEXT}}>{currentPlayer}</b></div>
               {[
                 {label:"Switch player",on:()=>setCurrentPlayer("")},
@@ -1721,10 +1721,10 @@ export default function CupView({ user }) {
               </div>
               <div style={{background:"var(--panel-c)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"6px 10px",borderLeft:`1px solid ${BORDER}`,borderRight:`1px solid ${BORDER}`,flexShrink:0,minWidth:80}}>
                 {!st||st.state==="pending"?<div style={{fontSize:12,color:"var(--muted)"}}>Not started</div>:null}
-                {st?.state==="live"&&<><div style={{fontSize:12,color:"var(--muted)"}}>THRU {st.holesPlayed}</div><div style={{fontSize:20,fontWeight:900,color:"#fff",lineHeight:1}}>{!st.leader?"AS":`${st.up}UP`}</div><div style={{width:5,height:5,borderRadius:"50%",background:"var(--live)",marginTop:3,animation:"pulse 1.5s infinite"}}/></>}
-                {st?.state==="complete"&&<><div style={{fontSize:12,color:"var(--gold-text)",fontWeight:700}}>Win</div><div style={{fontSize:14,fontWeight:900,color:"#fff"}}>{st.sublabel}</div></>}
+                {st?.state==="live"&&<><div style={{fontSize:12,color:"var(--muted)"}}>Thru {st.holesPlayed}</div><div style={{fontSize:20,fontWeight:900,color:"#fff",lineHeight:1}}>{!st.leader?"AS":`${st.up}UP`}</div><div style={{width:5,height:5,borderRadius:"50%",background:"var(--live)",marginTop:3,animation:"pulse 1.5s infinite"}}/></>}
+                {st?.state==="complete"&&<><div style={{fontSize:12,color:"var(--accent)",fontWeight:700}}>Win</div><div style={{fontSize:14,fontWeight:900,color:"#fff"}}>{st.sublabel}</div></>}
                 {st?.state==="halved"&&<div style={{fontSize:12,fontWeight:900,color:"var(--muted-b)"}}>Halved</div>}
-                {st?.state==="extra"&&<><div style={{fontSize:12,color:"var(--gold-text)",fontWeight:700}}>Playoff</div><div style={{fontSize:12,fontWeight:900,color:"#fff"}}>{st.sublabel}</div></>}
+                {st?.state==="extra"&&<><div style={{fontSize:12,color:"var(--accent)",fontWeight:700}}>Playoff</div><div style={{fontSize:12,fontWeight:900,color:"#fff"}}>{st.sublabel}</div></>}
               </div>
               <div style={{flex:1,background:cup.teamBColor,padding:"8px 10px",minWidth:0,textAlign:"right"}}>
                 <div style={{fontSize:12,fontWeight:900,color:`${contrastText(cup.teamBColor)}cc`,lineHeight:1.2,wordBreak:"break-word"}}>{cup.teamBName}</div>
@@ -1827,7 +1827,7 @@ export default function CupView({ user }) {
                   {meta.eventType==="live_match"&&meta.inviteCode&&(()=>{
                     const joinUrl=`https://dormie-golf.vercel.app/join/${meta.inviteCode}`;
                     return (
-                      <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:16,marginTop:4}}>
+                      <div style={{background:CARD,borderRadius:12,padding:16,marginTop:4}}>
                         <div style={{fontSize:12,color:MUTED,marginBottom:10}}>Share with spectators</div>
                         <CopyField value={joinUrl} title={meta.name}/>
                         {(()=>{
@@ -1854,7 +1854,7 @@ export default function CupView({ user }) {
             {adminSection===null&&(<>
               <SetupChecklist days={days} teams={teams} cupPlayers={cupPlayers} meta={meta} onOpen={setAdminSection}/>
               {/* Logo */}
-              <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:16,marginBottom:12}}>
+              <div style={{background:CARD,borderRadius:12,padding:16,marginBottom:12}}>
                 <div style={{fontSize:12,color:MUTED,marginBottom:10}}>Cup logo</div>
                 <div style={{display:"flex",gap:10,alignItems:"center",marginBottom:10}}>
                   <div style={{width:56,height:56,background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",flexShrink:0}}>
@@ -1882,12 +1882,12 @@ export default function CupView({ user }) {
               {meta.inviteCode && (() => {
                 const joinUrl = `https://dormie-golf.vercel.app/join/${meta.inviteCode}`;
                 return (
-                  <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:16,marginBottom:12}}>
+                  <div style={{background:CARD,borderRadius:12,padding:16,marginBottom:12}}>
                     <div style={{fontSize:12,color:MUTED,marginBottom:8}}>Invite</div>
                     {/* Code display */}
                     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
-                      <div style={{flex:1,padding:"12px 14px",background:CARD2,borderRadius:10,fontSize:24,fontWeight:900,color:"var(--gold-text)",textAlign:"center"}}>{meta.inviteCode}</div>
-                      <button onClick={()=>navigator.clipboard?.writeText(meta.inviteCode)} style={{padding:"12px 14px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,color:"var(--gold-text)",fontSize:12,cursor:"pointer",fontWeight:700}}>Code</button>
+                      <div style={{flex:1,padding:"12px 14px",background:CARD2,borderRadius:10,fontSize:24,fontWeight:900,color:"var(--accent)",textAlign:"center"}}>{meta.inviteCode}</div>
+                      <button onClick={()=>navigator.clipboard?.writeText(meta.inviteCode)} style={{padding:"12px 14px",background:CARD2,border:`1px solid ${BORDER}`,borderRadius:10,color:"var(--accent)",fontSize:12,cursor:"pointer",fontWeight:700}}>Code</button>
                     </div>
                     {/* Share link */}
                     <div style={{marginBottom:12}}><CopyField value={joinUrl} title={`Join ${meta.name}`}/></div>
@@ -1903,13 +1903,13 @@ export default function CupView({ user }) {
               })()}
 
               {/* Cup Settings */}
-              <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:16,marginBottom:12}}>
+              <div style={{background:CARD,borderRadius:12,padding:16,marginBottom:12}}>
                 <div style={{fontSize:12,color:MUTED,marginBottom:12}}>Teams</div>
                 {teams.map((t,ti)=>(
                   <div key={t.id} style={{marginBottom:16,paddingBottom:16,borderBottom:`1px solid ${BORDER}`}}>
                     <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
                       <div style={{width:12,height:12,borderRadius:"50%",background:t.color,flexShrink:0}}/>
-                      <div style={{fontSize:12,color:MUTED,flex:1}}>TEAM {ti+1}</div>
+                      <div style={{fontSize:12,color:MUTED,flex:1}}>Team {ti+1}</div>
                       {teams.length>2&&(
                         <button onClick={()=>removeTeam(t)} title="Remove this team"
                           style={{background:"none",border:"none",color:"var(--danger)",cursor:"pointer",fontSize:16,lineHeight:1,padding:0}}>×</button>
@@ -1932,7 +1932,7 @@ export default function CupView({ user }) {
                     <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center"}}>
                       {["#C8102E","#E53935","#1565C0","#003087","#1B5E20","#2E7D32","#E65100","#F57F17","#4A148C","#880E4F","#006064","#212121"].map(color=>(
                         <button key={color} onClick={()=>saveTeam(ti,{color})}
-                          style={{width:28,height:28,background:color,border:t.color===color?`3px solid ${GOLD}`:"3px solid transparent",borderRadius:10,cursor:"pointer",flexShrink:0}}/>
+                          style={{width:28,height:28,background:color,border:t.color===color?`3px solid var(--accent)`:"3px solid transparent",borderRadius:10,cursor:"pointer",flexShrink:0}}/>
                       ))}
                       <label style={{display:"flex",alignItems:"center",gap:4,cursor:"pointer",fontSize:12,color:MUTED}}>
                         <input type="color" value={t.color} onChange={e=>saveTeam(ti,{color:e.target.value})}
@@ -1945,7 +1945,7 @@ export default function CupView({ user }) {
                 {teams.length<MAX_TEAMS&&(
                   <button onClick={addTeam}
                     style={{width:"100%",marginBottom:16,padding:"10px",background:"none",border:`1px solid ${BORDER}`,borderRadius:10,color:MUTED,fontSize:12,cursor:"pointer"}}>
-                    + ADD TEAM
+                    + Add team
                   </button>
                 )}
                 <div style={{marginBottom:16}}>
@@ -1957,7 +1957,7 @@ export default function CupView({ user }) {
               </div>
 
               {/* Admin sections grid */}
-              <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:16,marginBottom:12}}>
+              <div style={{background:CARD,borderRadius:12,padding:16,marginBottom:12}}>
                 <div style={{fontSize:12,color:MUTED,marginBottom:12}}>Manage cup</div>
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
                   {[
@@ -2114,7 +2114,7 @@ export default function CupView({ user }) {
                       <>
                         <div style={{display:"flex",background:"var(--stepper)",borderRadius:10,padding:3,marginBottom:8,gap:3,maxWidth:320,marginLeft:"auto",marginRight:"auto"}}>
                           {[["front","Front 9"],["back","Back 9"],["total","Total"]].map(([v,l])=>(
-                            <button key={v} onClick={()=>setScoreView(v)} style={{flex:1,padding:"7px 0",border:"none",borderRadius:10,background:scoreView===v?`color-mix(in srgb, var(--accent) 20%, transparent)`:"transparent",color:scoreView===v?"var(--gold-text)":"var(--muted2)",fontWeight:800,fontSize:12,cursor:"pointer"}}>{l}</button>
+                            <button key={v} onClick={()=>setScoreView(v)} style={{flex:1,padding:"7px 0",border:"none",borderRadius:10,background:scoreView===v?`color-mix(in srgb, var(--accent) 20%, transparent)`:"transparent",color:scoreView===v?"var(--accent)":"var(--muted2)",fontWeight:800,fontSize:12,cursor:"pointer"}}>{l}</button>
                           ))}
                         </div>
                         <div style={{overflowX:"auto",WebkitOverflowScrolling:"touch",borderRadius:12,background:CARD}}>

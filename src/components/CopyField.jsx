@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "../context/ThemeContext";
-import { GOLD } from "../utils/scoring";
 
 export async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {}
@@ -29,15 +28,15 @@ export default function CopyField({ value, title, share = true }) {
     timer.current = setTimeout(() => setCopied(false), 1800);
   };
 
-  const btn = { padding: "10px 14px", background: CARD2, border: `1px solid ${BORDER}`, borderRadius: 10, color: "var(--gold-text)", fontSize: 14, fontWeight: 700, cursor: "pointer", flexShrink: 0 };
+  const btn = { padding: "10px 14px", background: CARD2, border: `1px solid ${BORDER}`, borderRadius: 10, color: "var(--accent)", fontSize: 14, fontWeight: 700, cursor: "pointer", flexShrink: 0 };
   return (
     <div>
       <div onClick={copy}
-        style={{ padding: "10px 12px", background: CARD2, border: `1px solid ${copied ? GOLD : BORDER}`, borderRadius: 10, fontSize: 14, color: TEXT, wordBreak: "break-all", userSelect: "text", WebkitUserSelect: "text", cursor: "pointer" }}>
+        style={{ padding: "10px 12px", background: CARD2, border: `1px solid ${copied ? "var(--accent)" : BORDER}`, borderRadius: 10, fontSize: 14, color: TEXT, wordBreak: "break-all", userSelect: "text", WebkitUserSelect: "text", cursor: "pointer" }}>
         {value}
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        <button onClick={copy} style={{ ...btn, flex: 1, color: copied ? "#000" : btn.color, background: copied ? GOLD : CARD2 }}>
+        <button onClick={copy} style={{ ...btn, flex: 1, color: copied ? "var(--on-accent)" : btn.color, background: copied ? "var(--accent)" : CARD2 }}>
           {copied ? "Copied ✓" : "Copy link"}
         </button>
         {canShare && (

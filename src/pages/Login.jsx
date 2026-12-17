@@ -138,54 +138,49 @@ export default function Login() {
 
   const tabStyle = (t) => ({
     flex: 1, padding: "8px 4px", background: "none",
-    border: "none", borderBottom: mode === t ? `2px solid ${GOLD}` : "2px solid transparent",
-    color: mode === t ? GOLD : "var(--muted)", fontSize: 12, fontWeight: 800,
+    border: "none", borderBottom: mode === t ? `2px solid var(--accent)` : "2px solid transparent",
+    color: mode === t ? "var(--text)" : "var(--muted)", fontSize: 14, fontWeight: mode === t ? 700 : 500, minHeight: 44,
     cursor: "pointer", transition: "color 0.2s",
   });
 
   const inputStyle = {
-    width: "100%", padding: "12px 14px", background: "rgba(255,255,255,0.05)",
-    border: "1px solid #ffffff22", borderRadius: 10, color: "var(--text)",
-    fontSize: 14, outline: "none", boxSizing: "border-box", marginBottom: 10,
+    width: "100%", minHeight: 48, padding: "0 14px", background: "var(--stepper)",
+    border: "none", borderRadius: 10, color: "var(--text)",
+    fontSize: 16, outline: "none", boxSizing: "border-box", marginBottom: 10,
   };
 
   const btnStyle = (disabled) => ({
-    width: "100%", padding: "14px 16px", background: disabled ? "rgba(255,255,255,0.05)" : `linear-gradient(135deg,${GOLD},color-mix(in srgb, var(--accent) 53%, transparent))`,
-    border: "none", borderRadius: 12, color: disabled ? "#888" : "#000",
-    fontWeight: 900, fontSize: 14, cursor: disabled ? "wait" : "pointer",
+    width: "100%", padding: "14px 16px", background: "var(--accent)", opacity: disabled ? 0.6 : 1,
+    border: "none", borderRadius: 12, color: "var(--on-accent)", minHeight: 52,
+    fontWeight: 700, fontSize: 16, cursor: disabled ? "wait" : "pointer",
     
   });
 
   return (
     // Pinned to the screen edges (above the status-bar strip in index.html, which is light
-    // in the light theme) and painted navy all the way out, under the clock and the home
+    // in the light theme) and painted the background color all the way out, under the clock and the home
     // indicator. It only scrolls if it has to (a small phone with the keyboard up), and
     // never rubber-bands. The board and other pages scroll as usual.
     <div style={{ position:"fixed", inset:0, zIndex:2001, display:"flex", flexDirection:"column", boxSizing:"border-box",
       padding:"max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom))",
       overflowX:"hidden", overflowY:"auto", overscrollBehavior:"none", background:"var(--bg)" }}>
       <style>{`
-        @keyframes titleGlow { 0%,100%{text-shadow:0 0 20px color-mix(in srgb, var(--accent) 27%, transparent),0 0 40px color-mix(in srgb, var(--accent) 13%, transparent)} 50%{text-shadow:0 0 30px color-mix(in srgb, var(--accent) 53%, transparent),0 0 60px color-mix(in srgb, var(--accent) 27%, transparent),0 0 80px color-mix(in srgb, var(--accent) 13%, transparent)} }
         @keyframes cardFloat { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-6px)} }
-        .login-card { animation: cardFloat 6s ease-in-out infinite; }
-        .login-title { animation: titleGlow 3s ease-in-out infinite; }
-        input::placeholder { color: #3a5a4a; }
+        input::placeholder { color: var(--muted); }
       `}</style>
 
-      {/* Same quiet backdrop as the rest of the app: flat navy, a soft glow up top. */}
-      <div style={{ position:"fixed", inset:0, zIndex:0, pointerEvents:"none", background:`radial-gradient(120% 60% at 50% -10%, rgba(46,92,170,0.22) 0%, transparent 60%), radial-gradient(60% 40% at 50% 30%, color-mix(in srgb, var(--accent) 8%, transparent) 0%, transparent 70%)` }}/>
 
       <div style={{ position:"relative", zIndex:10, width:"100%", maxWidth:400, margin:"auto" }}>
-        <div style={{ textAlign:"center", marginBottom:40 }}>
+        <div style={{ textAlign:"center", marginBottom:32 }}>
           <div style={{ marginBottom:10, display:"flex", justifyContent:"center" }}><DormieMark size={72}/></div>
-          <div className="login-title" style={{ fontSize:42, fontWeight:900, color:GOLD, lineHeight:1 }}>Dormie</div>
-          <div style={{ fontSize:12, color:"var(--muted)", marginTop:10 }}>Match play · live scoring</div>
+          <h1 style={{ fontSize:32, fontWeight:800, color:"var(--text)", lineHeight:1.1, margin:0 }}>Dormie</h1>
+          <div style={{ fontSize:15, color:"var(--muted)", marginTop:8 }}>Match play, scored live</div>
         </div>
 
-        <div className="login-card" style={{ background:"rgba(8,18,36,0.75)", backdropFilter:"blur(20px)", WebkitBackdropFilter:"blur(20px)", border:`1px solid color-mix(in srgb, var(--accent) 20%, transparent)`, borderRadius:12, padding:"28px 28px 24px", boxShadow:`0 8px 40px rgba(0,0,0,0.6),0 0 0 1px color-mix(in srgb, var(--accent) 7%, transparent) inset` }}>
+        <div style={{ background:"var(--card)", borderRadius:12, padding:"8px 16px 16px" }}>
 
           {/* Tabs */}
-          <div style={{ display:"flex", borderBottom:"1px solid #ffffff11", marginBottom:20 }}>
+          <div style={{ display:"flex", borderBottom:"1px solid var(--divider)", marginBottom:16 }}>
             <button style={tabStyle("google")} onClick={()=>{setMode("google");setError("");}}>{isNative ? "Quick" : "Google"}</button>
             <button style={tabStyle("email")} onClick={()=>{setMode("email");setError("");}}>Email</button>
             {/* Phone sign-in needs a web reCAPTCHA, which doesn't run inside the iOS app. */}
@@ -200,9 +195,9 @@ export default function Login() {
 
           {/* Google */}
           {mode === "google" && (
-            <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", display:"flex", alignItems:"center", justifyContent:"center", gap:12, padding:"14px 16px", background:loading?"rgba(255,255,255,0.05)":"rgba(255,255,255,0.08)", border:`1px solid ${loading?"#ffffff22":"#ffffff33"}`, borderRadius:12, cursor:loading?"wait":"pointer", fontSize:14, fontWeight:600, color:"var(--text)", opacity:loading?0.7:1, transition:"background 0.2s", boxShadow:loading?"none":"0 2px 12px rgba(0,0,0,0.3)" }}>
+            <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", minHeight:52, display:"flex", alignItems:"center", justifyContent:"center", gap:12, padding:"0 16px", background:"var(--stepper)", border:"none", borderRadius:12, color:"var(--text)", fontSize:16, fontWeight:700, cursor:loading?"wait":"pointer" }}>
               {loading ? (
-                <div style={{ width:20, height:20, border:"2px solid #ffffff33", borderTop:`2px solid ${GOLD}`, borderRadius:"50%", animation:"cardFloat 0.8s linear infinite" }}/>
+                <div style={{ width:20, height:20, border:"2px solid var(--divider)", borderTop:`2px solid var(--accent)`, borderRadius:"50%", animation:"cardFloat 0.8s linear infinite" }}/>
               ) : (
                 <svg width="20" height="20" viewBox="0 0 48 48">
                   <path fill="#4285F4" d="M44.5 20H24v8.5h11.8C34.7 33.9 29.9 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.5 20-21 0-1.4-.1-2.7-.3-4H44.5v.5z"/>
@@ -233,7 +228,7 @@ export default function Login() {
               <button onClick={handleEmail} disabled={loading} style={btnStyle(loading)}>
                 {loading ? "..." : isCreating ? "Create account" : "Sign in"}
               </button>
-              <button onClick={()=>{setIsCreating(c=>!c);setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"var(--muted)", fontSize:12, cursor:"pointer" }}>
+              <button onClick={()=>{setIsCreating(c=>!c);setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"var(--muted)", fontSize:14, minHeight:44, cursor:"pointer" }}>
                 {isCreating ? "Already have an account? Sign in" : "No account? Create one"}
               </button>
             </div>
@@ -260,7 +255,7 @@ export default function Login() {
                   <button onClick={handleVerifyOtp} disabled={loading} style={btnStyle(loading)}>
                     {loading ? "Verifying..." : "Verify code"}
                   </button>
-                  <button onClick={()=>{setConfirmResult(null);setOtp("");setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"var(--muted)", fontSize:12, cursor:"pointer" }}>
+                  <button onClick={()=>{setConfirmResult(null);setOtp("");setError("");}} style={{ width:"100%", marginTop:10, background:"none", border:"none", color:"var(--muted)", fontSize:14, minHeight:44, cursor:"pointer" }}>
                     ← Change number
                   </button>
                 </>
@@ -269,8 +264,8 @@ export default function Login() {
           )}
         </div>
 
-        <div style={{ textAlign:"center", marginTop:20, fontSize:12, color:"#3a5a4a" }}>
-          NO ACCOUNT NEEDED · JUST SIGN IN
+        <div style={{ textAlign:"center", marginTop:16, fontSize:14, color:"var(--muted)" }}>
+          No account needed, just sign in
         </div>
       </div>
     </div>

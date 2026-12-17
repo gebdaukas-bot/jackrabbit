@@ -143,7 +143,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
     return { big, small: `Thru ${st.holesPlayed}`, smallColor: "var(--live)" };
   })();
   const arrowColor = leader === "A" ? sides.teamAColor : sides.teamBColor;
-  const arrow = leader && <span aria-label={`${leader === "A" ? "left" : "right"} side leads`} style={{ fontSize: 10, color: arrowColor, filter: luminance(arrowColor) < 0.02 || luminance(arrowColor) > 0.8 ? "drop-shadow(0 0 1px #8A938D) drop-shadow(0 0 1px #8A938D)" : "none" }}>{leader === "A" ? "◀" : "▶"}</span>;
+  const arrow = leader && <span aria-label={`${leader === "A" ? "left" : "right"} side leads`} style={{ fontSize: 12, color: arrowColor, filter: luminance(arrowColor) < 0.02 || luminance(arrowColor) > 0.8 ? "drop-shadow(0 0 1px #8A938D) drop-shadow(0 0 1px #8A938D)" : "none" }}>{leader === "A" ? "◀" : "▶"}</span>;
 
   return (
     <div ref={rowRef} onClick={canEdit ? () => onOpen?.(match.id) : undefined} role={canEdit ? "button" : undefined} tabIndex={canEdit ? 0 : undefined}

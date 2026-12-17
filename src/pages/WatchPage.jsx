@@ -2,7 +2,7 @@ import { bestBallWording } from "../utils/labels";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { db, ref, onValue } from "../firebase";
-import { computeMatchStatus, GOLD } from "../utils/scoring";
+import { computeMatchStatus } from "../utils/scoring";
 import { contrastText } from "../utils/color";
 import { getTeams, cupSidesFor } from "../utils/teams";
 import { useTheme } from "../context/ThemeContext";
@@ -79,7 +79,7 @@ export default function WatchPage() {
       <LiveBackground/>
       <div style={{ maxWidth: 480, margin: "0 auto", padding: "20px 14px 40px" }}>
         <div style={{ textAlign: "center", marginBottom: 16 }}>
-          <div style={{ fontSize: 12, fontWeight: 800, color: "var(--gold-text)" }}>Dormie · view only</div>
+          <div style={{ fontSize: 12, fontWeight: 800, color: "var(--accent)" }}>Dormie · view only</div>
           <div style={{ fontSize: 16, fontWeight: 900, marginTop: 4 }}>{meta.name}</div>
         </div>
 
@@ -90,9 +90,9 @@ export default function WatchPage() {
           <div style={{ background: "var(--panel-c)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 14px", flexShrink: 0, minWidth: 100 }}>
             {st.state === "pending" && <div style={{ fontSize: 12, color: "var(--muted)" }}>Not started</div>}
             {st.state === "live" && <><div style={{ fontSize: 12, color: "var(--muted)" }}>Thru {st.holesPlayed}</div><div style={{ fontSize: 24, fontWeight: 900 }}>{!st.leader ? "AS" : `${st.up}UP`}</div></>}
-            {st.state === "extra" && <><div style={{ fontSize: 12, color: "var(--gold-text)" }}>Playoff</div><div style={{ fontSize: 14, fontWeight: 900 }}>{st.sublabel}</div></>}
+            {st.state === "extra" && <><div style={{ fontSize: 12, color: "var(--accent)" }}>Playoff</div><div style={{ fontSize: 14, fontWeight: 900 }}>{st.sublabel}</div></>}
             {st.state === "halved" && <div style={{ fontSize: 12, fontWeight: 900, color: "var(--muted-b)" }}>Halved</div>}
-            {st.state === "complete" && <><div style={{ fontSize: 12, color: "var(--gold-text)", fontWeight: 700 }}>Final</div><div style={{ fontSize: 16, fontWeight: 900 }}>{st.sublabel}</div></>}
+            {st.state === "complete" && <><div style={{ fontSize: 12, color: "var(--accent)", fontWeight: 700 }}>Final</div><div style={{ fontSize: 16, fontWeight: 900 }}>{st.sublabel}</div></>}
             {st.state === "gap" && <div style={{ fontSize: 12, color: "var(--warn)" }}>⚠ Missing</div>}
           </div>
           <div style={{ flex: 1, background: sides.teamBColor, padding: "12px 14px", minWidth: 0, textAlign: "right" }}>
@@ -106,7 +106,7 @@ export default function WatchPage() {
         </div>
 
         {/* Hole by hole */}
-        <div style={{ fontSize: 12, color: "var(--gold-text)", opacity: 0.7, marginBottom: 6 }}>Hole by hole</div>
+        <div style={{ fontSize: 12, color: "var(--accent)", opacity: 0.7, marginBottom: 6 }}>Hole by hole</div>
         <HoleByHoleTable match={match} course={course} totalHoles={round.totalHoles || 18}
           teamAColor={sides.teamAColor} teamBColor={sides.teamBColorDisp}/>
         <div style={{ textAlign: "center", fontSize: 12, color: "var(--muted)", marginTop: 16 }}>Updates live · view only</div>
