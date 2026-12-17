@@ -7,7 +7,7 @@ import { ref, set, get, update } from "firebase/database";
 let env;
 const CUP = "cupx", CODE = "CODE1234";
 before(async () => {
-  env = await initializeTestEnvironment({ projectId: "demo-dormie", database: { host: "127.0.0.1", port: 9123, rules: fs.readFileSync("new URL("../../database.rules.json", import.meta.url)", "utf8") } });
+  env = await initializeTestEnvironment({ projectId: "demo-dormie", database: { host: "127.0.0.1", port: 9123, rules: fs.readFileSync(new URL("../../database.rules.json", import.meta.url), "utf8") } });
 });
 after(async () => { await env.cleanup(); });
 beforeEach(async () => {
