@@ -71,7 +71,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
   const isScramble = (match.format || round?.format) === "Scramble";
   const totalHoles = round?.totalHoles || 18;
   const st = computeMatchStatus(match.scores, sides.teamAShort, sides.teamBShort, match.startHole || 0, totalHoles, round?.pointValue ?? 1, round?.allowExtraHoles || false, match.extra || []);
-  const NAME = 15, CENTER = 76, ARROW = 12;
+  const NAME = 15, CENTER = 76, ARROW = 12, NOTCH = 12;
 
   // Strokes off the low man, as scored; a scramble side plays its team strokes.
   const keys = isSingles ? ["hcp1a", "hcp2a"] : ["hcp1a", "hcp1b", "hcp2a", "hcp2b"];
@@ -110,8 +110,9 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
 
   const side = s => {
     const color = s === "A" ? sides.teamAColor : sides.teamBColor;
-    const lead = leader === s;
-    const ink = TEXT, sub = MUTED;
+    const lead = leader === s, won = winner === s;
+    // On the winner's ribbon: the team's text color (white or #13231B).
+    const ink = won ? onTeam(color) : TEXT, sub = won ? onTeam(color) : MUTED;
     const right = s === "B";
     const weight = lead ? 600 : 400;
     const players = s === "A" ? [["player1a", "hcp1a"], ...(isSingles ? [] : [["player1b", "hcp1b"]])] : [["player2a", "hcp2a"], ...(isSingles ? [] : [["player2b", "hcp2b"]])];
@@ -119,7 +120,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
       <div style={{ position: "relative", flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 2,
         padding: right ? "6px 12px 6px 4px" : "6px 4px 6px 12px", alignItems: right ? "flex-end" : "flex-start", textAlign: right ? "right" : "left" }}>
         {/* The team's shade as a thin bar on the outer edge. */}
-        <span aria-hidden style={{ position: "absolute", top: 0, bottom: 0, [right ? "right" : "left"]: 0, width: 3, background: color, boxShadow: teamOutline(color) }} />
+        {!won && <span aria-hidden style={{ position: "absolute", top: 0, bottom: 0, [right ? "right" : "left"]: 0, width: 3, background: color, boxShadow: teamOutline(color) }} />}
         {players.map(([pk, hk]) => {
           const stk = `(${strokes(hk, s)})`;
           const f = fitName(match[pk], sideW ? sideW - textWidth(stk, 13, 400) - 5 : 0, NAME, weight);
@@ -144,9 +145,12 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
     if (st.state === "extra") return { big, small: "Playoff" };
     return { big, small: `Thru ${st.holesPlayed}` };
   })();
-  const block = leader === "A" ? sides.teamAColor : leader === "B" ? sides.teamBColor : null;
+  // Live leader: the arrow block. A final with a winner: the ribbon (below).
+  const liveLead = live ? st.leader : null;
+  const block = liveLead === "A" ? sides.teamAColor : liveLead === "B" ? sides.teamBColor : null;
+  const ribbonColor = winner === "A" ? sides.teamAColor : winner === "B" ? sides.teamBColor : null;
   const tie = level ? tieBlend(sides.teamAColor, sides.teamBColor) : null;
-  const blockInk = block ? onTeam(block) : tie ? tie.text : TEXT;
+  const blockInk = block ? onTeam(block) : ribbonColor ? onTeam(ribbonColor) : tie ? tie.text : TEXT;
   const gid = useId().replace(/:/g, "");
   // The arrow block: a pointed shape in the leader's shade, outlined for black.
   // Level: pointed at both ends, the two shades blended across it.
@@ -155,7 +159,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
       {tie && <defs><linearGradient id={gid} x1="0" y1="0" x2="1" y2="0">
         <stop offset={tie.s0} stopColor={sides.teamAColor} /><stop offset={tie.s1} stopColor={sides.teamBColor} />
       </linearGradient></defs>}
-      <polygon points={tie ? `${ARROW},0 ${100 - ARROW},0 100,50 ${100 - ARROW},100 ${ARROW},100 0,50` : leader === "A" ? `${ARROW},0 100,0 100,100 ${ARROW},100 0,50` : `0,0 ${100 - ARROW},0 100,50 ${100 - ARROW},100 0,100`}
+      <polygon points={tie ? `${ARROW},0 ${100 - ARROW},0 100,50 ${100 - ARROW},100 ${ARROW},100 0,50` : liveLead === "A" ? `${ARROW},0 100,0 100,100 ${ARROW},100 0,50` : `0,0 ${100 - ARROW},0 100,50 ${100 - ARROW},100 0,100`}
         fill={tie ? `url(#${gid})` : block} stroke={(tie ? tie.outline : teamOutline(block) !== "none") ? "#7F8B84" : "none"} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
   );
@@ -164,15 +168,38 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
     <div ref={rowRef} onClick={canEdit ? () => onOpen?.(match.id) : undefined} role={canEdit ? "button" : undefined} tabIndex={canEdit ? 0 : undefined}
       onKeyDown={canEdit ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen?.(match.id); } } : undefined}
       aria-label={`${match.player1a || "TBD"}${match.player1b ? ` and ${match.player1b}` : ""} versus ${match.player2a || "TBD"}${match.player2b ? ` and ${match.player2b}` : ""}${leader ? `, ${leader === "A" ? "left" : "right"} side leads` : ""}`}
-      style={{ display: "flex", alignItems: "stretch", minHeight: 54, cursor: canEdit ? "pointer" : "default", borderBottom: divider ? "1px solid var(--divider)" : "none", animation: flash ? "flash 1.2s ease-out" : "none" }}>
+      style={{ position: "relative", display: "flex", alignItems: "stretch", minHeight: 54, cursor: canEdit ? "pointer" : "default", borderBottom: divider ? "1px solid var(--divider)" : "none", animation: flash ? "flash 1.2s ease-out" : "none" }}>
+      {ribbonColor && <Ribbon color={ribbonColor} side={winner} center={CENTER} />}
       {side("A")}
-      <div style={{ position: "relative", width: CENTER, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", lineHeight: 1.1, padding: tie ? "4px 6px" : leader === "A" ? "4px 0 4px 8px" : leader === "B" ? "4px 8px 4px 0" : "4px 0" }}>
+      <div style={{ position: "relative", width: CENTER, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", lineHeight: 1.1, padding: tie ? "4px 6px" : winner === "A" ? `4px ${NOTCH}px 4px 0` : winner === "B" ? `4px 0 4px ${NOTCH}px` : liveLead === "A" ? "4px 0 4px 8px" : liveLead === "B" ? "4px 8px 4px 0" : "4px 0" }}>
         {arrowShape}
         <span key={c.big} style={{ position: "relative", fontSize: c.word || c.quiet ? 16 : 19, fontWeight: c.quiet ? 500 : 700, color: blockInk, whiteSpace: "nowrap", animation: live || final ? "pop .45s ease-out" : "none" }}>{c.big}</span>
-        {c.small && <span style={{ position: "relative", fontSize: 12, color: block || tie ? blockInk : MUTED, fontWeight: c.warn ? 600 : 400, marginTop: 2, lineHeight: 1.15 }}>{c.small}</span>}
+        {c.small && <span style={{ position: "relative", fontSize: 12, color: block || tie || ribbonColor ? blockInk : MUTED, fontWeight: c.warn ? 600 : 400, marginTop: 2, lineHeight: 1.15 }}>{c.small}</span>}
       </div>
       {side("B")}
     </div>
+  );
+}
+
+// A finished match's ribbon (Blend): one shape in the winner's shade from the
+// outer edge of their side, behind their names, through the center block, at
+// full row height, with a 12px V notch cut into the end facing the loser. At
+// 390px with a left winner its corners are (0,0) (232.5,0) (220.5,27) (232.5,54)
+// (0,54): the center block ends at 50% + 38px. Black gets a 1px #7F8B84 outline
+// (a second, 1px-inset shape over a grey one).
+const NOTCH_PX = 12;
+function Ribbon({ color, side, center }) {
+  const w = `calc(50% + ${center / 2}px - 0.5px)`;
+  const shape = inset => side === "A"
+    ? `polygon(${inset}px ${inset}px, calc(100% - ${inset}px) ${inset}px, calc(100% - ${NOTCH_PX + inset}px) 50%, calc(100% - ${inset}px) calc(100% - ${inset}px), ${inset}px calc(100% - ${inset}px))`
+    : `polygon(${inset}px ${inset}px, calc(100% - ${inset}px) ${inset}px, calc(100% - ${inset}px) calc(100% - ${inset}px), ${inset}px calc(100% - ${inset}px), ${NOTCH_PX + inset}px 50%)`;
+  const outlined = teamOutline(color) !== "none";
+  const base = { position: "absolute", top: 0, bottom: 0, width: w, [side === "A" ? "left" : "right"]: 0, pointerEvents: "none" };
+  return (
+    <>
+      {outlined && <span aria-hidden style={{ ...base, background: "#7F8B84", clipPath: shape(0) }} />}
+      <span aria-hidden style={{ ...base, background: color, clipPath: shape(outlined ? 1 : 0) }} />
+    </>
   );
 }
 
