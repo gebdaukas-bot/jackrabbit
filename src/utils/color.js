@@ -99,3 +99,40 @@ export function teamInkOnBg(fill) {
 export function teamOutline(hex) {
   return hex && luminance(hex) < 0.012 ? "inset 0 0 0 1px #7F8B84" : "none";
 }
+
+// Halved and tied matches (Blend): a block pointed at both ends, blending from
+// the left team's shade to the right team's. Returns the gradient's two stops
+// (fractions of the block's width) and one text color, white or #0B1611, that
+// keeps 4.5:1 everywhere the text sits (`span`, the middle of the block). It
+// starts with an even blend from 10% to 90%; when neither text color passes, the
+// blend is pushed toward the darker team's tip (the lighter shade fills more of
+// the block) until one does. White vs black ends up white behind the text, with
+// black fading in over the last part. `outline` is set when either team is black.
+export const TIE_TEXT_LIGHT = "#FFFFFF", TIE_TEXT_DARK = "#0B1611";
+const rgbOf = hex => { const h = hex.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const hexOf = rgb => "#" + rgb.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
+// The color of the CSS/SVG gradient (sRGB) at x, with stops at s0 and s1.
+export function blendAt(a, b, s0, s1, x) {
+  const t = x <= s0 ? 0 : x >= s1 ? 1 : (x - s0) / (s1 - s0);
+  const A = rgbOf(a), B = rgbOf(b);
+  return hexOf(A.map((v, i) => v + (B[i] - v) * t));
+}
+export function tieBlend(a, b, { span = [0.17, 0.83], samples = 24 } = {}) {
+  const minOver = (text, s0, s1) => {
+    let m = Infinity;
+    for (let k = 0; k <= samples; k++) m = Math.min(m, contrast(text, blendAt(a, b, s0, s1, span[0] + (span[1] - span[0]) * k / samples)));
+    return m;
+  };
+  const darkRight = luminance(b) < luminance(a);
+  for (let shift = 0; shift <= 0.9 + 1e-9; shift += 0.01) {
+    const s0 = darkRight ? Math.min(0.99, 0.1 + shift) : Math.max(0, 0.1 - shift);
+    const s1 = darkRight ? Math.min(1, 0.9 + shift) : Math.max(0.01, 0.9 - shift);
+    const light = minOver(TIE_TEXT_LIGHT, s0, s1), dark = minOver(TIE_TEXT_DARK, s0, s1);
+    if (light >= 4.5 || dark >= 4.5) {
+      const text = light >= dark ? TIE_TEXT_LIGHT : TIE_TEXT_DARK;
+      return { s0, s1, text, min: Math.max(light, dark), outline: teamOutline(a) !== "none" || teamOutline(b) !== "none" };
+    }
+  }
+  // Not reached for real shades; fall back to the lighter team's text.
+  return { s0: 0.1, s1: 0.9, text: onTeam(luminance(a) > luminance(b) ? a : b), min: 0, outline: teamOutline(a) !== "none" || teamOutline(b) !== "none" };
+}
