@@ -2,7 +2,7 @@ import { Fragment, useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { db, ref, onValue, set, update } from "../firebase";
-import { computeMatchStatus, standings, fmtPts, courseHcp, playingHcp, strokesOffLow, matchStrokes, SHAMBLE_ALLOWANCE } from "../utils/scoring";
+import { computeMatchStatus, standings, fmtPts, courseHcp, playingHcp, strokesOffLow, matchStrokes, SHAMBLE_ALLOWANCE, sentenceLabel } from "../utils/scoring";
 import { getTeams, cupSidesFor, matchTeams, teamsToMeta, autoShort, MAX_TEAMS, TEAM_IDS, DEFAULT_TEAM_COLORS, DEFAULT_TEAM_NAMES } from "../utils/teams";
 import { contrastText, teamOutline } from "../utils/color";
 import HoleEntry from "../components/HoleEntry";
@@ -1288,7 +1288,7 @@ export default function CupView({ user }) {
       const prev=prevMatchStates.current[m.id];
       if (prev!==undefined&&prev==="live"&&(s.state==="complete"||s.state==="halved")){
         const color=s.state==="halved"?"var(--faint-c)":s.leader==="A"?sides.teamAColor:sides.teamBColor;
-        setMatchCelebration({label:s.longLabel,sublabel:s.sublabel||(s.state==="halved"?"0.5 pt each":"1 point"),color});
+        setMatchCelebration({label:sentenceLabel(s.longLabel),sublabel:sentenceLabel(s.sublabel)||(s.state==="halved"?"0.5 pt each":"1 point"),color});
         if (celebTimer.current) clearTimeout(celebTimer.current);
         celebTimer.current=setTimeout(()=>setMatchCelebration(null),1500);
       }

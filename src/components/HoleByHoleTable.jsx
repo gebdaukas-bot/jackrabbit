@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 import { contrastText } from "../utils/color";
+import { sentenceLabel } from "../utils/scoring";
 import { teamInk } from "../utils/teams";
 
 // Full hole-by-hole scorecard for a single match: PAR + YARDAGE header rows,
@@ -137,7 +138,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
     <div style={{ overflow: "hidden" }}>
       {(longLabel || meta) && (
         <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", padding: "4px 0 8px", gap: 8, flexWrap: "wrap" }}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: statusColor || "var(--text)", textAlign: "center" }}>{longLabel}{sublabel ? ` · ${sublabel}` : ""}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: statusColor || "var(--text)", textAlign: "center" }}>{sentenceLabel(longLabel)}{sublabel ? ` · ${sentenceLabel(sublabel)}` : ""}</div>
           {meta && <div style={{ fontSize: 13, color: MUTED, textAlign: "center" }}>{meta}</div>}
         </div>
       )}

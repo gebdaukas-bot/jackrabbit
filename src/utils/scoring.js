@@ -283,3 +283,12 @@ function clinchTarget(r, rows, left, leftVs) {
   }
   return null;
 }
+
+// Status labels above are uppercase words (notifications and tests read them);
+// on screen they read in sentence case: "HERN WIN" → "HERN wins", "2 UP" → "2 up".
+export function sentenceLabel(s) {
+  return String(s || "")
+    .replace(/\bWIN\b/g, "wins").replace(/\bUP\b/g, "up")
+    .replace(/\bALL SQUARE\b/g, "All square").replace(/\bHALVED\b/g, "Halved").replace(/\bPLAYOFF\b/g, "Playoff")
+    .replace(/\bNot Started\b/g, "Not started").replace(/\bMissing Score\b/g, "Missing score");
+}

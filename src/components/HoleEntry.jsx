@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "../context/ThemeContext";
-import { netScore, strokesOnHole, computeMatchStatus } from "../utils/scoring";
+import { netScore, strokesOnHole, computeMatchStatus, sentenceLabel } from "../utils/scoring";
 import { contrastText } from "../utils/color";
 
 import ScoreInput from "./ScoreInput";
@@ -252,7 +252,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
 
         {isComplete && (
           <div style={{ marginBottom: 8, background: CARD, borderRadius: 12, padding: "8px 12px", fontSize: 14, color: TEXT }}>
-            <b>{cur.longLabel}</b>{cur.sublabel ? ` · ${cur.sublabel}` : ""} <span style={{ color: MUTED }}>· you can still add scores</span>
+            <b>{sentenceLabel(cur.longLabel)}</b>{cur.sublabel ? ` · ${sentenceLabel(cur.sublabel)}` : ""} <span style={{ color: MUTED }}>· you can still add scores</span>
           </div>
         )}
         {cur.state === "gap" && (
