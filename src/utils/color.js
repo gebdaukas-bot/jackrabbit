@@ -29,6 +29,15 @@ function fromHsl(hue, S, L) {
 
 // WCAG relative luminance (0 black – 1 white). Below ~0.1 a color is too dim to read
 // as text on the dark theme's navy background.
+function luminanceChannels(hex) {
+  let h = hex.replace("#", "");
+  if (h.length === 3) h = h.split("").map(c => c + c).join("");
+  return [0, 2, 4].map(i => {
+    const v = parseInt(h.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+}
+
 export function luminance(hex) {
   let h = hex.replace("#", "");
   if (h.length === 3) h = h.split("").map(c => c + c).join("");
@@ -40,41 +49,96 @@ export function luminance(hex) {
 }
 
 // Blend: the shade a team color is shown in on the green background. The stored
-// color never changes; this only picks what's drawn. Blues, greys, greens and
-// whites go to tuned shades that read on #132821; black stays near-black with an
-// outline; anything else keeps its hue, adjusted so white or #13231B text on it
-// passes 4.5:1 and it doesn't sink into the background.
+// color never changes; this only picks what's drawn. Each color keeps its own
+// hue, and its lightness (and, a little, its saturation) moves only as far as it
+// must to stand out from #132821 (see standsOut) and give white or #13231B text 4.5:1. Only a true
+// near-black grey becomes black (#0B0D0C, outlined); a dark navy stays blue.
+// The CBS cup's four colors keep the shades they have always had.
 export const ON_LIGHT = "#13231B", ON_DARK = "#FFFFFF";
 const BG = "#132821";
+export const MIN_BG = 1.8, MIN_TEXT = 4.5;
+const PINNED = { "#1E4FA8": "#2B62C6", "#7F7F7F": "#676C69", "#FFFFFF": "#F4F5F1", "#000000": "#0B0D0C" };
 export function contrast(a, b) {
   const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
   return (x + 0.05) / (y + 0.05);
 }
-const shadeCache = new Map();
-export function teamShade(hex) {
-  if (!hex) return "#676C69";
-  if (shadeCache.has(hex)) return shadeCache.get(hex);
-  const c = toHsl(hex);
-  let out = hex;
-  if (!c) out = "#676C69";
-  else {
-    const l = luminance(hex);
-    if (l < 0.012) out = "#0B0D0C";
-    else if (l > 0.75 && c.sat < 0.35) out = "#F4F5F1";
-    else if (c.sat < 0.12) out = "#676C69";
-    else if (c.hue >= 195 && c.hue < 255) out = "#2B62C6";
-    else if (c.hue >= 75 && c.hue < 170) out = "#2A7F36";
-    else {
-      // Keep the hue; lift it off the background, then make sure one text color passes.
-      let L = c.l, S = Math.min(Math.max(c.sat, 0.45), 0.85);
-      out = fromHsl(c.hue, S, L);
-      for (let i = 0; i < 40 && contrast(out, BG) < 1.8; i++) { L = Math.min(0.9, L + 0.02); out = fromHsl(c.hue, S, L); }
-      for (let i = 0; i < 40 && Math.max(contrast(out, ON_DARK), contrast(out, ON_LIGHT)) < 4.5; i++) {
-        L = contrast(out, ON_DARK) >= contrast(out, ON_LIGHT) ? L - 0.02 : L + 0.02; out = fromHsl(c.hue, S, L);
+const textOk = c => Math.max(contrast(c, ON_DARK), contrast(c, ON_LIGHT)) >= MIN_TEXT;
+// Stands out from the background: 1.8:1 brighter, or 1.35:1 when its colour is
+// very different from the green (ΔE 40+), as navy and maroon are; those would
+// otherwise have to turn neon to gain enough brightness.
+export const MIN_BG_HUED = 1.35, MIN_BG_DE = 40;
+const standsOut = c => contrast(c, BG) >= MIN_BG || (contrast(c, BG) >= MIN_BG_HUED && shadeDistance(c, BG) >= MIN_BG_DE);
+const shadeOk = c => standsOut(c) && textOk(c);
+const upper = hex => { let h = hex.replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); return "#" + h.toUpperCase(); };
+// The smallest change that satisfies `ok`: lightness moves either way, and
+// saturation may come down a little (counted as a bigger change), so a very dark
+// saturated color such as navy lifts to a deeper blue rather than to neon.
+function nearestLightness(hue, sat, L, ok) {
+  let best = null, cost = Infinity;
+  for (const k of [1, 0.9, 0.8, 0.7, 0.6]) {
+    const penalty = (1 - k) * sat * 0.6;
+    if (penalty >= cost) break;
+    for (let d = 0; d <= 1 && d + penalty < cost; d += 0.005) {
+      for (const l of d ? [L + d, L - d] : [L]) {
+        if (l < 0.02 || l > 0.98) continue;
+        const c = fromHsl(hue, sat * k, l);
+        if (ok(c)) { best = c; cost = d + penalty; break; }
       }
     }
   }
+  return best;
+}
+const shadeCache = new Map();
+export function teamShade(hex) {
+  if (!hex) return PINNED["#7F7F7F"];
+  if (shadeCache.has(hex)) return shadeCache.get(hex);
+  const key = upper(hex), c = toHsl(hex);
+  let out;
+  if (PINNED[key]) out = PINNED[key];
+  else if (!c) out = PINNED["#7F7F7F"];
+  else if (c.sat * (1 - Math.abs(2 * c.l - 1)) < 0.06 && luminance(hex) < 0.012) out = "#0B0D0C"; // near-black grey
+  else out = shadeOk(key) ? key : nearestLightness(c.hue, c.sat, c.l, shadeOk) || PINNED["#7F7F7F"];
   shadeCache.set(hex, out);
+  return out;
+}
+
+// CIE76 colour difference between two shades (Lab), for telling teams apart.
+function toLab(hex) {
+  const lin = luminanceChannels(hex);
+  const [r, g, b] = lin;
+  const X = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, Y = 0.2126 * r + 0.7152 * g + 0.0722 * b, Z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+  const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+}
+export function shadeDistance(a, b) {
+  const [l1, a1, b1] = toLab(a), [l2, a2, b2] = toLab(b);
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+}
+export const MIN_TEAM_DISTANCE = 20;
+
+// Two teams in one cup whose shades come out too alike (navy and royal blue,
+// two greens) are pulled apart: each later team's lightness moves away from the
+// earlier one it resembles (still within the background and text limits) until
+// they differ by MIN_TEAM_DISTANCE. Pinned CBS shades and black never move.
+export function separateShades(fills) {
+  const out = [...fills];
+  for (let i = 1; i < out.length; i++) {
+    const fixed = Object.values(PINNED).includes(out[i]) || out[i] === "#0B0D0C";
+    const near = out.slice(0, i).filter(f => shadeDistance(f, out[i]) < MIN_TEAM_DISTANCE);
+    if (fixed || !near.length) continue;
+    const c = toHsl(out[i]);
+    const lighter = luminance(out[i]) >= Math.max(...near.map(luminance));
+    const ok = x => shadeOk(x) && out.slice(0, i).every(f => shadeDistance(f, x) >= MIN_TEAM_DISTANCE);
+    let found = null;
+    for (let d = 0.005; d <= 1 && !found; d += 0.005) {
+      for (const l of [c.l + (lighter ? d : -d), c.l + (lighter ? -d : d)]) {
+        if (l < 0.02 || l > 0.98) continue;
+        const x = fromHsl(c.hue, c.sat, l);
+        if (ok(x)) { found = x; break; }
+      }
+    }
+    if (found) out[i] = found;
+  }
   return out;
 }
 

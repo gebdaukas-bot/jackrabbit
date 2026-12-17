@@ -11,7 +11,7 @@
 // getTeams() synthesizes the array from those, so old cups read correctly with
 // no migration and no re-seeding.
 
-import { teamShade, onTeam, teamInkOnBg } from "./color.js";
+import { teamShade, onTeam, teamInkOnBg, separateShades } from "./color.js";
 
 export const MAX_TEAMS = 4;
 export const TEAM_IDS = ["A", "B", "C", "D"];
@@ -74,14 +74,20 @@ function dedupeShorts(list) {
 }
 
 // The cup's teams, newest shape first, falling back to the legacy two-team fields.
+// Teams whose shades came out too alike are pulled apart (separateShades).
+function distinctShades(teams) {
+  const fills = separateShades(teams.map(t => t.fill));
+  return teams.map((t, i) => fills[i] === t.fill ? t : { ...t, fill: fills[i], onFill: onTeam(fills[i]), colorDisp: teamInkOnBg(fills[i]) });
+}
+
 export function getTeams(meta) {
   const raw = meta?.teams;
   const arr = Array.isArray(raw) ? raw : raw && typeof raw === "object" ? Object.values(raw) : null;
-  if (arr && arr.length >= 2) return dedupeShorts(arr.slice(0, MAX_TEAMS).map(normalizeTeam));
-  return dedupeShorts([
+  if (arr && arr.length >= 2) return distinctShades(dedupeShorts(arr.slice(0, MAX_TEAMS).map(normalizeTeam)));
+  return distinctShades(dedupeShorts([
     normalizeTeam({ id: "A", name: meta?.teamAName, short: meta?.teamAShort, color: meta?.teamAColor }, 0),
     normalizeTeam({ id: "B", name: meta?.teamBName, short: meta?.teamBShort, color: meta?.teamBColor }, 1),
-  ]);
+  ]));
 }
 
 export function teamById(teams, id) {
