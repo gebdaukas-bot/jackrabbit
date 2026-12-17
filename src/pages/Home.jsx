@@ -104,7 +104,7 @@ export default function Home({ user }) {
 
   return (
     <div style={{ minHeight: "var(--page-h)", boxSizing: "border-box", color: TEXT, background: "var(--bg)" }}>
-      {/* Header: the app, then + (new cup, new match), light/dark, sign out. */}
+      {/* Header: the app, then + (new cup, new match) and sign out. */}
       <header style={{ position: "sticky", top: "env(safe-area-inset-top)", zIndex: 50, background: "var(--bg)", borderBottom: `1px solid ${BORDER}` }}>
         <div className="fw-col" style={{ display: "flex", alignItems: "center", gap: 4, height: 52, padding: "0 4px 0 12px" }}>
           <DormieMark size={28} />

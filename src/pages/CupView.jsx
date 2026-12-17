@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { db, ref, onValue, set, update } from "../firebase";
 import { computeMatchStatus, standings, fmtPts, courseHcp, playingHcp, strokesOffLow, matchStrokes, SHAMBLE_ALLOWANCE, sentenceLabel } from "../utils/scoring";
-import { getTeams, cupSidesFor, matchTeams, teamsToMeta, autoShort, MAX_TEAMS, TEAM_IDS, DEFAULT_TEAM_COLORS, DEFAULT_TEAM_NAMES } from "../utils/teams";
+import { teamInk, getTeams, cupSidesFor, matchTeams, teamsToMeta, autoShort, MAX_TEAMS, TEAM_IDS, DEFAULT_TEAM_COLORS, DEFAULT_TEAM_NAMES } from "../utils/teams";
 import { contrastText, teamOutline } from "../utils/color";
 import HoleEntry from "../components/HoleEntry";
 import GroupHoleEntry from "../components/GroupHoleEntry";
@@ -1690,7 +1690,7 @@ export default function CupView({ user }) {
           {syncStatus==="synced"&&<div aria-label="Synced" style={{color:"var(--live)",display:"flex"}}><Icon name="check" size={14}/></div>}
           <button onClick={()=>setAcctOpen(o=>!o)} aria-label={`${currentPlayer}: account menu`} aria-expanded={acctOpen}
             style={{minWidth:44,minHeight:44,background:"none",border:"none",padding:0,cursor:"pointer",display:"inline-flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
-            <span style={{width:34,height:34,borderRadius:"50%",background:playerTeamFill,color:contrastText(playerTeamFill),boxShadow:[teamOutline(playerTeamFill,theme),tab==="admin"?`0 0 0 2px var(--accent)`:null].filter(x=>x&&x!=="none").join(", ")||"none",display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700}}>{initialsOf(currentPlayer)}</span>
+            <span style={{width:34,height:34,borderRadius:"50%",background:"none",color:TEXT,boxShadow:`inset 0 0 0 1.5px ${teamInk(playerTeamFill)}${tab==="admin"?", 0 0 0 2px var(--accent)":""}`,display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:600}}>{initialsOf(currentPlayer)}</span>
           </button>
         </div>
         <nav className="tabs-top" aria-label="Cup sections" style={{justifyContent:"center",gap:8}}>
@@ -1756,7 +1756,7 @@ export default function CupView({ user }) {
         })()}
 
       {/* Phones: the same tabs in a bar fixed to the bottom, in thumb reach. */}
-      <nav className="tabs-bottom" aria-label="Cup sections" style={{position:"fixed",left:0,right:0,bottom:0,maxWidth:1200,margin:"0 auto",zIndex:150,background:"var(--card)",borderTop:`1px solid ${BORDER}`,paddingBottom:"env(safe-area-inset-bottom)"}}>
+      <nav className="tabs-bottom" aria-label="Cup sections" style={{position:"fixed",left:0,right:0,bottom:0,maxWidth:1200,margin:"0 auto",zIndex:150,background:BG,borderTop:`1px solid ${BORDER}`,paddingBottom:"env(safe-area-inset-bottom)"}}>
         {navTabs.map(([key,label,icon])=>(
           <button key={key} onClick={()=>{setTab(key);window.scrollTo({top:0});}} aria-current={tab===key?"page":undefined}
             style={{flex:1,minHeight:56,background:"none",border:"none",cursor:"pointer",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:3,color:tab===key?"var(--accent)":MUTED,fontSize:12,fontWeight:tab===key?700:500}}>

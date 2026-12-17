@@ -155,8 +155,8 @@ export default function Login() {
   });
 
   return (
-    // Pinned to the screen edges (above the status-bar strip in index.html, which is light
-    // in the light theme) and painted the background color all the way out, under the clock and the home
+    // Pinned to the screen edges (above the status-bar strip in index.html) and
+    // painted the background color all the way out, under the clock and the home
     // indicator. It only scrolls if it has to (a small phone with the keyboard up), and
     // never rubber-bands. The board and other pages scroll as usual.
     <div style={{ position:"fixed", inset:0, zIndex:2001, display:"flex", flexDirection:"column", boxSizing:"border-box",

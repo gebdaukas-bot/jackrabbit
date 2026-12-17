@@ -254,7 +254,7 @@ export default function GroupHoleEntry({ matches: rawMatches, course, cups, onSa
             );
           })}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-around", padding: "2px 8px", marginBottom: 8 }}>
+        <div style={{ display: "flex", justifyContent: "space-around", padding: "4px 8px", marginBottom: 8, borderTop: "1px solid var(--divider)", borderBottom: "1px solid var(--divider)" }}>
           {[["Hole", hole + 1], ["Par", holePar], ["Index", holeHcp], ["Yards", course.yardage?.[hole] || "–"]].map(([k, v]) => (
             <div key={k} style={{ textAlign: "center", minWidth: 56 }}>
               <div style={{ fontSize: 12, color: MUTED }}>{k}</div>

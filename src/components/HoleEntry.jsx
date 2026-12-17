@@ -209,7 +209,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
 
       <div style={{ flex: 1, overflowY: "auto", padding: "0 12px 8px" }}>
         {/* Team strip: both teams in their colors, the match status between. */}
-        <div style={{ display: "flex", overflow: "hidden", background: CARD, minHeight: 52, margin: "0 -12px 8px" }}>
+        <div style={{ display: "flex", overflow: "hidden", background: CARD, minHeight: 52, marginBottom: 8 }}>
           {[["A", teamAColor, nameA, [match.player1a, match.player1b]], null, ["B", teamBColor, nameB, [match.player2a, match.player2b]]].map((t, i) => t ? (
             <div key={i} style={{ flex: 1, minWidth: 0, background: t[1], boxShadow: teamOutline(t[1]), color: contrastText(t[1]), padding: "6px 12px", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: t[0] === "B" ? "flex-end" : "flex-start", textAlign: t[0] === "B" ? "right" : "left" }}>
               <span style={{ fontSize: 15, fontWeight: 700, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t[2]}</span>
@@ -242,7 +242,7 @@ export default function HoleEntry({ match, isSingles, course, cup, onSave, onClo
         </div>
 
         {/* This hole. */}
-        <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center", padding: "2px 8px", marginBottom: 8 }}>
+        <div style={{ display: "flex", justifyContent: "space-around", alignItems: "center", padding: "4px 8px", marginBottom: 8, borderTop: "1px solid var(--divider)", borderBottom: "1px solid var(--divider)" }}>
           {[["Hole", hole + 1], ["Par", holePar], ["Index", holeHcp], ["Yards", holeYardage || "–"]].map(([k, v]) => (
             <div key={k} style={{ textAlign: "center", minWidth: 56 }}>
               <div style={{ fontSize: 12, color: MUTED }}>{k}</div>

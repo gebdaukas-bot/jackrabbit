@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTheme } from "../context/ThemeContext";
-import { contrastText } from "../utils/color";
+import { contrastText, luminance } from "../utils/color";
 import { sentenceLabel } from "../utils/scoring";
 import { teamInk } from "../utils/teams";
 import ScoreShape from "./ScoreShape";
@@ -33,7 +33,7 @@ export default function HoleByHoleTable({ match, course, totalHoles = 18, teamAC
     const col = isA ? teamAColor : teamBColor;
     return (
       <div style={{ position: "relative", width: 24, height: 24, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto" }}>
-        <div style={{ width: 0, height: 0, borderLeft: "12px solid transparent", borderRight: "12px solid transparent", ...(isA ? { borderBottom: `24px solid ${col}` } : { borderTop: `24px solid ${col}` }), position: "absolute", top: 0, left: 0, filter: "drop-shadow(0 0 0.5px #8A938D)" }}/>
+        <div style={{ width: 0, height: 0, borderLeft: "12px solid transparent", borderRight: "12px solid transparent", ...(isA ? { borderBottom: `24px solid ${col}` } : { borderTop: `24px solid ${col}` }), position: "absolute", top: 0, left: 0, filter: luminance(col) < 0.012 ? "drop-shadow(0 0 0.5px #7F8B84) drop-shadow(0 0 0.5px #7F8B84)" : "none" }}/>
         <span style={{ position: "relative", zIndex: 1, fontSize: 12, fontWeight:700, color: contrastText(col), marginTop: isA ? 5 : -5 }}>{num}</span>
       </div>
     );
