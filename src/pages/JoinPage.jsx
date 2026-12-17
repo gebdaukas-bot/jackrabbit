@@ -70,7 +70,7 @@ function GetTheApp({ code, onBrowser }) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 2001, display: "flex", flexDirection: "column", boxSizing: "border-box",
       padding: "max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom))",
-      overflowY: "auto", background: "var(--bg)", backgroundImage: "radial-gradient(120% 60% at 50% -10%, rgba(46,92,170,0.22) 0%, transparent 60%)" }}>
+      overflowY: "auto", background: "var(--bg)" }}>
       <div style={{ width: "100%", maxWidth: 400, margin: "auto", textAlign: "center", color: "#fff" }}>
         <div style={{ display: "flex", justifyContent: "center" }}><DormieMark size={64} /></div>
         <div style={{ fontSize: 24, fontWeight:800, marginTop: 18, lineHeight: 1.2 }}>You're invited to a cup</div>
