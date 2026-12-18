@@ -77,6 +77,9 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
   const sides = cupSidesFor(teams, match);
   const isSingles = !match.player1b;
   const isScramble = (match.format || round?.format) === "Scramble";
+  // A scramble or shamble inside a round of another format (the round heading
+  // names the round's own format) is tagged in the center, as in 1.4.
+  const fmtTag = match.format && match.format !== round?.format && /^(Scramble|Shamble)$/.test(match.format) ? match.format : null;
   const totalHoles = round?.totalHoles || 18;
   const st = computeMatchStatus(match.scores, sides.teamAShort, sides.teamBShort, match.startHole || 0, totalHoles, round?.pointValue ?? 1, round?.allowExtraHoles || false, match.extra || []);
   const NAME = 15, CENTER = 76, ARROW = 12, NOTCH = 12;
@@ -184,6 +187,7 @@ export default function MatchRow({ match, teams, onOpen, canEdit = true, round, 
         {arrowShape}
         <span key={c.big} style={{ position: "relative", fontSize: c.word || c.quiet ? 16 : 19, fontWeight: c.quiet ? 500 : 700, color: blockInk, whiteSpace: "nowrap", animation: live || final ? "pop .45s ease-out" : "none" }}>{c.big}</span>
         {c.small && <span style={{ position: "relative", fontSize: 12, color: block || tie || ribbonColor ? blockInk : MUTED, fontWeight: c.warn ? 600 : 400, marginTop: 2, lineHeight: 1.15 }}>{c.small}</span>}
+        {fmtTag && <span style={{ position: "relative", fontSize: 12, color: block || tie || ribbonColor ? blockInk : MUTED, opacity: block || tie || ribbonColor ? 0.9 : 1, marginTop: 1, lineHeight: 1.15 }}>{fmtTag}</span>}
       </div>
       {side("B")}
     </div>
